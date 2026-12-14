@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caja Heladería Vikko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+.tabs{display:flex;gap:6px;padding:12px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs .chip{flex:1 1 0;white-space:nowrap;padding:8px 6px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.badge{background:var(--mint);color:#fff;border-radius:999px;min-width:22px;height:22px;padding:0 6px;font-size:13px;line-height:22px}
+.badge:empty{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.oh{display:flex;justify-content:space-between;gap:4px 10px;align-items:baseline;flex-wrap:wrap}
+.oh .note{font-size:14px}
+.oh b{font-size:18px}
+.tag{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--rasp2)}
+.st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}.st select{padding:10px 8px;min-height:44px}.st button{grid-column:1/-1}.sm.ok{background:var(--rasp);color:var(--on);border-color:var(--rasp)}
+.its{margin:8px 0;padding:0;list-style:none}.its li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;border-bottom:1px dashed var(--line);padding:8px 0;align-items:start}
+.its li>span:first-child{overflow-wrap:break-word}.its li>span:last-child{white-space:nowrap;font-weight:700}
+.its small{color:var(--mut);display:block;font-size:14px;line-height:1.35;margin-top:2px}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:12px 0}
+.k div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.k span{display:block;color:var(--mut);font-size:14px}.k b{font:700 clamp(26px,6vw,36px)/1.1 Fraunces,Georgia,serif}
+.k .hero{background:var(--rasp);color:var(--on);border:0}.k .hero span{color:var(--on);opacity:.85}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.row span{overflow-wrap:break-word}.row b{white-space:nowrap}.row i{grid-column:1/-1;grid-row:2}
+.row i{display:block;height:14px;border-radius:7px;background:var(--rasp)}
+.row.m i{background:var(--mint)}
+.cancel{opacity:.55}.cancel b{text-decoration:line-through}
+.sm{border:1.5px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:8px 12px;font-weight:700}
+.status{padding:10px 14px;border-radius:12px;background:var(--rasp2);margin:10px 0;font-weight:700}
+.tile{white-space:normal;font-weight:600;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;gap:2px;min-height:64px;padding:10px 12px;border:1px solid var(--line);background:var(--bg);border-radius:14px;color:var(--ink);font-size:15px;line-height:1.25}.tile .price{font-size:15px}.tile:active{background:var(--rasp2)}
+header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-height:40px;padding:6px 14px}
+#aviso{background:var(--rasp);color:var(--on)}
+#prev .card{background:var(--bg)}textarea{resize:vertical}
+.card h3{font-size:24px;margin-bottom:4px}
+</style>
+<link rel="stylesheet" href="/grain.css">
+<link rel="icon" href="/logo.png"></head><body>
+<header class="top"><div class="in"><div class="logo" role="img" aria-label="Vikko Heladería" style="width:min(150px,40vw)"></div><h1 style="margin-top:6px">Caja</h1><p id="hoyTxt"></p></div><button class="sm" id="salir" hidden>Salir</button></header>
+<main>
+<div id="dbMsg" class="status" hidden></div>
+<div id="aviso" class="status" hidden></div>
+<section id="login" hidden><div class="card"><h3>Entrar</h3><p class="note">Solo para el personal de Vikko.</p>
+<form id="fLogin"><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="username" required>
+<label for="lPass">Contraseña</label><input id="lPass" type="password" autocomplete="current-password" required>
+<button class="big" id="lBtn" style="margin-top:14px">Entrar</button><p class="note" id="lMsg"></p></form></div></section>
+<div id="app" hidden>
+<nav class="tabs" id="tabs"><button class="chip on" data-t="cargar">Cargar</button><button class="chip" data-t="lista">Pedidos <span class="badge" id="nPend"></span></button><button class="chip" data-t="cierre">Cierre</button></nav>
+<section id="v-cargar">
+ <div class="card"><h3>Pedido que llegó solo por WhatsApp</h3>
+ <p class="note">Los pedidos de la web aparecen solos en Pedidos. Si alguno no aparece, mantené apretado el mensaje en WhatsApp, tocá Copiar y pegalo acá.</p>
+ <textarea id="paste" rows="5" placeholder="*Pedido Heladería Vikko* (VK-…)"></textarea>
+ <div id="prev"></div>
+ <button class="big" id="regWa" disabled>Registrar pedido</button></div>
+
+ <div class="card"><h3>Venta en mostrador</h3><p class="note">Tocá los productos. Los sabores son opcionales acá.</p>
+ <div id="pos" class="pos"></div>
+ <div id="posLines"></div><div class="tot"><span>Total</span><span id="posTot">$0</span></div>
+ <label>Pago</label><div class="seg" id="posPay"><button class="opt on" data-v="Efectivo">Efectivo</button><button class="opt" data-v="Transferencia">Transferencia</button><button class="opt" data-v="Mercado Pago">Mercado Pago</button><button class="opt" data-v="Débito/Crédito">Tarjeta</button></div>
+ <label for="posName">Cliente (opcional)</label><input id="posName">
+ <button class="big" id="regPos" style="margin-top:12px" disabled>Cobrar y registrar</button></div>
+</section>
+
+<section id="v-lista" hidden><div id="list"></div></section>
+
+<section id="v-cierre" hidden>
+ <label for="dia">Día</label><input type="date" id="dia">
+ <div class="k" id="kpi"></div>
+ <h3 style="margin-top:18px">Por forma de pago</h3><div id="byPay"></div>
+ <h3 style="margin-top:18px">Por origen</h3><div id="byOrig"></div>
+ <h3 style="margin-top:18px">Productos vendidos</h3><div id="byProd"></div>
+ <button class="big" id="copy" style="margin-top:16px">Copiar resumen del día</button><p class="note" id="copyMsg"></p>
+ <p class="note">Los pedidos cancelados no suman. Los pendientes de cobro se muestran aparte.</p>
+</section>
+</div>
+</main>
+
+<dialog id="dPick"><div class="dh"><h3 id="pkT"></h3><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="db" id="pkB"></div>
+<div class="df"><div style="display:flex;gap:10px;align-items:center"><div class="step"><button id="qm" aria-label="Menos">−</button><span id="qv">1</span><button id="qp" aria-label="Más">+</button></div><button class="big" id="pkAdd" style="flex:1"></button></div></div></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/catalog.js"></script>
+<script src="/config.js"></script>
+<script>
+{
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const byId={};CATALOGO.forEach(c=>c.items.forEach(i=>byId[i.id]=i));
+const dayOf=d=>{const z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())};
+const hhmm=t=>new Date(t).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
+const today=()=>dayOf(new Date());
+hoyTxt.textContent=new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"});
+const ESTADOS=["Pendiente","Preparando","Listo / En camino","Entregado","Cancelado"];
+const PAGOS=["Efectivo","Transferencia","Mercado Pago","Débito/Crédito"];
+// tabs
+tabs.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;tabs.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x==b));["cargar","lista","cierre"].forEach(t=>document.getElementById("v-"+t).hidden=t!=b.dataset.t)};
+// base de datos (Supabase)
+let sb=null,todayDocs=[],dayDocs=[],ch=null,logueado,hoy=today();
+function note(t){dbMsg.hidden=!t;dbMsg.textContent=t||""}
+const fila=r=>({...r,createdAt:Date.parse(r.created_at)});
+async function traer(d){const{data,error}=await sb.from("orders").select("*").eq("day",d).order("created_at",{ascending:false});if(error)throw error;return data.map(fila)}
+async function refrescar(){if(!logueado)return;
+ if(today()!=hoy){if(dia.value==hoy)dia.value=today();hoy=today();hoyTxt.textContent=new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})}
+ try{todayDocs=await traer(today());renderList();dayDocs=dia.value==today()?todayDocs:await traer(dia.value);renderCierre();note("")}
+ catch(e){note(/fetch|network/i.test(e.message)?"Sin conexión. Revisá internet.":"Error de la base: "+e.message)}}
+let rt=0;const pedir=()=>{clearTimeout(rt);rt=setTimeout(refrescar,250)};
+function setDay(d){dia.value=d;refrescar()}
+dia.onchange=()=>{if(dia.value)refrescar()};
+async function saveOrder(o){if(!logueado){note("Sin sesión: no se guardó.");return false}
+ const row={code:o.code||null,origin:o.origin,name:o.name||null,delivery:o.delivery||null,address:o.address||null,note:o.note||null,pay:o.pay||null,items:o.items,total:o.total,status:o.status,paid:o.paid};
+ const{error}=await sb.from("orders").insert(row);if(error){note("No se pudo guardar ("+error.message+"). Probá de nuevo.");return false}pedir();return true}
+async function actualizar(id,up){const{error}=await sb.from("orders").update(up).eq("id",id);if(error)note("No se pudo actualizar ("+error.message+")");pedir()}
+// aviso de pedido nuevo: sonido, vibración y cartel
+let ac=null;addEventListener("pointerdown",()=>{try{ac=ac||new AudioContext()}catch(e){}},{once:true});
+let avT=0;function avisar(r){aviso.textContent="Nuevo pedido web: "+(r.name||"sin nombre")+" · "+$m(r.total);aviso.hidden=false;clearTimeout(avT);avT=setTimeout(()=>aviso.hidden=true,8000);
+ try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+ try{if(ac){ac.resume();[0,.2].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.frequency.value=880;g.gain.setValueAtTime(.25,n);g.gain.exponentialRampToValueAtTime(.001,n+.16);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.17)})}}catch(e){}}
+function escuchar(){if(ch)sb.removeChannel(ch);
+ ch=sb.channel("orders").on("postgres_changes",{event:"*",schema:"public",table:"orders"},p=>{if(p.eventType=="INSERT"&&p.new.origin=="Web")avisar(p.new);pedir()}).subscribe(st=>{if(st=="SUBSCRIBED")pedir()})}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)pedir()});
+setInterval(pedir,60000);
+// sesión
+async function entrar(ses){const u=ses&&ses.user?ses.user.email:null;if(u===logueado)return;logueado=u;
+ login.hidden=!!u;app.hidden=!u;salir.hidden=!u;
+ if(u){const{data}=await sb.rpc("is_staff");if(data===false)note("El usuario "+u+" no tiene permiso de caja. Pedí que lo agreguen.");escuchar();setDay(today())}
+ else{if(ch){sb.removeChannel(ch);ch=null}todayDocs=[];dayDocs=[];list.innerHTML="";note("")}}
+if(!window.supabase||!SUPABASE_URL||!SUPABASE_KEY)note(window.supabase?"Falta configurar la conexión con la base (config.js).":"No se pudo cargar la conexión con la base. Revisá internet y recargá.");
+else{note("Conectando…");sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ sb.auth.onAuthStateChange((ev,ses)=>{if(ev=="INITIAL_SESSION"&&!ses)note("");setTimeout(()=>entrar(ses),0)})}
+fLogin.onsubmit=async e=>{e.preventDefault();lBtn.disabled=true;lMsg.textContent="";
+ const{error}=await sb.auth.signInWithPassword({email:lEmail.value.trim(),password:lPass.value});lBtn.disabled=false;
+ if(error)lMsg.textContent=/invalid/i.test(error.message)?"Email o contraseña incorrectos.":"No se pudo entrar: "+error.message;else lPass.value=""};
+salir.onclick=()=>sb.auth.signOut();
+// parse WhatsApp
+function parse(t){const L=t.split(/\r?\n/).map(s=>s.replace(/^\[.*?\]\s*[^:]*:\s*/,"").trim());const o={items:[],origin:"WhatsApp"};
+ for(const l of L){let m;
+  if(m=l.match(/\((VK-[A-Z0-9]+)\)/))o.code=m[1];
+  else if(m=l.match(/^(\d+)\s*x\s+(.+?)\s*=\s*\$\s*([\d.,]+)(?:\s.*)?$/i)){let name=m[2],det="";const enc=/encargue/i.test(l);const p=name.match(/^(.*?)\s*\((.*)\)$/);if(p){name=p[1];det=p[2]}o.items.push({q:+m[1],n:name,d:det+(enc?(det?" · ":"")+"por encargue":""),sub:+m[3].replace(/[.,]/g,"")})}
+  else if(m=l.match(/^\*?Total:\s*\$\s*([\d.,]+)/i))o.declared=+m[1].replace(/[.,]/g,"");
+  else if(m=l.match(/^Nombre:\s*(.*)/i))o.name=m[1];
+  else if(m=l.match(/^Entrega:\s*(.*)/i))o.delivery=m[1];
+  else if(m=l.match(/^Direcci[oó]n:\s*(.*)/i))o.address=m[1];
+  else if(m=l.match(/^Pago:\s*(.*)/i))o.pay=m[1].replace(/\s*\(.*\)\s*$/,"");
+  else if(m=l.match(/^Nota:\s*(.*)/i))o.note=m[1];}
+ o.total=o.items.reduce((a,i)=>a+i.sub,0);return o}
+let parsed=null;
+paste.oninput=()=>{parsed=paste.value.trim()?parse(paste.value):null;const ok=parsed&&parsed.items.length;regWa.disabled=!ok;regWa.textContent="Registrar pedido";
+ if(!parsed){prev.innerHTML="";return}
+ if(!ok){prev.innerHTML=`<p class="status">No encontré productos en el texto. ¿Copiaste el mensaje completo?</p>`;return}
+ const dup=parsed.code&&todayDocs.some(d=>d.code==parsed.code);
+ prev.innerHTML=`<div class="card"><div class="oh"><b>${esc(parsed.name||"Sin nombre")}</b><span class="tag">${esc(parsed.code||"")}</span></div><ul class="its">${parsed.items.map(i=>`<li><span><b>${i.q}x ${esc(i.n)}</b>${i.d?`<small>${esc(i.d)}</small>`:""}</span><span>${$p(i.sub)}</span></li>`).join("")}</ul><div class="tot"><span>Total</span><span>${$m(parsed.total)}</span></div><small class="note">${esc(parsed.delivery||"")}${parsed.address?" · "+esc(parsed.address):""} · ${esc(parsed.pay||"")}</small>${parsed.declared&&parsed.declared!=parsed.total?`<p class="status">Ojo: el total del mensaje dice ${$m(parsed.declared)}.</p>`:""}${dup?`<p class="status">Este pedido ya está registrado hoy. Registralo de nuevo solo si es otro pedido.</p>`:""}</div>`;if(dup)regWa.textContent="Registrar igual";};
+regWa.onclick=async()=>{if(!parsed)return;regWa.disabled=true;const o={...parsed,createdAt:Date.now(),day:today(),status:"Pendiente",paid:false};delete o.declared;
+ if(await saveOrder(o)){paste.value="";parsed=null;prev.innerHTML=`<p class="status">Pedido registrado ✓</p>`;setTimeout(()=>prev.innerHTML="",2500)}else regWa.disabled=false};
+// POS
+let pos=[],posPayV="Efectivo";
+const pos_el=document.getElementById("pos");
+pos_el.innerHTML=CATALOGO.map(c=>`<div class="fam">${esc(c.cat)}</div><div class="grid">${c.items.map(i=>`<button class="tile add" data-id="${i.id}"><b>${esc(i.n)}</b><span class="price">${$p(i.p)}</span></button>`).join("")}</div>`).join("");
+let pk=null,sel=[],qty=1;
+pos_el.onclick=e=>{const b=e.target.closest(".add");if(!b)return;pk=byId[b.dataset.id];sel=[];qty=1;
+ if(!pk.t){addPos(pk,[],1);return}
+ pkT.textContent=pk.n;
+ pkB.innerHTML=pk.t=="sab"?Object.entries(SABORES).map(([f,l])=>`<div class="fam">${esc(f)}</div><div class="opts">${l.map(s=>`<button class="opt" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`).join(""):`<div class="opts">${pk.v.map(s=>`<button class="opt" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
+ rp();dPick.showModal()};
+function rp(){pkB.querySelectorAll(".opt").forEach(b=>{const on=sel.includes(b.dataset.s);b.classList.toggle("on",on);b.disabled=pk.t=="sab"&&!on&&sel.length>=pk.max});qv.textContent=qty;pkAdd.textContent="Agregar · "+$m(pk.p*qty)}
+pkB.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const s=b.dataset.s;sel=pk.t=="var"?(sel[0]==s?[]:[s]):sel.includes(s)?sel.filter(x=>x!=s):sel.length<pk.max?[...sel,s]:sel;rp()};
+qm.onclick=()=>{qty=Math.max(1,qty-1);rp()};qp.onclick=()=>{qty++;rp()};
+pkAdd.onclick=()=>{addPos(pk,sel,qty);dPick.close()};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+dPick.addEventListener("click",e=>{if(e.target==dPick)dPick.close()});
+function addPos(it,s,q){const k=it.id+"|"+s.join(",");const l=pos.find(x=>x.k==k);if(l)l.q+=q;else pos.push({k,id:it.id,s,q});renderPos()}
+function renderPos(){posLines.innerHTML=pos.map((l,i)=>{const it=byId[l.id];return `<div class="ln"><div><b>${esc(it.n)}</b><small>${esc(l.s.join(", "))}</small><span class="price">${$p(it.p*l.q)}</span></div><div class="step"><button data-m="${i}" aria-label="Menos">−</button><span>${l.q}</span><button data-p="${i}" aria-label="Más">+</button></div></div>`}).join("");
+ posTot.textContent=$m(pos.reduce((a,l)=>a+byId[l.id].p*l.q,0));regPos.disabled=!pos.length}
+posLines.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.p)pos[b.dataset.p].q++;else{const i=+b.dataset.m;if(--pos[i].q<1)pos.splice(i,1)}renderPos()};
+posPay.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;posPay.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x==b));posPayV=b.dataset.v};
+regPos.onclick=async()=>{regPos.disabled=true;const items=pos.map(l=>{const it=byId[l.id];return{q:l.q,n:it.n,d:l.s.join(", "),sub:it.p*l.q}});
+ const o={origin:"Mostrador",items,total:items.reduce((a,i)=>a+i.sub,0),pay:posPayV,name:posName.value.trim(),createdAt:Date.now(),day:today(),status:"Entregado",paid:true};
+ if(await saveOrder(o)){pos=[];posName.value="";renderPos();note("Venta registrada ✓");setTimeout(()=>note(""),2000)}else regPos.disabled=false};
+// list
+function renderList(){const ds=[...todayDocs].sort((a,b)=>b.createdAt-a.createdAt);
+ const pend=ds.filter(d=>d.status!="Entregado"&&d.status!="Cancelado").length;nPend.textContent=pend||"";
+ if(document.activeElement&&list.contains(document.activeElement)&&document.activeElement.tagName=="SELECT")return;
+ list.innerHTML=ds.length?ds.map(d=>`<div class="card${d.status=="Cancelado"?" cancel":""}"><div class="oh"><b>${esc(d.name||(d.origin=="Mostrador"?"Mostrador":"Sin nombre"))} · ${$m(d.total)}</b><span class="note">${hhmm(d.createdAt)} · ${esc(d.origin)} ${d.code?"· "+esc(d.code):""}</span></div>
+ <ul class="its">${(d.items||[]).map(i=>`<li><span><b>${+i.q}x ${esc(i.n)}</b>${i.d?`<small>${esc(i.d)}</small>`:""}</span><span>${$p(i.sub)}</span></li>`).join("")}</ul>
+ ${d.delivery?`<small class="note">${esc(d.delivery)}${d.address?" · "+esc(d.address):""}</small>`:""}${d.note?`<p class="note">Nota: ${esc(d.note)}</p>`:""}
+ <div class="st"><select data-id="${esc(d.id)}" data-f="status" aria-label="Estado">${ESTADOS.map(s=>`<option${s==d.status?" selected":""}>${s}</option>`).join("")}</select>
+ <select data-id="${esc(d.id)}" data-f="pay" aria-label="Pago">${[...new Set([...PAGOS,d.pay||"Efectivo"])].map(s=>`<option${s==(d.pay||"Efectivo")?" selected":""}>${esc(s)}</option>`).join("")}</select>
+ <button class="sm${d.paid?" ok":""}" data-id="${esc(d.id)}" data-paid="${d.paid?1:0}">${d.paid?"Cobrado ✓":"Marcar cobrado"}</button></div></div>`).join(""):`<p class="note" style="margin-top:20px">Todavía no hay pedidos hoy.</p>`}
+list.onchange=async e=>{const s=e.target.closest("select");if(!s)return;const up={[s.dataset.f]:s.value};if(s.value=="Entregado")up.paid=true;s.blur();await actualizar(s.dataset.id,up)};
+list.onclick=async e=>{const b=e.target.closest("button[data-paid]");if(!b)return;b.disabled=true;await actualizar(b.dataset.id,{paid:b.dataset.paid!="1"})};
+// cierre
+const bars=(el,obj,cls="")=>{const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...e.map(x=>x[1]));el.innerHTML=e.length?e.map(([k,v])=>`<div class="row ${cls}"><span>${esc(k)}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><b>${$m(v)}</b></div>`).join(""):`<p class="note">Sin ventas.</p>`};
+let resumen="";
+function renderCierre(){const ok=dayDocs.filter(d=>d.status!="Cancelado");const tot=ok.reduce((a,d)=>a+(+d.total||0),0);
+ const cob=ok.filter(d=>d.paid).reduce((a,d)=>a+(+d.total||0),0);const pay={},org={},prod={},pq={};
+ ok.forEach(d=>{pay[d.pay||"Efectivo"]=(pay[d.pay||"Efectivo"]||0)+(+d.total||0);org[d.origin]=(org[d.origin]||0)+(+d.total||0);(d.items||[]).forEach(i=>{prod[i.n]=(prod[i.n]||0)+(+i.sub||0);pq[i.n]=(pq[i.n]||0)+(+i.q||0)})});
+ kpi.innerHTML=`<div class="hero"><span>Total vendido</span><b>${$m(tot)}</b></div><div><span>Pedidos</span><b>${ok.length}</b></div><div><span>Cobrado</span><b>${$m(cob)}</b></div><div><span>Falta cobrar</span><b>${$m(tot-cob)}</b></div>`;
+ bars(byPay,pay);bars(byOrig,org,"m");
+ const pr={};Object.keys(prod).forEach(k=>pr[pq[k]+"x "+k]=prod[k]);bars(byProd,pr);
+ resumen=[`Cierre Heladería Vikko · ${dia.value}`,`Total vendido: ${$m(tot)} (${ok.length} pedidos)`,`Cobrado: ${$m(cob)} · Falta cobrar: ${$m(tot-cob)}`,"",...Object.entries(pay).map(([k,v])=>`${k}: ${$m(v)}`),"",...Object.entries(pr).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k}: ${$m(v)}`)].join("\n");}
+copy.onclick=async()=>{try{await navigator.clipboard.writeText(resumen);copyMsg.textContent="Copiado. Pegalo donde quieras."}catch(e){copyMsg.textContent="No se pudo copiar automáticamente."}};
+renderPos();
+}
+</script></body></html>

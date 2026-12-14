@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pedidos Heladería Vikko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+.pay{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 14px;margin:12px 0}.pay div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:10px 0}.pay div+div{border-top:1px solid var(--line)}.pay small{color:var(--mut)}.pay b{grid-column:1/-1;font-size:18px;letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums}.pay .sm{min-height:40px;padding:6px 14px;grid-row:1/3;grid-column:2}.warn{background:var(--rasp2);border-radius:14px;padding:12px 14px;font-weight:700}</style>
+<link rel="stylesheet" href="/grain.css">
+<link rel="icon" href="/logo.png"></head><body>
+<header class="top"><div class="in"><h1 class="logo" role="img" aria-label="Vikko Heladería"></h1></div></header>
+<main><nav class="chips" id="chips"></nav><div id="menu"></div></main>
+<div class="bar" id="bar" hidden><button id="openCart"><span id="barN"></span><span id="barT"></span></button></div>
+<dialog id="dPick"><div class="dh"><h3 id="pkT"></h3><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="db" id="pkB"></div>
+<div class="df"><div style="display:flex;gap:10px;align-items:center"><div class="step"><button id="qm" aria-label="Menos">−</button><span id="qv">1</span><button id="qp" aria-label="Más">+</button></div><button class="big" id="pkAdd" style="flex:1"></button></div></div></dialog>
+<dialog id="dCart"><div class="dh"><h3>Tu pedido</h3><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="db">
+<div id="lines"></div><div class="tot"><span>Total</span><span id="cTot"></span></div>
+<label for="fN">Tu nombre</label><input id="fN" autocomplete="name">
+<label>Entrega</label><div class="seg" id="fE"><button class="opt on" data-v="Retiro en el local">Retiro en el local</button><button class="opt" data-v="Envío a domicilio">Envío a domicilio</button></div>
+<div id="dirW" hidden><label for="fD">Dirección</label><input id="fD" autocomplete="street-address" placeholder="Calle, número, piso, entre calles"></div>
+<label for="fO">Nota (opcional)</label><textarea id="fO" rows="2" placeholder="Ej: sin cucharitas, tocar timbre 2B"></textarea>
+</div><div class="df"><button class="big" id="conf">Confirmar pedido</button><p class="note" id="sendWarn" style="margin:8px 0 0;text-align:center"></p></div></dialog>
+<dialog id="dPay"><div class="dh"><h3>Antes de enviar</h3><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="db">
+<div class="tot"><span>Total a transferir</span><span id="pTot"></span></div>
+<div class="pay"><div><small>Alias</small><button class="sm opt" data-copy="pAlias">Copiar</button><b id="pAlias"></b></div><div><small>CBU</small><button class="sm opt" data-copy="pCbu">Copiar</button><b id="pCbu"></b></div></div>
+<p class="warn">Recordá que el pedido se confirma una vez que compartís el comprobante de pago por WhatsApp.</p>
+</div><div class="df"><a class="big wa" id="send" target="_blank" rel="noopener">Entendido, enviar pedido por WhatsApp</a></div></dialog>
+<script src="/catalog.js"></script>
+<script src="/config.js"></script>
+<script>
+// Número de WhatsApp de la heladería, con código de país y sin "+" ni espacios. Ej: 5491123456789
+const WA_NUMERO="5491157648698";
+// Datos para transferencia
+const ALIAS="VICTORIA.AILEN2";
+const CBU="4530000800017353413353";
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const byId={};CATALOGO.forEach(c=>c.items.forEach(i=>byId[i.id]=i));
+let cart=[];try{cart=JSON.parse(localStorage.getItem("vk_cart")||"[]").filter(l=>byId[l.id])}catch(e){}
+const save=()=>{try{localStorage.setItem("vk_cart",JSON.stringify(cart))}catch(e){}};
+const slug=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-");
+chips.innerHTML=CATALOGO.map((c,i)=>`<button class="chip${i?"":" on"}" data-c="${slug(c.cat)}">${esc(c.cat.replace(/ \(.*/,""))}</button>`).join("");
+menu.innerHTML=CATALOGO.map(c=>`<section class="cat" id="${slug(c.cat)}"><h2>${esc(c.cat)}</h2><div class="grid">${c.items.map(i=>`<div class="prod"><div><b>${esc(i.n)}</b><small>${i.enc?"Solo por encargue":i.t=="sab"?"Hasta "+i.max+" sabores":i.t=="var"?esc(i.v.join(" · ")):""}</small><span class="price">${$p(i.p)}</span></div><button class="add" data-id="${i.id}" aria-label="Agregar ${esc(i.n)}">+</button></div>`).join("")}</div></section>`).join("");
+chips.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;document.getElementById(b.dataset.c).scrollIntoView({behavior:"smooth"});};
+const secs=[...document.querySelectorAll("section.cat")];
+// aparecer al hacer scroll
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+ let pend=[...menu.querySelectorAll("h2,.prod")];pend.forEach(e=>e.classList.add("rv"));let tk=0;
+ const reveal=()=>{tk=0;let n=0;const lim=innerHeight*.94;pend=pend.filter(e=>{if(e.getBoundingClientRect().top<lim){e.style.setProperty("--d",(n++*70)+"ms");e.classList.add("in");return false}return true})};
+ addEventListener("scroll",()=>{if(!tk)tk=requestAnimationFrame(reveal)},{passive:true});addEventListener("resize",reveal);reveal();setTimeout(reveal,300);
+}
+const anim=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
+addEventListener("scroll",()=>{let cur=secs[0];for(const s of secs)if(s.getBoundingClientRect().top<120)cur=s;chips.querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",b.dataset.c==cur.id))},{passive:true});
+// picker
+let pk=null,sel=[],qty=1;
+function openPick(id){pk=byId[id];sel=[];qty=1;
+ if(!pk.t){addLine(pk,[],1);return}
+ pkT.textContent=pk.n+" · "+$m(pk.p);
+ if(pk.t=="sab")pkB.innerHTML=`<p class="note" id="pkC"></p>`+Object.entries(SABORES).map(([f,l])=>`<div class="fam">${esc(f)}</div><div class="opts">${l.map(s=>`<button class="opt" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`).join("");
+ else pkB.innerHTML=`<p class="note">Elegí una opción</p><div class="opts">${pk.v.map(s=>`<button class="opt" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
+ refreshPick();dPick.showModal();}
+function refreshPick(){
+ pkB.querySelectorAll(".opt").forEach(b=>{const on=sel.includes(b.dataset.s);b.classList.toggle("on",on);b.disabled=pk.t=="sab"&&!on&&sel.length>=pk.max});
+ const c=document.getElementById("pkC");if(c)c.textContent=`Elegí de 1 a ${pk.max} sabores · ${sel.length}/${pk.max}`;
+ qv.textContent=qty;pkAdd.textContent=`Agregar · ${$m(pk.p*qty)}`;pkAdd.disabled=!sel.length;}
+pkB.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const s=b.dataset.s;
+ if(pk.t=="var")sel=[s];else sel=sel.includes(s)?sel.filter(x=>x!=s):sel.length<pk.max?[...sel,s]:sel;refreshPick();};
+qm.onclick=()=>{qty=Math.max(1,qty-1);refreshPick()};qp.onclick=()=>{qty++;refreshPick()};
+pkAdd.onclick=()=>{addLine(pk,sel,qty);dPick.close()};
+function addLine(it,s,q){const k=it.id+"|"+s.join(",");const l=cart.find(x=>x.k==k);if(l)l.q+=q;else cart.push({k,id:it.id,s,q});save();renderCart();toast(it.n);const b=menu.querySelector(`.add[data-id="${it.id}"]`);if(b)anim(b,"pop");anim(openCart,"bump")}
+menu.onclick=e=>{const b=e.target.closest(".add");if(b)openPick(b.dataset.id)};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target==d)d.close()}));
+let flash="",fl=0;function toast(n){flash=n;fl=Date.now()+1300;renderCart();setTimeout(renderCart,1400)}
+// cart
+let ent="Retiro en el local",pay="Transferencia";
+const total=()=>cart.reduce((a,l)=>a+byId[l.id].p*l.q,0);
+function renderCart(){const n=cart.reduce((a,l)=>a+l.q,0);bar.hidden=!n;barN.textContent=Date.now()<fl?"Agregado: "+flash:`Ver pedido · ${n} ${n==1?"producto":"productos"}`;barT.textContent=$m(total());
+ lines.innerHTML=cart.map((l,i)=>{const it=byId[l.id];return `<div class="ln"><div><b>${esc(it.n)}</b><small>${esc(l.s.join(", "))}</small><span class="price">${$p(it.p*l.q)}</span></div><div class="step"><button data-m="${i}" aria-label="Menos">−</button><span>${l.q}</span><button data-p="${i}" aria-label="Más">+</button></div></div>`}).join("")||`<p class="note">Todavía no agregaste nada.</p>`;
+ menu.querySelectorAll(".add").forEach(b=>{const n=cart.filter(l=>l.id==b.dataset.id).reduce((a,l)=>a+l.q,0);if(n)b.dataset.n=n;else delete b.dataset.n;b.closest(".prod").classList.toggle("has",!!n)});cTot.textContent=$m(total())+(cart.some(l=>byId[l.id].enc)?" + a consultar":"");upd();}
+lines.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.p)cart[b.dataset.p].q++;else{const i=+b.dataset.m;if(--cart[i].q<1)cart.splice(i,1)}save();renderCart();if(!cart.length)dCart.close()};
+openCart.onclick=()=>{fl=0;renderCart();dCart.showModal()};
+const seg=(el,f)=>el.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;el.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x==b));f(b.dataset.v);upd()};
+seg(fE,v=>{ent=v;dirW.hidden=v!="Envío a domicilio"});
+try{fN.value=localStorage.getItem("vk_name")||"";fD.value=localStorage.getItem("vk_dir")||""}catch(e){}
+[fN,fD,fO].forEach(i=>i.oninput=()=>{try{localStorage.setItem("vk_name",fN.value);localStorage.setItem("vk_dir",fD.value)}catch(e){}upd()});
+let code="VK-"+Math.random().toString(36).slice(2,6).toUpperCase();
+function msg(){const L=["*Pedido Heladería Vikko* ("+code+")",""];
+ cart.forEach(l=>{const it=byId[l.id];L.push(`${l.q}x ${it.n}${l.s.length?" ("+l.s.join(", ")+")":""} = ${$m(it.p*l.q)}${it.enc?" (por encargue, precio a consultar)":""}`)});
+ L.push("","*Total: "+$m(total())+"*","Nombre: "+fN.value.trim(),"Entrega: "+ent);
+ if(ent=="Envío a domicilio")L.push("Dirección: "+fD.value.trim());
+ L.push("Pago: "+pay+" (envío el comprobante)");if(fO.value.trim())L.push("Nota: "+fO.value.trim().replace(/\n/g," "));return L.join("\n");}
+function upd(){let w="";if(!cart.length)w="Agregá algo al pedido.";else if(!fN.value.trim())w="Poné tu nombre para enviar.";else if(ent=="Envío a domicilio"&&!fD.value.trim())w="Falta la dirección de envío.";
+ sendWarn.textContent=w;conf.disabled=!!w;send.href="https://wa.me/"+WA_NUMERO+"?text="+encodeURIComponent(msg());}
+pAlias.textContent=ALIAS||"(pendiente)";pCbu.textContent=CBU||"(pendiente)";
+conf.onclick=()=>{upd();pTot.textContent=cTot.textContent;dPay.showModal()};
+dPay.onclick=async e=>{if(e.target==dPay){dPay.close();return}const b=e.target.closest("[data-copy]");if(!b)return;const t=document.getElementById(b.dataset.copy).textContent;
+ try{await navigator.clipboard.writeText(t);b.textContent="Copiado ✓"}catch(er){const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.copy));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent="Seleccionado"}setTimeout(()=>b.textContent="Copiar",2000)};
+// Guarda el pedido en la base para que aparezca solo en la caja.
+// keepalive: el envío termina aunque el celular salte a WhatsApp.
+let enviado="";
+function guardar(){if(!SUPABASE_URL||!SUPABASE_KEY||enviado==code)return;enviado=code;
+ const items=cart.map(l=>{const it=byId[l.id];return{q:l.q,n:it.n,d:l.s.join(", ")+(it.enc?(l.s.length?" · ":"")+"por encargue":""),sub:it.p*l.q}});
+ const o={code,origin:"Web",name:fN.value.trim().slice(0,80),delivery:ent,address:ent=="Envío a domicilio"?fD.value.trim().slice(0,200):null,note:fO.value.trim().slice(0,300)||null,pay,items,total:total()};
+ const req=k=>fetch(SUPABASE_URL+"/rest/v1/orders",{method:"POST",keepalive:k,headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(o)});
+ try{req(true).catch(()=>req(false).catch(()=>{}))}catch(e){req(false).catch(()=>{})}}
+send.addEventListener("click",()=>{guardar();setTimeout(()=>{cart=[];save();code="VK-"+Math.random().toString(36).slice(2,6).toUpperCase();fO.value="";renderCart();dPay.close();dCart.close()},800)});
+renderCart();
+}
+</script></body></html>
