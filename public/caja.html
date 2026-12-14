@@ -13,7 +13,8 @@
 .oh .note{font-size:14px}
 .oh b{font-size:18px}
 .tag{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--rasp2)}
-.st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}.st select{padding:10px 8px;min-height:44px}.st button{grid-column:1/-1}.sm.ok{background:var(--rasp);color:var(--on);border-color:var(--rasp)}
+.st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}.st select{padding:10px 8px;min-height:44px}.st button{grid-column:1/-1}.del{background:none;border:0;color:var(--mut);font-weight:600;text-decoration:underline;min-height:40px;padding:6px;width:100%;margin-top:4px}.del.arm{color:#fff;background:#a33a2a;text-decoration:none;border-radius:12px}
+.sm.ok{background:var(--rasp);color:var(--on);border-color:var(--rasp)}
 .its{margin:8px 0;padding:0;list-style:none}.its li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;border-bottom:1px dashed var(--line);padding:8px 0;align-items:start}
 .its li>span:first-child{overflow-wrap:break-word}.its li>span:last-child{white-space:nowrap;font-weight:700}
 .its small{color:var(--mut);display:block;font-size:14px;line-height:1.35;margin-top:2px}
@@ -69,6 +70,7 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
  <h3 style="margin-top:18px">Por origen</h3><div id="byOrig"></div>
  <h3 style="margin-top:18px">Productos vendidos</h3><div id="byProd"></div>
  <button class="big" id="copy" style="margin-top:16px">Copiar resumen del día</button><p class="note" id="copyMsg"></p>
+ <button class="del" id="vaciar">Borrar todos los pedidos de este día</button>
  <p class="note">Los pedidos cancelados no suman. Los pendientes de cobro se muestran aparte.</p>
 </section>
 </div>
@@ -181,9 +183,13 @@ function renderList(){const ds=[...todayDocs].sort((a,b)=>b.createdAt-a.createdA
  ${d.delivery?`<small class="note">${esc(d.delivery)}${d.address?" · "+esc(d.address):""}</small>`:""}${d.note?`<p class="note">Nota: ${esc(d.note)}</p>`:""}
  <div class="st"><select data-id="${esc(d.id)}" data-f="status" aria-label="Estado">${ESTADOS.map(s=>`<option${s==d.status?" selected":""}>${s}</option>`).join("")}</select>
  <select data-id="${esc(d.id)}" data-f="pay" aria-label="Pago">${[...new Set([...PAGOS,d.pay||"Efectivo"])].map(s=>`<option${s==(d.pay||"Efectivo")?" selected":""}>${esc(s)}</option>`).join("")}</select>
- <button class="sm${d.paid?" ok":""}" data-id="${esc(d.id)}" data-paid="${d.paid?1:0}">${d.paid?"Cobrado ✓":"Marcar cobrado"}</button></div></div>`).join(""):`<p class="note" style="margin-top:20px">Todavía no hay pedidos hoy.</p>`}
+ <button class="sm${d.paid?" ok":""}" data-id="${esc(d.id)}" data-paid="${d.paid?1:0}">${d.paid?"Cobrado ✓":"Marcar cobrado"}</button></div><button class="del" data-del="${esc(d.id)}">Borrar pedido</button></div>`).join(""):`<p class="note" style="margin-top:20px">Todavía no hay pedidos hoy.</p>`}
 list.onchange=async e=>{const s=e.target.closest("select");if(!s)return;const up={[s.dataset.f]:s.value};if(s.value=="Entregado")up.paid=true;s.blur();await actualizar(s.dataset.id,up)};
-list.onclick=async e=>{const b=e.target.closest("button[data-paid]");if(!b)return;b.disabled=true;await actualizar(b.dataset.id,{paid:b.dataset.paid!="1"})};
+// borrar con doble toque (sin ventanas emergentes)
+function armar(b,txt,f){if(!b.classList.contains("arm")){const t0=b.textContent;b.classList.add("arm");b.textContent=txt;setTimeout(()=>{b.classList.remove("arm");b.textContent=t0},4000);return}b.disabled=true;f()}
+async function borrar(q){const{error}=await q;if(error)note("No se pudo borrar ("+error.message+")");pedir()}
+list.onclick=async e=>{const d=e.target.closest("button[data-del]");if(d){armar(d,"¿Seguro? Tocá de nuevo para borrar",()=>borrar(sb.from("orders").delete().eq("id",d.dataset.del)));return}
+ const b=e.target.closest("button[data-paid]");if(!b)return;b.disabled=true;await actualizar(b.dataset.id,{paid:b.dataset.paid!="1"})};
 // cierre
 const bars=(el,obj,cls="")=>{const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...e.map(x=>x[1]));el.innerHTML=e.length?e.map(([k,v])=>`<div class="row ${cls}"><span>${esc(k)}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><b>${$m(v)}</b></div>`).join(""):`<p class="note">Sin ventas.</p>`};
 let resumen="";
@@ -194,6 +200,7 @@ function renderCierre(){const ok=dayDocs.filter(d=>d.status!="Cancelado");const 
  bars(byPay,pay);bars(byOrig,org,"m");
  const pr={};Object.keys(prod).forEach(k=>pr[pq[k]+"x "+k]=prod[k]);bars(byProd,pr);
  resumen=[`Cierre Heladería Vikko · ${dia.value}`,`Total vendido: ${$m(tot)} (${ok.length} pedidos)`,`Cobrado: ${$m(cob)} · Falta cobrar: ${$m(tot-cob)}`,"",...Object.entries(pay).map(([k,v])=>`${k}: ${$m(v)}`),"",...Object.entries(pr).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k}: ${$m(v)}`)].join("\n");}
+vaciar.onclick=()=>armar(vaciar,"¿Seguro? Se borran todos los pedidos de "+dia.value.split("-").reverse().join("/")+". Tocá de nuevo",()=>borrar(sb.from("orders").delete().eq("day",dia.value)).then(()=>{vaciar.disabled=false;vaciar.classList.remove("arm");vaciar.textContent="Borrar todos los pedidos de este día"}));
 copy.onclick=async()=>{try{await navigator.clipboard.writeText(resumen);copyMsg.textContent="Copiado. Pegalo donde quieras."}catch(e){copyMsg.textContent="No se pudo copiar automáticamente."}};
 renderPos();
 }
