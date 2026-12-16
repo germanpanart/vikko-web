@@ -31,6 +31,12 @@
 .tile{white-space:normal;font-weight:600;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;gap:2px;min-height:64px;padding:10px 12px;border:1px solid var(--line);background:var(--bg);border-radius:14px;color:var(--ink);font-size:15px;line-height:1.25}.tile .price{font-size:15px}.tile:active{background:var(--rasp2)}
 header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-height:40px;padding:6px 14px}
 #aviso{background:var(--rasp);color:var(--on)}
+.posfix.on{position:sticky;bottom:0}.posfix{z-index:4;margin:12px -14px -14px;padding:10px 14px 14px;background:var(--card);background-image:var(--grain);background-size:160px;border-top:1px solid var(--line);border-radius:0 0 16px 16px;box-shadow:0 -10px 18px -14px light-dark(#3f401f88,#000)}
+.posfix .tot{margin:0 0 8px}#posPay{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#posPay .opt{min-height:42px;padding:4px 2px;font-size:14px}
+.libre input::-webkit-inner-spin-button{display:none}.libre input{-moz-appearance:textfield}
+.libre{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:8px 0 4px}.libre button{min-width:96px}
+.tile.add{position:relative}.tile.add[data-n]::after{content:attr(data-n);position:absolute;top:-7px;right:-7px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--mint);color:#fff;font-size:13px;line-height:24px;font-weight:700;border:2px solid var(--card)}
+.tile.add[data-n]{border-color:var(--rasp)}
 #prev .card{background:var(--bg)}textarea{resize:vertical}
 .card h3{font-size:24px;margin-bottom:4px}
 </style>
@@ -47,18 +53,19 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
 <div id="app" hidden>
 <nav class="tabs" id="tabs"><button class="chip on" data-t="cargar">Cargar</button><button class="chip" data-t="lista">Pedidos <span class="badge" id="nPend"></span></button><button class="chip" data-t="cierre">Cierre</button></nav>
 <section id="v-cargar">
+ <div class="card"><h3>Venta en mostrador</h3><p class="note">Un toque por producto. Para un importe suelto, escribilo y tocá Sumar.</p>
+ <form id="libreF" class="libre"><input id="libre" type="number" inputmode="numeric" min="1" step="1" placeholder="Importe $" aria-label="Importe suelto"><button class="sm ok" id="libreB">Sumar</button></form>
+ <div id="pos" class="pos"></div>
+ <div id="posLines"></div>
+ <div class="posfix" id="posFix"><div class="tot"><span>Total</span><span id="posTot">$0</span></div>
+ <div class="seg" id="posPay"><button class="opt on" data-v="Efectivo">Efectivo</button><button class="opt" data-v="Transferencia">Transf.</button><button class="opt" data-v="Mercado Pago">M. Pago</button><button class="opt" data-v="Débito/Crédito">Tarjeta</button></div>
+ <button class="big" id="regPos" style="margin-top:10px" disabled>Cobrar y registrar</button></div></div>
+
  <div class="card"><h3>Pedido que llegó solo por WhatsApp</h3>
  <p class="note">Los pedidos de la web aparecen solos en Pedidos. Si alguno no aparece, mantené apretado el mensaje en WhatsApp, tocá Copiar y pegalo acá.</p>
  <textarea id="paste" rows="5" placeholder="*Pedido Heladería Vikko* (VK-…)"></textarea>
  <div id="prev"></div>
  <button class="big" id="regWa" disabled>Registrar pedido</button></div>
-
- <div class="card"><h3>Venta en mostrador</h3><p class="note">Tocá los productos. Los sabores son opcionales acá.</p>
- <div id="pos" class="pos"></div>
- <div id="posLines"></div><div class="tot"><span>Total</span><span id="posTot">$0</span></div>
- <label>Pago</label><div class="seg" id="posPay"><button class="opt on" data-v="Efectivo">Efectivo</button><button class="opt" data-v="Transferencia">Transferencia</button><button class="opt" data-v="Mercado Pago">Mercado Pago</button><button class="opt" data-v="Débito/Crédito">Tarjeta</button></div>
- <label for="posName">Cliente (opcional)</label><input id="posName">
- <button class="big" id="regPos" style="margin-top:12px" disabled>Cobrar y registrar</button></div>
 </section>
 
 <section id="v-lista" hidden><div id="list"></div></section>
@@ -76,8 +83,6 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
 </div>
 </main>
 
-<dialog id="dPick"><div class="dh"><h3 id="pkT"></h3><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="db" id="pkB"></div>
-<div class="df"><div style="display:flex;gap:10px;align-items:center"><div class="step"><button id="qm" aria-label="Menos">−</button><span id="qv">1</span><button id="qp" aria-label="Más">+</button></div><button class="big" id="pkAdd" style="flex:1"></button></div></div></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/catalog.js"></script>
 <script src="/config.js"></script>
@@ -156,26 +161,17 @@ regWa.onclick=async()=>{if(!parsed)return;regWa.disabled=true;const o={...parsed
 let pos=[],posPayV="Efectivo";
 const pos_el=document.getElementById("pos");
 pos_el.innerHTML=CATALOGO.map(c=>`<div class="fam">${esc(c.cat)}</div><div class="grid">${c.items.map(i=>`<button class="tile add" data-id="${i.id}"><b>${esc(i.n)}</b><span class="price">${$p(i.p)}</span></button>`).join("")}</div>`).join("");
-let pk=null,sel=[],qty=1;
-pos_el.onclick=e=>{const b=e.target.closest(".add");if(!b)return;pk=byId[b.dataset.id];sel=[];qty=1;
- if(!pk.t){addPos(pk,[],1);return}
- pkT.textContent=pk.n;
- pkB.innerHTML=pk.t=="sab"?Object.entries(SABORES).map(([f,l])=>`<div class="fam">${esc(f)}</div><div class="opts">${l.map(s=>`<button class="opt" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`).join(""):`<div class="opts">${pk.v.map(s=>`<button class="opt" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
- rp();dPick.showModal()};
-function rp(){pkB.querySelectorAll(".opt").forEach(b=>{const on=sel.includes(b.dataset.s);b.classList.toggle("on",on);b.disabled=pk.t=="sab"&&!on&&sel.length>=pk.max});qv.textContent=qty;pkAdd.textContent="Agregar · "+$m(pk.p*qty)}
-pkB.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const s=b.dataset.s;sel=pk.t=="var"?(sel[0]==s?[]:[s]):sel.includes(s)?sel.filter(x=>x!=s):sel.length<pk.max?[...sel,s]:sel;rp()};
-qm.onclick=()=>{qty=Math.max(1,qty-1);rp()};qp.onclick=()=>{qty++;rp()};
-pkAdd.onclick=()=>{addPos(pk,sel,qty);dPick.close()};
-document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
-dPick.addEventListener("click",e=>{if(e.target==dPick)dPick.close()});
-function addPos(it,s,q){const k=it.id+"|"+s.join(",");const l=pos.find(x=>x.k==k);if(l)l.q+=q;else pos.push({k,id:it.id,s,q});renderPos()}
-function renderPos(){posLines.innerHTML=pos.map((l,i)=>{const it=byId[l.id];return `<div class="ln"><div><b>${esc(it.n)}</b><small>${esc(l.s.join(", "))}</small><span class="price">${$p(it.p*l.q)}</span></div><div class="step"><button data-m="${i}" aria-label="Menos">−</button><span>${l.q}</span><button data-p="${i}" aria-label="Más">+</button></div></div>`}).join("");
- posTot.textContent=$m(pos.reduce((a,l)=>a+byId[l.id].p*l.q,0));regPos.disabled=!pos.length}
+pos_el.onclick=e=>{const b=e.target.closest(".add");if(!b)return;addPos(byId[b.dataset.id]);b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")};
+libreF.onsubmit=e=>{e.preventDefault();const v=Math.round(+libre.value);if(v>0){pos.push({k:"libre"+Date.now(),n:"Importe suelto",p:v,q:1});renderPos()}libre.value="";libre.focus()};
+function addPos(it){const l=pos.find(x=>x.k==it.id);if(l)l.q++;else pos.push({k:it.id,id:it.id,n:it.n,p:it.p,q:1});renderPos()}
+function renderPos(){posLines.innerHTML=pos.map((l,i)=>`<div class="ln"><div><b>${esc(l.n)}</b><span class="price">${$m(l.p*l.q)}</span></div><div class="step"><button data-m="${i}" aria-label="Menos">−</button><span>${l.q}</span><button data-p="${i}" aria-label="Más">+</button></div></div>`).join("");
+ posTot.textContent=$m(pos.reduce((a,l)=>a+l.p*l.q,0));regPos.disabled=!pos.length;posFix.classList.toggle("on",!!pos.length);
+ pos_el.querySelectorAll(".add").forEach(b=>{const l=pos.find(x=>x.k==b.dataset.id);if(l)b.dataset.n=l.q;else delete b.dataset.n})}
 posLines.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.p)pos[b.dataset.p].q++;else{const i=+b.dataset.m;if(--pos[i].q<1)pos.splice(i,1)}renderPos()};
 posPay.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;posPay.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x==b));posPayV=b.dataset.v};
-regPos.onclick=async()=>{regPos.disabled=true;const items=pos.map(l=>{const it=byId[l.id];return{q:l.q,n:it.n,d:l.s.join(", "),sub:it.p*l.q}});
- const o={origin:"Mostrador",items,total:items.reduce((a,i)=>a+i.sub,0),pay:posPayV,name:posName.value.trim(),createdAt:Date.now(),day:today(),status:"Entregado",paid:true};
- if(await saveOrder(o)){pos=[];posName.value="";renderPos();note("Venta registrada ✓");setTimeout(()=>note(""),2000)}else regPos.disabled=false};
+regPos.onclick=async()=>{regPos.disabled=true;const items=pos.map(l=>({q:l.q,n:l.n,d:"",sub:l.p*l.q}));
+ const o={origin:"Mostrador",items,total:items.reduce((a,i)=>a+i.sub,0),pay:posPayV,name:"",createdAt:Date.now(),day:today(),status:"Entregado",paid:true};
+ if(await saveOrder(o)){pos=[];renderPos();note("Venta registrada ✓");setTimeout(()=>note(""),2000)}else regPos.disabled=false};
 // list
 function renderList(){const ds=[...todayDocs].sort((a,b)=>b.createdAt-a.createdAt);
  const pend=ds.filter(d=>d.status!="Entregado"&&d.status!="Cancelado").length;nPend.textContent=pend||"";
