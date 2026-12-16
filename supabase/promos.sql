@@ -10,8 +10,11 @@ create table if not exists public.promos (
   price      integer not null default 0,
   old_price  integer,
   icon       text,
+  items      jsonb not null default '[]'::jsonb, -- productos que incluye: [{id, q}]
   active     boolean not null default true
 );
+
+alter table public.promos add column if not exists items jsonb not null default '[]'::jsonb;
 
 -- El día lo pone la base (hora de Argentina): la promo vence sola a las 00 h.
 create or replace function public.promos_set_day() returns trigger

@@ -122,20 +122,25 @@ const anim=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(
 addEventListener("scroll",()=>{let cur=secs[0];for(const s of secs)if(s.getBoundingClientRect().top<120)cur=s;chips.querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",b.dataset.c==cur.id))},{passive:true});
 // picker
 let pk=null,sel=[],qty=1;
-function openPick(id){pk=byId[id];sel=[];qty=1;
+let pf=null;// promo en armado: {it, steps, i, picks}
+function promoPaso(){openPick(pf.steps[pf.i],true)}
+function openPick(id,enPromo){pk=byId[id];sel=[];qty=1;
  if(!pk.t){addLine(pk,[],1);return}
- pkT.textContent=pk.n+" · "+$m(pk.p);
+ qm.parentElement.style.display=enPromo?"none":"";
+ pkT.textContent=enPromo?`Promo · ${pf.i+1} de ${pf.steps.length} · ${pk.n}`:pk.n+" · "+$m(pk.p);
  if(pk.t=="sab")pkB.innerHTML=`<p class="note" id="pkC"></p>`+Object.entries(SABORES).map(([f,l])=>`<div class="fam">${esc(f)}</div><div class="opts">${l.map(s=>`<button class="opt" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`).join("");
  else pkB.innerHTML=`<p class="note">Elegí una opción</p><div class="opts">${pk.v.map(s=>`<button class="opt" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
- refreshPick();dPick.showModal();}
+ refreshPick();pkB.scrollTop=0;if(!dPick.open)dPick.showModal();}
 function refreshPick(){
  pkB.querySelectorAll(".opt").forEach(b=>{const on=sel.includes(b.dataset.s);b.classList.toggle("on",on);b.disabled=pk.t=="sab"&&!on&&sel.length>=pk.max});
  const c=document.getElementById("pkC");if(c)c.textContent=`Elegí de 1 a ${pk.max} sabores · ${sel.length}/${pk.max}`;
- qv.textContent=qty;pkAdd.textContent=`Agregar · ${$m(pk.p*qty)}`;pkAdd.disabled=!sel.length;}
+ qv.textContent=qty;pkAdd.textContent=pf?(pf.i<pf.steps.length-1?"Siguiente →":"Agregar promo · "+$m(pf.it.p)):`Agregar · ${$m(pk.p*qty)}`;pkAdd.disabled=!sel.length;}
 pkB.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const s=b.dataset.s;
  if(pk.t=="var")sel=[s];else sel=sel.includes(s)?sel.filter(x=>x!=s):sel.length<pk.max?[...sel,s]:sel;refreshPick();};
 qm.onclick=()=>{qty=Math.max(1,qty-1);refreshPick()};qp.onclick=()=>{qty++;refreshPick()};
-pkAdd.onclick=()=>{addLine(pk,sel,qty);dPick.close()};
+pkAdd.onclick=()=>{if(pf){pf.picks.push(pk.n+" ("+sel.join(", ")+")");pf.i++;if(pf.i<pf.steps.length)return promoPaso();const it=pf.it,ps=pf.picks;pf=null;dPick.close();addLine(it,ps,1);return}
+ addLine(pk,sel,qty);dPick.close()};
+dPick.addEventListener("close",()=>{pf=null});
 function addLine(it,s,q){const k=it.id+"|"+s.join(",");const l=cart.find(x=>x.k==k);if(l)l.q+=q;else cart.push(it.pr?{k,id:it.id,s,q,pr:it.pr}:{k,id:it.id,s,q});save();renderCart();toast(it.n);const b=menu.querySelector(`.add[data-id="${it.id}"]`);if(b)anim(b,"pop");anim(openCart,"bump")}
 menu.onclick=e=>{const b=e.target.closest(".add");if(b)openPick(b.dataset.id)};
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
@@ -176,10 +181,10 @@ function cuenta(){const fin=new Date(hoyAR()+"T03:00:00Z").getTime()+864e5,r=Mat
  if(!r){dPromo.close();return}const z=n=>String(n).padStart(2,"0");
  prH.textContent=z(Math.floor(r/36e5));prM.textContent=z(Math.floor(r/6e4)%60);prS.textContent=z(Math.floor(r/1e3)%60)}
 async function cargarPromo(){if(!SUPABASE_URL||!SUPABASE_KEY)return;
- try{const r=await fetch(SUPABASE_URL+"/rest/v1/promos?select=id,title,descr,price,old_price,icon&active=eq.true&day=eq."+hoyAR()+"&order=created_at.desc&limit=1",{headers:{apikey:SUPABASE_KEY}});
+ try{const r=await fetch(SUPABASE_URL+"/rest/v1/promos?select=id,title,descr,price,old_price,icon,items&active=eq.true&day=eq."+hoyAR()+"&order=created_at.desc&limit=1",{headers:{apikey:SUPABASE_KEY}});
   if(!r.ok)return;const[p]=await r.json();if(!p)return;promo=p;
   const id="promo-"+p.id;byId[id]={id,n:"PROMO · "+p.title,p:+p.price||0,pr:{n:"PROMO · "+p.title,p:+p.price||0,day:hoyAR()}};
-  prTit.textContent=p.title;prDes.textContent=p.descr||"";prDes.hidden=!p.descr;
+  prTit.textContent=p.title;const inc=(Array.isArray(p.items)?p.items:[]).filter(x=>byId[x.id]).map(x=>(+x.q||1)+" × "+byId[x.id].n).join(" + ");prDes.textContent=p.descr||(inc?"Incluye "+inc:"");prDes.hidden=!prDes.textContent;
   prOld.textContent=p.old_price?$m(p.old_price):"";prOld.hidden=!p.old_price;prNew.textContent=p.price?$m(p.price):"";
   prIco.innerHTML=ICONO(PICO[p.icon]||"kg14");prCinta.textContent="★ SOLO POR HOY ★ PROMO VIKKO ".repeat(10);
   promoChip(p);
@@ -189,7 +194,11 @@ function promoChip(p){if(document.getElementById("prChip"))return;chips.insertAd
  prChip.onclick=e=>{e.stopPropagation();cuenta();clearInterval(prT);prT=setInterval(cuenta,1000);dPromo.showModal()}}
 const cerrarPromo=()=>{if(promo)sessionStorage.setItem("vk_promo_visto",promo.id);clearInterval(prT);dPromo.close()};
 prX.onclick=prNo.onclick=cerrarPromo;
-prGo.onclick=()=>{cerrarPromo();addLine(byId["promo-"+promo.id],[],1)};
+prGo.onclick=()=>{cerrarPromo();const it=byId["promo-"+promo.id],inc=Array.isArray(promo.items)?promo.items:[];
+ const steps=inc.flatMap(({id,q})=>byId[id]&&byId[id].t?Array(Math.min(+q||1,10)).fill(id):[]);
+ const fijos=inc.filter(({id})=>byId[id]&&!byId[id].t).map(({id,q})=>(+q||1)+"x "+byId[id].n);
+ if(!steps.length){addLine(it,fijos,1);return}
+ pf={it,steps,i:0,picks:fijos};promoPaso()};
 dPromo.addEventListener("cancel",()=>{if(promo)sessionStorage.setItem("vk_promo_visto",promo.id)});
 cargarPromo();
 // pantalla de gracias
