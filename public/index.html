@@ -26,6 +26,27 @@ dialog.ty[open]{animation:tyIn .45s cubic-bezier(.2,.9,.25,1)}@keyframes tyIn{fr
 .ci svg{width:30px;height:30px;fill:none}.ci .st{stroke:var(--rasp);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.ci .cr{fill:#f6ead0}.ci .ac{fill:#d9a766}.ci .wh{fill:#fffdf4}
 .chip.on .ci{background:#f3f0dd}
 section.cat{scroll-margin-top:84px}section.cat:first-child h2{margin-top:22px}
+dialog.pr{margin:auto;width:min(92vw,400px);border-radius:26px;overflow:hidden;background:#55562c url(/grain.png);background-size:160px;color:#f3f0dd;text-align:center;box-shadow:0 30px 60px -20px #000a;position:relative}
+dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop{background:#2b2c1599;backdrop-filter:blur(2px)}
+@keyframes prIn{from{transform:scale(.7) rotate(-4deg);opacity:0}}
+.prx{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:#3f401f88;color:#f3f0dd;font-size:20px;z-index:2}
+.cinta{background:#d9a766;color:#3f401f;font:700 15px Jost,sans-serif;letter-spacing:.18em;padding:8px 0;overflow:hidden;white-space:nowrap}
+.cinta span{display:inline-block;animation:corre 14s linear infinite}@keyframes corre{to{transform:translateX(-50%)}}
+.prb,.tyb{outline:none}.prb{position:relative;padding:18px 22px 22px}
+.sol{font:700 44px/1 Fraunces,serif;color:#fff;text-shadow:0 3px 0 #3f401f;animation:lat 1.2s ease-in-out infinite;margin:6px 0 8px}
+@keyframes lat{50%{transform:scale(1.06)}}
+.prt{font:700 26px/1.15 Fraunces,serif;margin:12px 0 6px}.prd{font-size:16px;opacity:.9;margin:0 0 10px}
+.precio{display:flex;justify-content:center;align-items:baseline;gap:12px;margin-bottom:14px}.precio s{opacity:.6;font-size:19px}.precio b{font:700 40px Fraunces,serif;color:#f6d79e}
+.cnt{display:flex;justify-content:center;gap:8px;margin:6px 0 4px}.cnt div{background:#f3f0dd;color:#3f401f;border-radius:14px;width:76px;padding:8px 0 6px;box-shadow:0 6px 0 #3f401f}
+.cnt b{display:block;font:700 34px/1 Fraunces,serif;font-variant-numeric:tabular-nums}.cnt small{font:600 11px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.cl{font-size:14px;opacity:.85;margin:12px 0 16px}
+.prgo{width:100%;min-height:56px;border:0;border-radius:16px;background:#f3f0dd;color:#3f401f;font:700 19px Jost,sans-serif;animation:lat 1.6s ease-in-out infinite}
+.prno{background:none;border:0;color:#f3f0dd;text-decoration:underline;margin-top:10px;font-size:15px;opacity:.85;min-height:40px}
+.ico2{width:96px;height:96px;margin:4px auto 0;border-radius:28px;background:#f3f0dd;display:grid;place-items:center;transform:rotate(-6deg)}
+.ico2 svg{width:84px;height:84px;fill:none}.ico2 .st{stroke:#55562c;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ico2 .cr{fill:#f6ead0}.ico2 .ac{fill:#d9a766}.ico2 .wh{fill:#fffdf4}
+.spark{position:absolute;font-size:22px;animation:tw 1.4s ease-in-out infinite}@keyframes tw{50%{opacity:.2;transform:scale(.6)}}
+.chips .chip.prchip{background:#d9a766;border-color:#b07a35;color:#3f401f;padding:6px 16px;animation:lat 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.sol,.prgo,.cinta span,.spark,.prchip{animation:none!important}}
 .warn{background:var(--rasp2);border-radius:14px;padding:12px 14px;font-weight:700}</style>
 <link rel="stylesheet" href="/grain.css">
 <link rel="icon" href="/img/icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/img/icon-180.png">
@@ -55,7 +76,16 @@ section.cat{scroll-margin-top:84px}section.cat:first-child h2{margin-top:22px}
 <div class="pay"><div><small>Alias</small><button class="sm opt" data-copy="pAlias">Copiar</button><b id="pAlias"></b></div><div><small>CBU</small><button class="sm opt" data-copy="pCbu">Copiar</button><b id="pCbu"></b></div></div>
 <p class="warn">Recordá que el pedido se confirma una vez que compartís el comprobante de pago por WhatsApp.</p>
 </div><div class="df"><a class="big wa" id="send" target="_blank" rel="noopener">Entendido, enviar pedido por WhatsApp</a></div></dialog>
-<dialog id="dTy" class="ty"><div class="tyf" id="tyF" aria-hidden="true"></div><div class="tyb">
+<dialog id="dPromo" class="pr"><button class="prx" id="prX" aria-label="Cerrar">✕</button>
+<div class="cinta" aria-hidden="true"><span id="prCinta"></span></div><div class="prb" tabindex="-1" autofocus>
+<span class="spark" style="left:22px;top:70px">✦</span><span class="spark" style="right:26px;top:120px;animation-delay:.5s">✦</span>
+<div class="sol">¡SOLO POR HOY!</div><div class="ico2" id="prIco"></div>
+<div class="prt" id="prTit"></div><p class="prd" id="prDes"></p>
+<div class="precio"><s id="prOld"></s><b id="prNew"></b></div>
+<div class="cnt"><div><b id="prH">00</b><small>horas</small></div><div><b id="prM">00</b><small>min</small></div><div><b id="prS">00</b><small>seg</small></div></div>
+<p class="cl">Termina hoy a las 00:00 h</p>
+<button class="prgo" id="prGo">¡La quiero! 🍦</button><br><button class="prno" id="prNo">No, gracias</button></div></dialog>
+<dialog id="dTy" class="ty"><div class="tyf" id="tyF" aria-hidden="true"></div><div class="tyb" tabindex="-1" autofocus>
 <div class="tyi" id="tyI"></div><h3 id="tyT">¡Gracias!</h3>
 <p>Tu pedido <b id="tyC"></b> ya llegó a la heladería.</p>
 <p class="warn">Acordate de mandar el comprobante de la transferencia por WhatsApp para confirmarlo.</p>
@@ -72,7 +102,9 @@ const CBU="4530000800017353413353";
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const byId={};CATALOGO.forEach(c=>c.items.forEach(i=>byId[i.id]=i));
-let cart=[];try{cart=JSON.parse(localStorage.getItem("vk_cart")||"[]").filter(l=>byId[l.id])}catch(e){}
+// Argentina es UTC-3 todo el año: el día termina a las 03:00 UTC
+const hoyAR=()=>new Date(Date.now()-108e5).toISOString().slice(0,10);
+let cart=[];try{cart=JSON.parse(localStorage.getItem("vk_cart")||"[]");cart.forEach(l=>{if(l.pr&&l.pr.day==hoyAR())byId[l.id]={id:l.id,n:l.pr.n,p:l.pr.p}});cart=cart.filter(l=>byId[l.id])}catch(e){cart=[]}
 const save=()=>{try{localStorage.setItem("vk_cart",JSON.stringify(cart))}catch(e){}};
 const slug=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-");
 const CICO=["cd","pc","p750c","bsui","tfr"];
@@ -104,7 +136,7 @@ pkB.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const s=b.dataset.
  if(pk.t=="var")sel=[s];else sel=sel.includes(s)?sel.filter(x=>x!=s):sel.length<pk.max?[...sel,s]:sel;refreshPick();};
 qm.onclick=()=>{qty=Math.max(1,qty-1);refreshPick()};qp.onclick=()=>{qty++;refreshPick()};
 pkAdd.onclick=()=>{addLine(pk,sel,qty);dPick.close()};
-function addLine(it,s,q){const k=it.id+"|"+s.join(",");const l=cart.find(x=>x.k==k);if(l)l.q+=q;else cart.push({k,id:it.id,s,q});save();renderCart();toast(it.n);const b=menu.querySelector(`.add[data-id="${it.id}"]`);if(b)anim(b,"pop");anim(openCart,"bump")}
+function addLine(it,s,q){const k=it.id+"|"+s.join(",");const l=cart.find(x=>x.k==k);if(l)l.q+=q;else cart.push(it.pr?{k,id:it.id,s,q,pr:it.pr}:{k,id:it.id,s,q});save();renderCart();toast(it.n);const b=menu.querySelector(`.add[data-id="${it.id}"]`);if(b)anim(b,"pop");anim(openCart,"bump")}
 menu.onclick=e=>{const b=e.target.closest(".add");if(b)openPick(b.dataset.id)};
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target==d)d.close()}));
@@ -137,6 +169,29 @@ pAlias.textContent=ALIAS||"(pendiente)";pCbu.textContent=CBU||"(pendiente)";
 conf.onclick=()=>{upd();pTot.textContent=cTot.textContent;dPay.showModal()};
 dPay.onclick=async e=>{if(e.target==dPay){dPay.close();return}const b=e.target.closest("[data-copy]");if(!b)return;const t=document.getElementById(b.dataset.copy).textContent;
  try{await navigator.clipboard.writeText(t);b.textContent="Copiado ✓"}catch(er){const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.copy));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent="Seleccionado"}setTimeout(()=>b.textContent="Copiar",2000)};
+// promoción del día
+const PICO={pote:"kg14",cono:"cd",palito:"pc",torta:"tfr",postre:"bsui"};
+let promo=null,prT=0;
+function cuenta(){const fin=new Date(hoyAR()+"T03:00:00Z").getTime()+864e5,r=Math.max(0,fin-Date.now());
+ if(!r){dPromo.close();return}const z=n=>String(n).padStart(2,"0");
+ prH.textContent=z(Math.floor(r/36e5));prM.textContent=z(Math.floor(r/6e4)%60);prS.textContent=z(Math.floor(r/1e3)%60)}
+async function cargarPromo(){if(!SUPABASE_URL||!SUPABASE_KEY)return;
+ try{const r=await fetch(SUPABASE_URL+"/rest/v1/promos?select=id,title,descr,price,old_price,icon&active=eq.true&day=eq."+hoyAR()+"&order=created_at.desc&limit=1",{headers:{apikey:SUPABASE_KEY}});
+  if(!r.ok)return;const[p]=await r.json();if(!p)return;promo=p;
+  const id="promo-"+p.id;byId[id]={id,n:"PROMO · "+p.title,p:+p.price||0,pr:{n:"PROMO · "+p.title,p:+p.price||0,day:hoyAR()}};
+  prTit.textContent=p.title;prDes.textContent=p.descr||"";prDes.hidden=!p.descr;
+  prOld.textContent=p.old_price?$m(p.old_price):"";prOld.hidden=!p.old_price;prNew.textContent=p.price?$m(p.price):"";
+  prIco.innerHTML=ICONO(PICO[p.icon]||"kg14");prCinta.textContent="★ SOLO POR HOY ★ PROMO VIKKO ".repeat(10);
+  promoChip(p);
+  if(sessionStorage.getItem("vk_promo_visto")!=p.id){cuenta();clearInterval(prT);prT=setInterval(cuenta,1000);dPromo.showModal()}
+ }catch(e){}}
+function promoChip(p){if(document.getElementById("prChip"))return;chips.insertAdjacentHTML("afterbegin",`<button class="chip prchip" id="prChip">🔥 Promo de hoy</button>`);
+ prChip.onclick=e=>{e.stopPropagation();cuenta();clearInterval(prT);prT=setInterval(cuenta,1000);dPromo.showModal()}}
+const cerrarPromo=()=>{if(promo)sessionStorage.setItem("vk_promo_visto",promo.id);clearInterval(prT);dPromo.close()};
+prX.onclick=prNo.onclick=cerrarPromo;
+prGo.onclick=()=>{cerrarPromo();addLine(byId["promo-"+promo.id],[],1)};
+dPromo.addEventListener("cancel",()=>{if(promo)sessionStorage.setItem("vk_promo_visto",promo.id)});
+cargarPromo();
 // pantalla de gracias
 function gracias(nom,cod){tyT.textContent="¡Gracias"+(nom?", "+nom:"")+"!";tyC.textContent=cod;
  tyI.innerHTML=ICONO("cu");confeti();setTimeout(()=>dTy.showModal(),850)}

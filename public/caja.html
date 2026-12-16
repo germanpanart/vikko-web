@@ -34,6 +34,8 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
 .posfix.on{position:sticky;bottom:0}.posfix{z-index:4;margin:12px -14px -14px;padding:10px 14px 14px;background:var(--card);background-image:var(--grain);background-size:160px;border-top:1px solid var(--line);border-radius:0 0 16px 16px;box-shadow:0 -10px 18px -14px light-dark(#3f401f88,#000)}
 .posfix .tot{margin:0 0 8px}#posPay{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#posPay .opt{min-height:42px;padding:4px 2px;font-size:14px}
 .libre input::-webkit-inner-spin-button{display:none}.libre input{-moz-appearance:textfield}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#prIc{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#prIc .opt{min-height:44px;padding:4px 2px}
+#prActiva{background:#55562c;color:#f3f0dd;border-radius:14px;padding:14px;margin:10px 0}#prActiva b{font:700 20px Fraunces,serif;display:block}#prActiva .del{color:#f3f0dd}
 .libre{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:8px 0 4px}.libre button{min-width:96px}
 .tile.add{position:relative}.tile.add[data-n]::after{content:attr(data-n);position:absolute;top:-7px;right:-7px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--mint);color:#fff;font-size:13px;line-height:24px;font-weight:700;border:2px solid var(--card)}
 .tile.add[data-n]{border-color:var(--rasp)}
@@ -71,6 +73,14 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
  <textarea id="paste" rows="5" placeholder="*Pedido Heladería Vikko* (VK-…)"></textarea>
  <div id="prev"></div>
  <button class="big" id="regWa" disabled>Registrar pedido</button></div>
+
+ <div class="card" id="promoCard"><h3>🔥 Promoción del día</h3><p class="note">Les aparece a los clientes al entrar, con cuenta regresiva hasta las 00 h de hoy. A esa hora se quita sola.</p>
+ <div id="prActiva" hidden></div>
+ <form id="prF"><label for="prTi">Título</label><input id="prTi" maxlength="60" required placeholder="Ej: 2 cuartos por $10.000">
+ <label for="prDe">Descripción (opcional)</label><textarea id="prDe" rows="2" maxlength="160" placeholder="Ej: Elegí hasta 3 sabores en cada cuarto."></textarea>
+ <div class="row2"><div><label for="prPr">Precio promo</label><input id="prPr" type="number" inputmode="numeric" min="1" required></div><div><label for="prOl">Precio normal</label><input id="prOl" type="number" inputmode="numeric" min="1" placeholder="Opcional"></div></div>
+ <label>Dibujo</label><div class="seg" id="prIc"><button type="button" class="opt on" data-v="pote">Pote</button><button type="button" class="opt" data-v="cono">Cono</button><button type="button" class="opt" data-v="palito">Palito</button><button type="button" class="opt" data-v="torta">Torta</button></div>
+ <button class="big" id="prPub" style="margin-top:14px">Publicar promo de hoy</button></form></div>
 </section>
 
 <section id="v-lista" hidden><div id="list"></div></section>
@@ -142,7 +152,7 @@ setInterval(pedir,60000);
 // sesión
 async function entrar(ses){const u=ses&&ses.user?ses.user.email:null;if(u===logueado)return;logueado=u;
  login.hidden=!!u;app.hidden=!u;salir.hidden=!u;avBtn.hidden=true;
- if(u){pintarAvisos();despierto();const{data}=await sb.rpc("is_staff");if(data===false)note("El usuario "+u+" no tiene permiso de caja. Pedí que lo agreguen.");escuchar();setDay(today())}
+ if(u){pintarAvisos();despierto();verPromo();const{data}=await sb.rpc("is_staff");if(data===false)note("El usuario "+u+" no tiene permiso de caja. Pedí que lo agreguen.");escuchar();setDay(today())}
  else{if(ch){sb.removeChannel(ch);ch=null}todayDocs=[];dayDocs=[];list.innerHTML="";note("")}}
 if(!window.supabase||!SUPABASE_URL||!SUPABASE_KEY)note(window.supabase?"Falta configurar la conexión con la base (config.js).":"No se pudo cargar la conexión con la base. Revisá internet y recargá.");
 else{note("Conectando…");sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -199,6 +209,20 @@ function renderList(){const ds=[...todayDocs].sort((a,b)=>b.createdAt-a.createdA
  <select data-id="${esc(d.id)}" data-f="pay" aria-label="Pago">${[...new Set([...PAGOS,d.pay||"Efectivo"])].map(s=>`<option${s==(d.pay||"Efectivo")?" selected":""}>${esc(s)}</option>`).join("")}</select>
  <button class="sm${d.paid?" ok":""}" data-id="${esc(d.id)}" data-paid="${d.paid?1:0}">${d.paid?"Cobrado ✓":"Marcar cobrado"}</button></div><button class="del" data-del="${esc(d.id)}">Borrar pedido</button></div>`).join(""):`<p class="note" style="margin-top:20px">Todavía no hay pedidos hoy.</p>`}
 list.onchange=async e=>{const s=e.target.closest("select");if(!s)return;const up={[s.dataset.f]:s.value};if(s.value=="Entregado")up.paid=true;s.blur();await actualizar(s.dataset.id,up)};
+// promoción del día
+let prIcV="pote";
+prIc.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;prIc.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x==b));prIcV=b.dataset.v};
+const hoyAR=()=>new Date(Date.now()-108e5).toISOString().slice(0,10);
+async function verPromo(){const{data,error}=await sb.from("promos").select("*").eq("day",hoyAR()).eq("active",true).order("created_at",{ascending:false}).limit(1);
+ if(error){prActiva.hidden=true;return}const p=data&&data[0];prActiva.hidden=!p;prF.hidden=!!p;
+ if(p){const fin=new Date(hoyAR()+"T03:00:00Z").getTime()+864e5,r=Math.max(0,fin-Date.now());
+  prActiva.innerHTML=`<small>Activa ahora · termina en ${Math.floor(r/36e5)} h ${Math.floor(r/6e4)%60} min</small><b>${esc(p.title)}</b>${p.descr?`<small>${esc(p.descr)}</small><br>`:""}${p.old_price?`<s>${$m(p.old_price)}</s> `:""}<b style="display:inline">${$m(p.price)}</b><button class="del" id="prQuitar" data-promo="${esc(p.id)}">Quitar promo</button>`;
+  prQuitar.onclick=()=>armar(prQuitar,"¿Seguro? Tocá de nuevo para quitarla",async()=>{const{error}=await sb.from("promos").update({active:false}).eq("id",p.id);if(error)note("No se pudo quitar ("+error.message+")");verPromo()})}}
+prF.onsubmit=async e=>{e.preventDefault();prPub.disabled=true;
+ const row={title:prTi.value.trim(),descr:prDe.value.trim()||null,price:Math.round(+prPr.value),old_price:+prOl.value?Math.round(+prOl.value):null,icon:prIcV,active:true};
+ const{error}=await sb.from("promos").insert(row);prPub.disabled=false;
+ if(error){note(/promos/.test(error.message)&&/exist|schema|find/i.test(error.message)?"Falta crear la tabla de promos en Supabase (promos.sql).":"No se pudo publicar ("+error.message+")");return}
+ prF.reset();note("Promo publicada ✓ Ya la ven los clientes.");setTimeout(()=>note(""),3000);verPromo()};
 // borrar con doble toque (sin ventanas emergentes)
 function armar(b,txt,f){if(!b.classList.contains("arm")){const t0=b.textContent;b.classList.add("arm");b.textContent=txt;setTimeout(()=>{b.classList.remove("arm");b.textContent=t0},4000);return}b.disabled=true;f()}
 async function borrar(q){const{error}=await q;if(error)note("No se pudo borrar ("+error.message+")");pedir()}
