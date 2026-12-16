@@ -35,8 +35,7 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
 .posfix .tot{margin:0 0 8px}#posPay{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#posPay .opt{min-height:42px;padding:4px 2px;font-size:14px}
 .libre input::-webkit-inner-spin-button{display:none}.libre input{-moz-appearance:textfield}
 .libre{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:8px 0 4px}.libre button{min-width:96px}
-.tw{position:relative;display:grid}.tile.add{position:relative;width:100%}.tile.add[data-n]{padding-right:52px}.menos{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:12px;border:0;background:var(--rasp);color:var(--on);font-size:24px;font-weight:700;line-height:1}.menos:active{transform:translateY(-50%) scale(.9)}.menos[hidden]{display:none}
-.tile.add[data-n]::after{content:attr(data-n);position:absolute;top:-7px;right:-7px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--mint);color:#fff;font-size:13px;line-height:24px;font-weight:700;border:2px solid var(--card)}
+.tile.add{position:relative}.tile.add[data-n]::after{content:attr(data-n);position:absolute;top:-7px;right:-7px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--mint);color:#fff;font-size:13px;line-height:24px;font-weight:700;border:2px solid var(--card)}
 .tile.add[data-n]{border-color:var(--rasp)}
 #prev .card{background:var(--bg)}textarea{resize:vertical}
 .card h3{font-size:24px;margin-bottom:4px}
@@ -161,13 +160,13 @@ regWa.onclick=async()=>{if(!parsed)return;regWa.disabled=true;const o={...parsed
 // POS
 let pos=[],posPayV="Efectivo";
 const pos_el=document.getElementById("pos");
-pos_el.innerHTML=CATALOGO.map(c=>`<div class="fam">${esc(c.cat)}</div><div class="grid">${c.items.map(i=>`<div class="tw"><button class="tile add" data-id="${i.id}"><b>${esc(i.n)}</b><span class="price">${$p(i.p)}</span></button><button class="menos" data-menos="${i.id}" aria-label="Quitar uno de ${esc(i.n)}" hidden>−</button></div>`).join("")}</div>`).join("");
-pos_el.onclick=e=>{const mn=e.target.closest("[data-menos]");if(mn){const i=pos.findIndex(x=>x.k==mn.dataset.menos);if(i>=0&&--pos[i].q<1)pos.splice(i,1);renderPos();return}const b=e.target.closest(".add");if(!b)return;addPos(byId[b.dataset.id]);b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")};
+pos_el.innerHTML=CATALOGO.map(c=>`<div class="fam">${esc(c.cat)}</div><div class="grid">${c.items.map(i=>`<button class="tile add" data-id="${i.id}"><b>${esc(i.n)}</b><span class="price">${$p(i.p)}</span></button>`).join("")}</div>`).join("");
+pos_el.onclick=e=>{const b=e.target.closest(".add");if(!b)return;addPos(byId[b.dataset.id]);b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")};
 libreF.onsubmit=e=>{e.preventDefault();const v=Math.round(+libre.value);if(v>0){pos.push({k:"libre"+Date.now(),n:"Importe suelto",p:v,q:1});renderPos()}libre.value="";libre.focus()};
 function addPos(it){const l=pos.find(x=>x.k==it.id);if(l)l.q++;else pos.push({k:it.id,id:it.id,n:it.n,p:it.p,q:1});renderPos()}
 function renderPos(){posLines.innerHTML=pos.map((l,i)=>`<div class="ln"><div><b>${esc(l.n)}</b><span class="price">${$m(l.p*l.q)}</span></div><div class="step"><button data-m="${i}" aria-label="Menos">−</button><span>${l.q}</span><button data-p="${i}" aria-label="Más">+</button></div></div>`).join("");
  posTot.textContent=$m(pos.reduce((a,l)=>a+l.p*l.q,0));regPos.disabled=!pos.length;posFix.classList.toggle("on",!!pos.length);
- pos_el.querySelectorAll(".add").forEach(b=>{const l=pos.find(x=>x.k==b.dataset.id);if(l)b.dataset.n=l.q;else delete b.dataset.n;b.nextElementSibling.hidden=!l})}
+ pos_el.querySelectorAll(".add").forEach(b=>{const l=pos.find(x=>x.k==b.dataset.id);if(l)b.dataset.n=l.q;else delete b.dataset.n})}
 posLines.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.p)pos[b.dataset.p].q++;else{const i=+b.dataset.m;if(--pos[i].q<1)pos.splice(i,1)}renderPos()};
 posPay.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;posPay.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x==b));posPayV=b.dataset.v};
 regPos.onclick=async()=>{regPos.disabled=true;const items=pos.map(l=>({q:l.q,n:l.n,d:"",sub:l.p*l.q}));
