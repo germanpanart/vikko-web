@@ -91,11 +91,15 @@ seg(fE,v=>{ent=v;dirW.hidden=v!="Envío a domicilio"});
 try{fN.value=localStorage.getItem("vk_name")||"";fD.value=localStorage.getItem("vk_dir")||""}catch(e){}
 [fN,fD,fO].forEach(i=>i.oninput=()=>{try{localStorage.setItem("vk_name",fN.value);localStorage.setItem("vk_dir",fD.value)}catch(e){}upd()});
 let code="VK-"+Math.random().toString(36).slice(2,6).toUpperCase();
-function msg(){const L=["*Pedido Heladería Vikko* ("+code+")",""];
- cart.forEach(l=>{const it=byId[l.id];L.push(`${l.q}x ${it.n}${l.s.length?" ("+l.s.join(", ")+")":""} = ${$m(it.p*l.q)}${it.enc?" (por encargue, precio a consultar)":""}`)});
- L.push("","*Total: "+$m(total())+"*","Nombre: "+fN.value.trim(),"Entrega: "+ent);
- if(ent=="Envío a domicilio")L.push("Dirección: "+fD.value.trim());
- L.push("Pago: "+pay+" (envío el comprobante)");if(fO.value.trim())L.push("Nota: "+fO.value.trim().replace(/\n/g," "));return L.join("\n");}
+function msg(){const domi=ent=="Envío a domicilio";
+ const L=["🍦 *PEDIDO HELADERÍA VIKKO*","🔖 Código: "+code,"","🛒 *Detalle del pedido*"];
+ cart.forEach(l=>{const it=byId[l.id];L.push(`▪️ ${l.q}x *${it.n}* — ${it.enc?"a consultar (por encargue)":$m(it.p*l.q)}`);if(l.s.length)L.push("     ↳ "+l.s.join(", "))});
+ L.push("","💰 *Total: "+$m(total())+"*"+(cart.some(l=>byId[l.id].enc)?" + a consultar":""),"");
+ L.push("👤 *Nombre:* "+fN.value.trim(),(domi?"🛵":"🏪")+" *Entrega:* "+ent);
+ if(domi)L.push("📍 *Dirección:* "+fD.value.trim());
+ L.push("💳 *Pago:* "+pay);
+ if(fO.value.trim())L.push("📝 *Nota:* "+fO.value.trim().replace(/\n/g," "));
+ L.push("","📎 Te envío el comprobante de la transferencia.","¡Gracias! 🙌");return L.join("\n");}
 function upd(){let w="";if(!cart.length)w="Agregá algo al pedido.";else if(!fN.value.trim())w="Poné tu nombre para enviar.";else if(ent=="Envío a domicilio"&&!fD.value.trim())w="Falta la dirección de envío.";
  sendWarn.textContent=w;conf.disabled=!!w;send.href="https://wa.me/"+WA_NUMERO+"?text="+encodeURIComponent(msg());}
 pAlias.textContent=ALIAS||"(pendiente)";pCbu.textContent=CBU||"(pendiente)";
