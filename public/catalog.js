@@ -13,7 +13,7 @@ const CATALOGO=[
  {id:"kg1",n:"1 kg",p:18000,t:"sab",max:4},
  {id:"kg12",n:"1/2 kg",p:10000,t:"sab",max:3},
  {id:"kg14",n:"1/4 kg",p:6000,t:"sab",max:3},
- {ad:1,id:"kg18",n:"1/8 kg",p:5000,t:"sab",max:2},
+ {id:"kg18",loc:1,n:"1/8 kg",p:5000,t:"sab",max:2},
  {id:"cs",loc:1,n:"Cono simple",p:2500,t:"sab",max:2},
  {id:"cd",loc:1,n:"Cono doble",p:3500,t:"sab",max:3},
  {ad:1,id:"vc",n:"Vaso chico",p:3200,t:"sab",max:2},
