@@ -1,3 +1,5 @@
+/* siempre en los colores claros originales de Vikko, aunque el celular esté en modo oscuro */
+:root{color-scheme:light}
 /* grano tipo papel en los fondos (va después del CSS de cada página) */
 :root{--grain:url(/grain.png)}
 body,header.top,dialog,.dh,.df,.chips,.tabs,.bar,.card,.prod,.tile,.pay,.k div,.ln,input,textarea,select,.sm,.opt:not(.on),.status,.warn{background-image:var(--grain);background-size:160px 160px}
