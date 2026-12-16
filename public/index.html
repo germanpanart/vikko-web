@@ -48,7 +48,8 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 .chips .chip.prchip{background:#d9a766;border-color:#b07a35;color:#3f401f;padding:6px 16px;animation:lat 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.sol,.prgo,.cinta span,.spark,.prchip{animation:none!important}}
 .loc{display:inline-block;font-size:12px;font-weight:700;color:#7a4f17;background:#f3dfbf;border-radius:999px;padding:1px 9px;margin:3px 0 1px}
-.seg .opt.bloq{opacity:.45;text-decoration:line-through;cursor:not-allowed}#locMsg{font-size:15px;margin:8px 0 0;background-color:#f3dfbf;color:#5a3a10}
+.seg .opt.bloq{opacity:.45;text-decoration:line-through;cursor:not-allowed}#fR{grid-template-columns:repeat(3,minmax(0,1fr))}#fT{font-size:20px;text-align:center}
+#locMsg{font-size:15px;margin:8px 0 0;background-color:#f3dfbf;color:#5a3a10}
 .ln.mal{background-color:#f7e2d6;border-radius:12px;padding-left:12px;padding-right:6px;box-shadow:inset 3px 0 0 #b5502f}
 #sendWarn{font-weight:600}
 .warn{background:var(--rasp2);border-radius:14px;padding:12px 14px;font-weight:700}</style>
@@ -73,7 +74,7 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 <label for="fN">Tu nombre</label><input id="fN" autocomplete="name">
 <label>Entrega</label><div class="seg" id="fE"><button class="opt on" data-v="Retiro en el local">Retiro en el local</button><button class="opt" data-v="Envío a domicilio">Envío a domicilio</button></div>
 <p class="warn locw" id="locMsg" hidden></p>
-<div id="retW"><label>¿En cuánto pasás a retirar?</label><div class="seg" id="fR"><button class="opt" data-v="15">15 min</button><button class="opt" data-v="30">30 min</button><button class="opt" data-v="45">45 min</button><button class="opt" data-v="60">1 hora</button></div><p class="note" id="retH" style="margin:6px 0 0"></p></div>
+<div id="retW"><label>¿En cuánto pasás a retirar?</label><div class="seg" id="fR"><button class="opt" data-v="15">15 min</button><button class="opt" data-v="30">30 min</button><button class="opt" data-v="45">45 min</button><button class="opt" data-v="60">1 hora</button><button class="opt" data-v="otra">Otra hora</button></div><div id="retOW" hidden style="margin-top:8px"><input type="time" id="fT" aria-label="Hora en que pasás a retirar"></div><p class="note" id="retH" style="margin:6px 0 0"></p></div>
 <div id="dirW" hidden><label for="fD">Dirección</label><input id="fD" autocomplete="street-address" placeholder="Calle, número, piso, entre calles"></div>
 <label for="fO">Nota (opcional)</label><textarea id="fO" rows="2" placeholder="Ej: sin cucharitas, tocar timbre 2B"></textarea>
 </div><div class="df"><button class="big" id="conf">Confirmar pedido</button><p class="note" id="sendWarn" style="margin:8px 0 0;text-align:center"></p></div></dialog>
@@ -169,9 +170,13 @@ function chequearEnvio(){const ns=soloLocal(),bloq=!!ns.length;envBtn.classList.
  if(!bloq)locMsg.hidden=true;
  if(bloq&&ent=="Envío a domicilio"){ent="Retiro en el local";fE.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x==retBtn));dirW.hidden=true;retW.hidden=false;locMsg.hidden=false}}
 seg(fE,v=>{ent=v;dirW.hidden=v!="Envío a domicilio";retW.hidden=v!="Retiro en el local";renderCart()});
-let ret="";const horaRet=()=>ret?new Date(Date.now()+ret*6e4).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",hour12:false}):"";
-const retTxt=()=>ret?(ret=="60"?"en 1 hora":"en "+ret+" min")+" (≈ "+horaRet()+" h)":"";
-seg(fR,v=>{ret=v;retH.textContent="Te lo tenemos listo para las "+horaRet()+" h, así el helado no espera."});
+let ret="";const otra=()=>ret=="otra";
+const horaRet=()=>otra()?fT.value:ret?new Date(Date.now()+ret*6e4).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",hour12:false}):"";
+const retOk=()=>ret&&(!otra()||/^\d\d:\d\d$/.test(fT.value));
+const retTxt=()=>!retOk()?"":otra()?"a las "+fT.value+" h":(ret=="60"?"en 1 hora":"en "+ret+" min")+" (≈ "+horaRet()+" h)";
+const pintarRet=()=>{retH.textContent=retOk()?"Te lo tenemos listo para las "+horaRet()+" h, así el helado no espera.":"";upd()};
+seg(fR,v=>{ret=v;retOW.hidden=v!="otra";if(v=="otra"){fT.focus();try{fT.showPicker()}catch(e){}}pintarRet()});
+fT.oninput=fT.onchange=pintarRet;
 try{fN.value=localStorage.getItem("vk_name")||"";fD.value=localStorage.getItem("vk_dir")||""}catch(e){}
 [fN,fD,fO].forEach(i=>i.oninput=()=>{try{localStorage.setItem("vk_name",fN.value);localStorage.setItem("vk_dir",fD.value)}catch(e){}upd()});
 let code="VK-"+Math.random().toString(36).slice(2,6).toUpperCase();
@@ -180,12 +185,12 @@ function msg(){const domi=ent=="Envío a domicilio";
  cart.forEach(l=>{const it=byId[l.id];L.push(`▪️ ${l.q}x *${it.n}* — ${it.enc?"a consultar (por encargue)":$m(it.p*l.q)}`);if(l.s.length)L.push("     ↳ "+l.s.join(", "))});
  L.push("","💰 *Total: "+$m(total())+"*"+(cart.some(l=>byId[l.id].enc)?" + a consultar":""),"");
  L.push("👤 *Nombre:* "+fN.value.trim(),(domi?"🛵":"🏪")+" *Entrega:* "+ent);
- if(!domi&&ret)L.push("⏰ *Retira:* "+retTxt());
+ if(!domi&&retOk())L.push("⏰ *Retira:* "+retTxt());
  if(domi)L.push("📍 *Dirección:* "+fD.value.trim());
  L.push("💳 *Pago:* "+pay);
  if(fO.value.trim())L.push("📝 *Nota:* "+fO.value.trim().replace(/\n/g," "));
  L.push("","📎 Te envío el comprobante de la transferencia.","¡Gracias! 🙌");return L.join("\n");}
-function upd(){chequearEnvio();let w="";if(!cart.length)w="Agregá algo al pedido.";else if(!fN.value.trim())w="Poné tu nombre para enviar.";else if(ent=="Retiro en el local"&&!ret)w="Elegí en cuánto pasás a retirar.";else if(ent=="Envío a domicilio"&&!fD.value.trim())w="Falta la dirección de envío.";
+function upd(){chequearEnvio();let w="";if(!cart.length)w="Agregá algo al pedido.";else if(!fN.value.trim())w="Poné tu nombre para enviar.";else if(ent=="Retiro en el local"&&!retOk())w=otra()?"Poné la hora en que pasás a retirar.":"Elegí en cuánto pasás a retirar.";else if(ent=="Envío a domicilio"&&!fD.value.trim())w="Falta la dirección de envío.";
  sendWarn.textContent=w;conf.disabled=!!w;send.href="https://wa.me/"+WA_NUMERO+"?text="+encodeURIComponent(msg());}
 pAlias.textContent=ALIAS||"(pendiente)";pCbu.textContent=CBU||"(pendiente)";
 conf.onclick=()=>{upd();pTot.textContent=cTot.textContent;dPay.showModal()};
@@ -228,10 +233,10 @@ tyOk.onclick=()=>dTy.close();
 let enviado="";
 function guardar(){if(!SUPABASE_URL||!SUPABASE_KEY||enviado==code)return;enviado=code;
  const items=cart.map(l=>{const it=byId[l.id];return{q:l.q,n:it.n,d:l.s.join(", ")+(it.enc?(l.s.length?" · ":"")+"por encargue":""),sub:it.p*l.q}});
- const o={code,origin:"Web",name:fN.value.trim().slice(0,80),delivery:ent=="Retiro en el local"&&ret?ent+" · "+retTxt():ent,address:ent=="Envío a domicilio"?fD.value.trim().slice(0,200):null,note:fO.value.trim().slice(0,300)||null,pay,items,total:total()};
+ const o={code,origin:"Web",name:fN.value.trim().slice(0,80),delivery:ent=="Retiro en el local"&&retOk()?ent+" · "+retTxt():ent,address:ent=="Envío a domicilio"?fD.value.trim().slice(0,200):null,note:fO.value.trim().slice(0,300)||null,pay,items,total:total()};
  const req=k=>fetch(SUPABASE_URL+"/rest/v1/orders",{method:"POST",keepalive:k,headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(o)});
  try{req(true).catch(()=>req(false).catch(()=>{}))}catch(e){req(false).catch(()=>{})}}
-send.addEventListener("click",()=>{guardar();const nom=fN.value.trim().split(" ")[0],cod=code;setTimeout(()=>{gracias(nom,cod);cart=[];save();code="VK-"+Math.random().toString(36).slice(2,6).toUpperCase();fO.value="";ret="";fR.querySelectorAll(".opt").forEach(x=>x.classList.remove("on"));retH.textContent="";renderCart();dPay.close();dCart.close()},800)});
+send.addEventListener("click",()=>{guardar();const nom=fN.value.trim().split(" ")[0],cod=code;setTimeout(()=>{gracias(nom,cod);cart=[];save();code="VK-"+Math.random().toString(36).slice(2,6).toUpperCase();fO.value="";ret="";fT.value="";retOW.hidden=true;fR.querySelectorAll(".opt").forEach(x=>x.classList.remove("on"));retH.textContent="";renderCart();dPay.close();dCart.close()},800)});
 renderCart();
 }
 </script></body></html>
