@@ -10,9 +10,27 @@
 .prod:active .ico svg,.prod.has .ico svg{animation-duration:1.8s}
 @keyframes flota{50%{transform:translateY(-3px) rotate(-3deg)}}
 @media (prefers-reduced-motion:reduce){.ico svg{animation:none}}
+dialog.ty{border-radius:24px;margin:auto;width:min(92vw,420px);overflow:hidden;text-align:center;background-image:var(--grain);background-size:160px}
+.tyb{position:relative;padding:28px 22px 22px}.tyb h3{font-size:34px;margin:6px 0 8px;color:var(--choc)}.tyb p{margin:0 0 12px}.tyb .warn{font-size:15px;margin:14px 0 18px}
+.tyi{width:120px;height:120px;margin:0 auto;border-radius:32px;background:var(--rasp2);display:grid;place-items:center;animation:tyPop .7s cubic-bezier(.3,1.6,.5,1) both .1s}
+.tyi svg{width:104px;height:104px;fill:none;animation:flota 2.4s ease-in-out infinite}
+.tyi .st{stroke:var(--rasp);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.tyi .cr{fill:light-dark(#f6ead0,#5d5536)}.tyi .ac{fill:light-dark(#d9a766,#b07a35)}.tyi .wh{fill:var(--card)}
+.tyf{position:absolute;inset:0;pointer-events:none;overflow:hidden}.tyf i{position:absolute;top:-12px;left:var(--x);width:8px;height:14px;border-radius:3px;background:var(--c);transform:rotate(var(--r));animation:cae 1.8s cubic-bezier(.3,.6,.5,1) var(--d) both}
+@keyframes cae{to{transform:translateY(560px) rotate(calc(var(--r) + 540deg));opacity:0}}
+@keyframes tyPop{from{transform:scale(.3) rotate(-20deg);opacity:0}}
+dialog.ty[open]{animation:tyIn .45s cubic-bezier(.2,.9,.25,1)}@keyframes tyIn{from{transform:scale(.9);opacity:0}}
 .warn{background:var(--rasp2);border-radius:14px;padding:12px 14px;font-weight:700}</style>
 <link rel="stylesheet" href="/grain.css">
-<link rel="icon" href="/logo.png"></head><body>
+<link rel="icon" href="/img/icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f0dd"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2f3019">
+<meta name="apple-mobile-web-app-title" content="Vikko"><meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Pedí tu helado artesanal de Vikko: kilos, conos, palitos, potes, postres y tortas. Armá tu pedido y envialo por WhatsApp.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Vikko Heladería">
+<meta property="og:title" content="Vikko Heladería · Pedí tu helado online">
+<meta property="og:description" content="Helado artesanal, palitos, potes y tortas. Armá tu pedido en un minuto y envialo por WhatsApp.">
+<meta property="og:image" content="/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_AR"><meta name="twitter:card" content="summary_large_image"></head><body>
 <header class="top"><div class="in"><h1 class="logo" role="img" aria-label="Vikko Heladería"></h1></div></header>
 <main><nav class="chips" id="chips"></nav><div id="menu"></div></main>
 <div class="bar" id="bar" hidden><button id="openCart"><span id="barN"></span><span id="barT"></span></button></div>
@@ -30,6 +48,11 @@
 <div class="pay"><div><small>Alias</small><button class="sm opt" data-copy="pAlias">Copiar</button><b id="pAlias"></b></div><div><small>CBU</small><button class="sm opt" data-copy="pCbu">Copiar</button><b id="pCbu"></b></div></div>
 <p class="warn">Recordá que el pedido se confirma una vez que compartís el comprobante de pago por WhatsApp.</p>
 </div><div class="df"><a class="big wa" id="send" target="_blank" rel="noopener">Entendido, enviar pedido por WhatsApp</a></div></dialog>
+<dialog id="dTy" class="ty"><div class="tyf" id="tyF" aria-hidden="true"></div><div class="tyb">
+<div class="tyi" id="tyI"></div><h3 id="tyT">¡Gracias!</h3>
+<p>Tu pedido <b id="tyC"></b> ya llegó a la heladería.</p>
+<p class="warn">Acordate de mandar el comprobante de la transferencia por WhatsApp para confirmarlo.</p>
+<button class="big" id="tyOk">Volver a la carta</button></div></dialog>
 <script src="/catalog.js"></script>
 <script src="/icons.js"></script>
 <script src="/config.js"></script>
@@ -106,6 +129,11 @@ pAlias.textContent=ALIAS||"(pendiente)";pCbu.textContent=CBU||"(pendiente)";
 conf.onclick=()=>{upd();pTot.textContent=cTot.textContent;dPay.showModal()};
 dPay.onclick=async e=>{if(e.target==dPay){dPay.close();return}const b=e.target.closest("[data-copy]");if(!b)return;const t=document.getElementById(b.dataset.copy).textContent;
  try{await navigator.clipboard.writeText(t);b.textContent="Copiado ✓"}catch(er){const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.copy));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent="Seleccionado"}setTimeout(()=>b.textContent="Copiar",2000)};
+// pantalla de gracias
+function gracias(nom,cod){tyT.textContent="¡Gracias"+(nom?", "+nom:"")+"!";tyC.textContent=cod;
+ tyI.innerHTML=ICONO("cu");confeti();setTimeout(()=>dTy.showModal(),850)}
+function confeti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;tyF.innerHTML=Array.from({length:22},(_,i)=>`<i style="--x:${(Math.random()*100).toFixed(0)}%;--d:${(Math.random()*.6).toFixed(2)}s;--r:${(Math.random()*360).toFixed(0)}deg;--c:${["#55562c","#d9a766","#b07a35","#cfcc8c","#f6ead0"][i%5]}"></i>`).join("")}
+tyOk.onclick=()=>dTy.close();
 // Guarda el pedido en la base para que aparezca solo en la caja.
 // keepalive: el envío termina aunque el celular salte a WhatsApp.
 let enviado="";
@@ -114,7 +142,7 @@ function guardar(){if(!SUPABASE_URL||!SUPABASE_KEY||enviado==code)return;enviado
  const o={code,origin:"Web",name:fN.value.trim().slice(0,80),delivery:ent,address:ent=="Envío a domicilio"?fD.value.trim().slice(0,200):null,note:fO.value.trim().slice(0,300)||null,pay,items,total:total()};
  const req=k=>fetch(SUPABASE_URL+"/rest/v1/orders",{method:"POST",keepalive:k,headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(o)});
  try{req(true).catch(()=>req(false).catch(()=>{}))}catch(e){req(false).catch(()=>{})}}
-send.addEventListener("click",()=>{guardar();setTimeout(()=>{cart=[];save();code="VK-"+Math.random().toString(36).slice(2,6).toUpperCase();fO.value="";renderCart();dPay.close();dCart.close()},800)});
+send.addEventListener("click",()=>{guardar();const nom=fN.value.trim().split(" ")[0],cod=code;setTimeout(()=>{gracias(nom,cod);cart=[];save();code="VK-"+Math.random().toString(36).slice(2,6).toUpperCase();fO.value="";renderCart();dPay.close();dCart.close()},800)});
 renderCart();
 }
 </script></body></html>
