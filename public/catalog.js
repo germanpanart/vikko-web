@@ -6,29 +6,30 @@ const SABORES={
 "Naturales al agua":["Ananá frutado","Durazno frutado","Frutilla frutada","Frambuesa","Limón","Limón patagónico"]
 };
 // loc:1 = solo en el local (no se puede pedir con envío)
+// ad:1 = con envío solo si el pedido trae algo más grande (1/4 kg o más, potes, postres, tortas)
 // t:'sab' elige sabores (max), t:'var' elige una variante, sin t: directo
 const CATALOGO=[
 {cat:"Helado artesanal",items:[
  {id:"kg1",n:"1 kg",p:18000,t:"sab",max:4},
  {id:"kg12",n:"1/2 kg",p:10000,t:"sab",max:3},
  {id:"kg14",n:"1/4 kg",p:6000,t:"sab",max:3},
- {id:"kg18",n:"1/8 kg",p:5000,t:"sab",max:2},
+ {ad:1,id:"kg18",n:"1/8 kg",p:5000,t:"sab",max:2},
  {id:"cs",loc:1,n:"Cono simple",p:2500,t:"sab",max:2},
  {id:"cd",loc:1,n:"Cono doble",p:3500,t:"sab",max:3},
- {id:"vc",n:"Vaso chico",p:3200,t:"sab",max:2},
- {id:"vm",n:"Vaso mediano",p:4500,t:"sab",max:3},
+ {ad:1,id:"vc",n:"Vaso chico",p:3200,t:"sab",max:2},
+ {ad:1,id:"vm",n:"Vaso mediano",p:4500,t:"sab",max:3},
  {id:"cu",loc:1,n:"Cucurucho",p:5000,t:"sab",max:3}]},
 {cat:"Palitos y bombones",items:[
- {id:"pa",n:"Palito de agua",p:500,t:"var",v:["Ananá","Limón","Naranja","Uva"]},
- {id:"pc",n:"Palito crema",p:1100,t:"var",v:["Americana/Frutilla","Choco/Dulce de leche","Choco/Vainilla"]},
- {id:"pg",n:"Palito granizado",p:1200},
- {id:"joy",n:"Joy",p:1300,t:"var",v:["Americana/Dulce de leche","Americana/Frutilla","Choco/Vainilla"]},
- {id:"cuo",n:"Cuore",p:1900,t:"var",v:["Blanco","Negro"]},
- {id:"bb",n:"Bombón",p:1300,t:"var",v:["Americana","Dulce de leche"]},
- {id:"bc",n:"Bombón crocante",p:1400},
- {id:"max",n:"Max",p:2300,t:"var",v:["Choco c/ avellanas","Dulce de leche","Frutos rojos"]},
- {id:"flow",n:"Cono Flow",p:2700,t:"var",v:["Americana","Chocolate","Dulce de leche"]},
- {id:"tac",n:"Tacita 125 g",p:3000}]},
+ {ad:1,id:"pa",n:"Palito de agua",p:500,t:"var",v:["Ananá","Limón","Naranja","Uva"]},
+ {ad:1,id:"pc",n:"Palito crema",p:1100,t:"var",v:["Americana/Frutilla","Choco/Dulce de leche","Choco/Vainilla"]},
+ {ad:1,id:"pg",n:"Palito granizado",p:1200},
+ {ad:1,id:"joy",n:"Joy",p:1300,t:"var",v:["Americana/Dulce de leche","Americana/Frutilla","Choco/Vainilla"]},
+ {ad:1,id:"cuo",n:"Cuore",p:1900,t:"var",v:["Blanco","Negro"]},
+ {ad:1,id:"bb",n:"Bombón",p:1300,t:"var",v:["Americana","Dulce de leche"]},
+ {ad:1,id:"bc",n:"Bombón crocante",p:1400},
+ {ad:1,id:"max",n:"Max",p:2300,t:"var",v:["Choco c/ avellanas","Dulce de leche","Frutos rojos"]},
+ {ad:1,id:"flow",n:"Cono Flow",p:2700,t:"var",v:["Americana","Chocolate","Dulce de leche"]},
+ {ad:1,id:"tac",n:"Tacita 125 g",p:3000}]},
 {cat:"Potes y baldes",items:[
  {id:"p750c",n:"Pote 750 clásico",p:8900,t:"var",v:["Americana","Frutilla","Chocolate","Limón","Dulce de leche"]},
  {id:"p750p",n:"Pote 750 premium",p:9700,t:"var",v:["Crema granizada","Crema cookies","Tramontana","Menta granizada","Mascarpone c/ frutos rojos","Dulce de leche granizado","Mantecol","Choco c/ avellanas","Banana split"]},

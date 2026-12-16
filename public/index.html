@@ -49,6 +49,7 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 @media (prefers-reduced-motion:reduce){.sol,.prgo,.cinta span,.spark,.prchip{animation:none!important}}
 .loc{display:inline-block;font-size:12px;font-weight:700;color:#7a4f17;background:#f3dfbf;border-radius:999px;padding:1px 9px;margin:3px 0 1px}
 .seg .opt.bloq{opacity:.45;text-decoration:line-through;cursor:not-allowed}#fR{grid-template-columns:repeat(3,minmax(0,1fr))}#fT{font-size:20px;text-align:center}
+.catn{margin:-4px 0 12px;font-size:14px}
 #locMsg{font-size:15px;margin:8px 0 0;background-color:#f3dfbf;color:#5a3a10}
 .ln.mal{background-color:#f7e2d6;border-radius:12px;padding-left:12px;padding-right:6px;box-shadow:inset 3px 0 0 #b5502f}
 #sendWarn{font-weight:600}
@@ -116,7 +117,7 @@ const save=()=>{try{localStorage.setItem("vk_cart",JSON.stringify(cart))}catch(e
 const slug=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-");
 const CICO=["cd","pc","p750c","bsui","tfr"];
 chips.innerHTML=CATALOGO.map((c,i)=>`<button class="chip${i?"":" on"}" data-c="${slug(c.cat)}"><span class="ci">${ICONO(CICO[i])}</span>${esc(c.cat.replace(/ \(.*/,""))}</button>`).join("");
-menu.innerHTML=CATALOGO.map(c=>`<section class="cat" id="${slug(c.cat)}"><h2>${esc(c.cat)}</h2><div class="grid">${c.items.map((i,k)=>`<div class="prod"><span class="ico" style="--fd:${-(k*0.9%3.6).toFixed(1)}s">${ICONO(i.id)}</span><div><b>${esc(i.n)}</b>${i.loc?`<span class="loc">🏪 Solo en el local</span>`:""}<small>${i.enc?"Solo por encargue":i.t=="sab"?"Hasta "+i.max+" sabores":i.t=="var"?esc(i.v.join(" · ")):""}</small><span class="price">${$p(i.p)}</span></div><button class="add" data-id="${i.id}" aria-label="Agregar ${esc(i.n)}">+</button></div>`).join("")}</div></section>`).join("");
+menu.innerHTML=CATALOGO.map(c=>`<section class="cat" id="${slug(c.cat)}"><h2>${esc(c.cat)}</h2>${c.items.every(i=>i.ad)?`<p class="note catn">🛵 Con envío a domicilio, van junto con 1/4 kg o más, potes, postres o tortas.</p>`:""}<div class="grid">${c.items.map((i,k)=>`<div class="prod"><span class="ico" style="--fd:${-(k*0.9%3.6).toFixed(1)}s">${ICONO(i.id)}</span><div><b>${esc(i.n)}</b>${i.loc?`<span class="loc">🏪 Solo en el local</span>`:""}<small>${i.enc?"Solo por encargue":i.t=="sab"?"Hasta "+i.max+" sabores":i.t=="var"?esc(i.v.join(" · ")):""}</small><span class="price">${$p(i.p)}</span></div><button class="add" data-id="${i.id}" aria-label="Agregar ${esc(i.n)}">+</button></div>`).join("")}</div></section>`).join("");
 chips.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;document.getElementById(b.dataset.c).scrollIntoView({behavior:"smooth"});};
 const secs=[...document.querySelectorAll("section.cat")];
 // aparecer al hacer scroll
@@ -164,9 +165,10 @@ openCart.onclick=()=>{fl=0;renderCart();dCart.showModal()};
 const seg=(el,f)=>el.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;el.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x==b));f(b.dataset.v);upd()};
 const envBtn=fE.querySelector('[data-v="Envío a domicilio"]'),retBtn=fE.querySelector('[data-v="Retiro en el local"]');
 const soloLocal=()=>[...new Set(cart.filter(l=>byId[l.id].loc).map(l=>byId[l.id].n))];
-fE.addEventListener("click",e=>{if(e.target.closest(".opt")==envBtn&&soloLocal().length){e.stopImmediatePropagation();locMsg.hidden=false;anim(locMsg,"pop")}},true);
-function chequearEnvio(){const ns=soloLocal(),bloq=!!ns.length;envBtn.classList.toggle("bloq",bloq);envBtn.setAttribute("aria-disabled",bloq);
- locMsg.textContent=bloq?`🏪 Envío a domicilio no disponible: tu pedido tiene ${ns.join(", ")}, que solo se retira en el local. Si querés envío, sacalo del pedido.`:"";
+const sinBase=()=>cart.length&&cart.every(l=>byId[l.id].ad);
+fE.addEventListener("click",e=>{if(e.target.closest(".opt")==envBtn&&(soloLocal().length||sinBase())){e.stopImmediatePropagation();locMsg.hidden=false}},true);
+function chequearEnvio(){const ns=soloLocal(),sb=!ns.length&&sinBase(),bloq=!!ns.length||sb;envBtn.classList.toggle("bloq",bloq);envBtn.setAttribute("aria-disabled",bloq);
+ locMsg.textContent=ns.length?`🏪 Envío a domicilio no disponible: tu pedido tiene ${ns.join(", ")}, que solo se retira en el local. Si querés envío, sacalo del pedido.`:sb?"🛵 Para envío a domicilio, los palitos, bombones y vasos van junto con 1/4 kg o más, potes, postres o tortas. Sumá alguno de esos o elegí Retiro en el local.":"";
  if(!bloq)locMsg.hidden=true;
  if(bloq&&ent=="Envío a domicilio"){ent="Retiro en el local";fE.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x==retBtn));dirW.hidden=true;retW.hidden=false;locMsg.hidden=false}}
 seg(fE,v=>{ent=v;dirW.hidden=v!="Envío a domicilio";retW.hidden=v!="Retiro en el local";renderCart()});
