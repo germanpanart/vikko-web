@@ -47,6 +47,9 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 .spark{position:absolute;font-size:22px;animation:tw 1.4s ease-in-out infinite}@keyframes tw{50%{opacity:.2;transform:scale(.6)}}
 .chips .chip.prchip{background:#d9a766;border-color:#b07a35;color:#3f401f;padding:6px 16px;animation:lat 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.sol,.prgo,.cinta span,.spark,.prchip{animation:none!important}}
+.loc{display:inline-block;font-size:12px;font-weight:700;color:#7a4f17;background:#f3dfbf;border-radius:999px;padding:1px 9px;margin:3px 0 1px}
+.ln.mal{background-color:#f7e2d6;border-radius:12px;padding-left:12px;padding-right:6px;box-shadow:inset 3px 0 0 #b5502f}
+#sendWarn{font-weight:600}
 .warn{background:var(--rasp2);border-radius:14px;padding:12px 14px;font-weight:700}</style>
 <link rel="stylesheet" href="/grain.css">
 <link rel="icon" href="/img/icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/img/icon-180.png">
@@ -109,7 +112,7 @@ const save=()=>{try{localStorage.setItem("vk_cart",JSON.stringify(cart))}catch(e
 const slug=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-");
 const CICO=["cd","pc","p750c","bsui","tfr"];
 chips.innerHTML=CATALOGO.map((c,i)=>`<button class="chip${i?"":" on"}" data-c="${slug(c.cat)}"><span class="ci">${ICONO(CICO[i])}</span>${esc(c.cat.replace(/ \(.*/,""))}</button>`).join("");
-menu.innerHTML=CATALOGO.map(c=>`<section class="cat" id="${slug(c.cat)}"><h2>${esc(c.cat)}</h2><div class="grid">${c.items.map((i,k)=>`<div class="prod"><span class="ico" style="--fd:${-(k*0.9%3.6).toFixed(1)}s">${ICONO(i.id)}</span><div><b>${esc(i.n)}</b><small>${i.enc?"Solo por encargue":i.t=="sab"?"Hasta "+i.max+" sabores":i.t=="var"?esc(i.v.join(" · ")):""}</small><span class="price">${$p(i.p)}</span></div><button class="add" data-id="${i.id}" aria-label="Agregar ${esc(i.n)}">+</button></div>`).join("")}</div></section>`).join("");
+menu.innerHTML=CATALOGO.map(c=>`<section class="cat" id="${slug(c.cat)}"><h2>${esc(c.cat)}</h2><div class="grid">${c.items.map((i,k)=>`<div class="prod"><span class="ico" style="--fd:${-(k*0.9%3.6).toFixed(1)}s">${ICONO(i.id)}</span><div><b>${esc(i.n)}</b>${i.loc?`<span class="loc">🏪 Solo en el local</span>`:""}<small>${i.enc?"Solo por encargue":i.t=="sab"?"Hasta "+i.max+" sabores":i.t=="var"?esc(i.v.join(" · ")):""}</small><span class="price">${$p(i.p)}</span></div><button class="add" data-id="${i.id}" aria-label="Agregar ${esc(i.n)}">+</button></div>`).join("")}</div></section>`).join("");
 chips.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;document.getElementById(b.dataset.c).scrollIntoView({behavior:"smooth"});};
 const secs=[...document.querySelectorAll("section.cat")];
 // aparecer al hacer scroll
@@ -150,12 +153,12 @@ let flash="",fl=0;function toast(n){flash=n;fl=Date.now()+1300;renderCart();setT
 let ent="Retiro en el local",pay="Transferencia";
 const total=()=>cart.reduce((a,l)=>a+byId[l.id].p*l.q,0);
 function renderCart(){const n=cart.reduce((a,l)=>a+l.q,0);bar.hidden=!n;barN.textContent=Date.now()<fl?"Agregado: "+flash:`Ver pedido · ${n} ${n==1?"producto":"productos"}`;barT.textContent=$m(total());
- lines.innerHTML=cart.map((l,i)=>{const it=byId[l.id];return `<div class="ln"><div><b>${esc(it.n)}</b><small>${esc(l.s.join(", "))}</small><span class="price">${$p(it.p*l.q)}</span></div><div class="step"><button data-m="${i}" aria-label="Menos">−</button><span>${l.q}</span><button data-p="${i}" aria-label="Más">+</button></div></div>`}).join("")||`<p class="note">Todavía no agregaste nada.</p>`;
+ lines.innerHTML=cart.map((l,i)=>{const it=byId[l.id];return `<div class="ln${it.loc&&ent=="Envío a domicilio"?" mal":""}"><div><b>${esc(it.n)}</b>${it.loc?`<span class="loc">🏪 Solo en el local</span>`:""}<small>${esc(l.s.join(", "))}</small><span class="price">${$p(it.p*l.q)}</span></div><div class="step"><button data-m="${i}" aria-label="Menos">−</button><span>${l.q}</span><button data-p="${i}" aria-label="Más">+</button></div></div>`}).join("")||`<p class="note">Todavía no agregaste nada.</p>`;
  menu.querySelectorAll(".add").forEach(b=>{const n=cart.filter(l=>l.id==b.dataset.id).reduce((a,l)=>a+l.q,0);if(n)b.dataset.n=n;else delete b.dataset.n;b.closest(".prod").classList.toggle("has",!!n)});cTot.textContent=$m(total())+(cart.some(l=>byId[l.id].enc)?" + a consultar":"");upd();}
 lines.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.p)cart[b.dataset.p].q++;else{const i=+b.dataset.m;if(--cart[i].q<1)cart.splice(i,1)}save();renderCart();if(!cart.length)dCart.close()};
 openCart.onclick=()=>{fl=0;renderCart();dCart.showModal()};
 const seg=(el,f)=>el.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;el.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x==b));f(b.dataset.v);upd()};
-seg(fE,v=>{ent=v;dirW.hidden=v!="Envío a domicilio"});
+seg(fE,v=>{ent=v;dirW.hidden=v!="Envío a domicilio";renderCart()});
 try{fN.value=localStorage.getItem("vk_name")||"";fD.value=localStorage.getItem("vk_dir")||""}catch(e){}
 [fN,fD,fO].forEach(i=>i.oninput=()=>{try{localStorage.setItem("vk_name",fN.value);localStorage.setItem("vk_dir",fD.value)}catch(e){}upd()});
 let code="VK-"+Math.random().toString(36).slice(2,6).toUpperCase();
@@ -168,7 +171,8 @@ function msg(){const domi=ent=="Envío a domicilio";
  L.push("💳 *Pago:* "+pay);
  if(fO.value.trim())L.push("📝 *Nota:* "+fO.value.trim().replace(/\n/g," "));
  L.push("","📎 Te envío el comprobante de la transferencia.","¡Gracias! 🙌");return L.join("\n");}
-function upd(){let w="";if(!cart.length)w="Agregá algo al pedido.";else if(!fN.value.trim())w="Poné tu nombre para enviar.";else if(ent=="Envío a domicilio"&&!fD.value.trim())w="Falta la dirección de envío.";
+function upd(){let w="";if(!cart.length)w="Agregá algo al pedido.";else if(!fN.value.trim())w="Poné tu nombre para enviar.";else if(ent=="Envío a domicilio"&&cart.some(l=>byId[l.id].loc)){const ns=[...new Set(cart.filter(l=>byId[l.id].loc).map(l=>byId[l.id].n))].join(", ");w=`${ns}: solo para retirar en el local (no aguanta el viaje). Sacalo o elegí Retiro en el local.`}
+ else if(ent=="Envío a domicilio"&&!fD.value.trim())w="Falta la dirección de envío.";
  sendWarn.textContent=w;conf.disabled=!!w;send.href="https://wa.me/"+WA_NUMERO+"?text="+encodeURIComponent(msg());}
 pAlias.textContent=ALIAS||"(pendiente)";pCbu.textContent=CBU||"(pendiente)";
 conf.onclick=()=>{upd();pTot.textContent=cTot.textContent;dPay.showModal()};

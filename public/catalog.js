@@ -5,6 +5,7 @@ const SABORES={
 "Frutales a la crema":["Banana split","Coco split","Frutilla a la crema","Cereza a la crema","Banana","Capuchino","Quinotos al whisky","Crema rusa"],
 "Naturales al agua":["Ananá frutado","Durazno frutado","Frutilla frutada","Frambuesa","Limón","Limón patagónico"]
 };
+// loc:1 = solo en el local (no se puede pedir con envío)
 // t:'sab' elige sabores (max), t:'var' elige una variante, sin t: directo
 const CATALOGO=[
 {cat:"Helado artesanal",items:[
@@ -12,11 +13,11 @@ const CATALOGO=[
  {id:"kg12",n:"1/2 kg",p:10000,t:"sab",max:3},
  {id:"kg14",n:"1/4 kg",p:6000,t:"sab",max:3},
  {id:"kg18",n:"1/8 kg",p:5000,t:"sab",max:2},
- {id:"cs",n:"Cono simple",p:2500,t:"sab",max:2},
- {id:"cd",n:"Cono doble",p:3500,t:"sab",max:3},
+ {id:"cs",loc:1,n:"Cono simple",p:2500,t:"sab",max:2},
+ {id:"cd",loc:1,n:"Cono doble",p:3500,t:"sab",max:3},
  {id:"vc",n:"Vaso chico",p:3200,t:"sab",max:2},
  {id:"vm",n:"Vaso mediano",p:4500,t:"sab",max:3},
- {id:"cu",n:"Cucurucho",p:5000,t:"sab",max:3}]},
+ {id:"cu",loc:1,n:"Cucurucho",p:5000,t:"sab",max:3}]},
 {cat:"Palitos y bombones",items:[
  {id:"pa",n:"Palito de agua",p:500,t:"var",v:["Ananá","Limón","Naranja","Uva"]},
  {id:"pc",n:"Palito crema",p:1100,t:"var",v:["Americana/Frutilla","Choco/Dulce de leche","Choco/Vainilla"]},
