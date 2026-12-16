@@ -177,6 +177,7 @@ function parse(t){const o={items:[],origin:"WhatsApp"};
   else if(m=l.match(/^Nombre:\s*(.*)/i))o.name=m[1];
   else if(m=l.match(/^Entrega:\s*(.*)/i))o.delivery=m[1];
   else if(m=l.match(/^Direcci[oó]n:\s*(.*)/i))o.address=m[1];
+  else if(m=l.match(/^Retira:\s*(.*)/i))o.delivery=(o.delivery||"Retiro en el local")+" · "+m[1];
   else if(m=l.match(/^Pago:\s*(.*)/i))o.pay=m[1].replace(/\s*\(.*\)\s*$/,"");
   else if(m=l.match(/^Nota:\s*(.*)/i))o.note=m[1];}
  o.total=o.items.reduce((a,i)=>a+i.sub,0);return o}
