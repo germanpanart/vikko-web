@@ -50,6 +50,7 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
 <main>
 <div id="dbMsg" class="status" hidden></div>
 <div id="aviso" class="status" hidden></div>
+<button class="big" id="avBtn" hidden style="margin:10px 0">🔔 Activar avisos de pedidos</button>
 <section id="login" hidden><div class="card"><h3>Entrar</h3><p class="note">Solo para el personal de Vikko.</p>
 <form id="fLogin"><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="username" required>
 <label for="lPass">Contraseña</label><input id="lPass" type="password" autocomplete="current-password" required>
@@ -118,19 +119,30 @@ async function saveOrder(o){if(!logueado){note("Sin sesión: no se guardó.");re
  const row={code:o.code||null,origin:o.origin,name:o.name||null,delivery:o.delivery||null,address:o.address||null,note:o.note||null,pay:o.pay||null,items:o.items,total:o.total,status:o.status,paid:o.paid};
  const{error}=await sb.from("orders").insert(row);if(error){note("No se pudo guardar ("+error.message+"). Probá de nuevo.");return false}pedir();return true}
 async function actualizar(id,up){const{error}=await sb.from("orders").update(up).eq("id",id);if(error)note("No se pudo actualizar ("+error.message+")");pedir()}
-// aviso de pedido nuevo: sonido, vibración y cartel
-let ac=null;addEventListener("pointerdown",()=>{try{ac=ac||new AudioContext()}catch(e){}},{once:true});
-let avT=0;function avisar(r){aviso.textContent="Nuevo pedido web: "+(r.name||"sin nombre")+" · "+$m(r.total);aviso.hidden=false;clearTimeout(avT);avT=setTimeout(()=>aviso.hidden=true,8000);
- try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
- try{if(ac){ac.resume();[0,.2].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.frequency.value=880;g.gain.setValueAtTime(.25,n);g.gain.exponentialRampToValueAtTime(.001,n+.16);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.17)})}}catch(e){}}
+// aviso de pedido nuevo: alarma, vibración, notificación del celular y cartel
+let ac=null;const audio=()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}};addEventListener("pointerdown",audio);
+function alarma(){if(!ac)return;try{ac.resume();const t0=ac.currentTime+.05;
+ for(let r=0;r<2;r++)[880,1175,1568].forEach((f,i)=>{const n=t0+r*.75+i*.16,o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.35,n+.01);g.gain.setValueAtTime(.35,n+.11);g.gain.exponentialRampToValueAtTime(.001,n+.15);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.16)})}catch(e){}}
+let swReg=null;if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").then(r=>swReg=r).catch(()=>{});
+let lock=null;async function despierto(){try{if(avisosOn&&"wakeLock" in navigator&&!document.hidden&&!lock){lock=await navigator.wakeLock.request("screen");lock.onrelease=()=>lock=null}}catch(e){}}
+let avisosOn=localStorage.getItem("vk_avisos")=="1";
+function pintarAvisos(){const perm=("Notification" in window)?Notification.permission:"denied";avBtn.hidden=avisosOn&&ac&&ac.state=="running"&&perm!="default";}
+avBtn.onclick=async()=>{audio();avisosOn=true;localStorage.setItem("vk_avisos","1");
+ try{if("Notification" in window&&Notification.permission=="default")await Notification.requestPermission()}catch(e){}
+ despierto();alarma();pintarAvisos();note("Avisos activados ✓ Mantené la caja abierta.");setTimeout(()=>note(""),3000)};
+addEventListener("pointerdown",()=>setTimeout(pintarAvisos,50));
+let avT=0;function avisar(r){const txt="Nuevo pedido web: "+(r.name||"sin nombre")+" · "+$m(r.total);aviso.textContent="🔔 "+txt;aviso.hidden=false;clearTimeout(avT);avT=setTimeout(()=>aviso.hidden=true,15000);
+ alarma();try{navigator.vibrate&&navigator.vibrate([300,120,300,120,500])}catch(e){}
+ try{if("Notification" in window&&Notification.permission=="granted"){const op={body:txt,icon:"/img/icon-caja-192.png",badge:"/img/icon-caja-192.png",tag:"vk-"+(r.id||Date.now()),renotify:true,requireInteraction:true,vibrate:[300,120,300,120,500]};
+  if(swReg)swReg.showNotification("🍦 Nuevo pedido Vikko",op);else new Notification("🍦 Nuevo pedido Vikko",op)}}catch(e){}}
 function escuchar(){if(ch)sb.removeChannel(ch);
  ch=sb.channel("orders").on("postgres_changes",{event:"*",schema:"public",table:"orders"},p=>{if(p.eventType=="INSERT"&&p.new.origin=="Web")avisar(p.new);pedir()}).subscribe(st=>{if(st=="SUBSCRIBED")pedir()})}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)pedir()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){pedir();despierto()}});
 setInterval(pedir,60000);
 // sesión
 async function entrar(ses){const u=ses&&ses.user?ses.user.email:null;if(u===logueado)return;logueado=u;
- login.hidden=!!u;app.hidden=!u;salir.hidden=!u;
- if(u){const{data}=await sb.rpc("is_staff");if(data===false)note("El usuario "+u+" no tiene permiso de caja. Pedí que lo agreguen.");escuchar();setDay(today())}
+ login.hidden=!!u;app.hidden=!u;salir.hidden=!u;avBtn.hidden=true;
+ if(u){pintarAvisos();despierto();const{data}=await sb.rpc("is_staff");if(data===false)note("El usuario "+u+" no tiene permiso de caja. Pedí que lo agreguen.");escuchar();setDay(today())}
  else{if(ch){sb.removeChannel(ch);ch=null}todayDocs=[];dayDocs=[];list.innerHTML="";note("")}}
 if(!window.supabase||!SUPABASE_URL||!SUPABASE_KEY)note(window.supabase?"Falta configurar la conexión con la base (config.js).":"No se pudo cargar la conexión con la base. Revisá internet y recargá.");
 else{note("Conectando…");sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
