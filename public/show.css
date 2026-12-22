@@ -1,0 +1,30 @@
+/* Portada con stickers y vaso que se arma con los sabores (solo página de clientes) */
+header.hero{position:relative;height:58svh;min-height:390px;max-height:600px;background:radial-gradient(120% 80% at 50% 12%,#6d6e3c 0,#55562c 55%);color:#f3f0dd;z-index:1}
+.hero::before{content:"";position:absolute;inset:0;background:var(--grain);background-size:160px;opacity:.55;-webkit-mask:linear-gradient(#000 55%,transparent 92%);mask:linear-gradient(#000 55%,transparent 92%);pointer-events:none}
+.hero .logo{position:relative;top:clamp(26px,5svh,54px);width:min(270px,66vw);background:#f3f0dd}
+#stk{position:absolute;inset:0;overflow:hidden}
+.sk{position:absolute;left:0;top:0;will-change:transform;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.sk:active{cursor:grabbing}
+.sk svg{position:absolute;inset:0;width:100%;height:100%;fill:none;overflow:visible;pointer-events:none}
+.sk .st{stroke:#55562c;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.sk .cr{fill:#f6ead0}.sk .ac{fill:#d9a766}.sk .wh{fill:#fffdf4}
+/* borde troquelado: el mismo dibujo atrás, engrosado en crema */
+.sk .bo *{stroke:#f3f0dd!important;stroke-width:9;fill:#f3f0dd!important}
+.sk .so{opacity:.28;transform:translateY(4px)}.sk .so *{stroke:#1f200c!important;stroke-width:9;fill:#1f200c!important}
+#gota{position:absolute;left:0;top:calc(100% - 1px);width:100%;height:92px;pointer-events:none;display:block;overflow:visible}
+#gota path{fill:#55562c}
+main{padding-top:74px}
+/* vaso en vivo */
+.vaso{position:sticky;top:var(--dh,76px);z-index:1;margin:-16px -16px 0;padding:8px 0 4px;background:var(--bg) var(--grain);background-size:160px;border-bottom:1px solid var(--line);text-align:center;pointer-events:none}
+.vaso svg{height:clamp(112px,23svh,176px);overflow:visible;display:block;margin:auto}
+.vaso .li{stroke:#55562c;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.bo1{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.bo1.cae>g{animation:cae1 .62s cubic-bezier(.4,0,.6,1) both;transform-origin:0 12px}
+@keyframes cae1{0%{transform:translateY(-150px) rotate(-14deg)}52%{transform:none}66%{transform:scale(1.16,.82)}82%{transform:scale(.95,1.06)}100%{transform:none}}
+.bo1.va{transition:transform .28s ease-in,opacity .28s;opacity:0}
+.vaso .cu{transform-origin:100px 160px}.vaso .cu.toc{animation:toc .3s .32s ease-out}@keyframes toc{40%{transform:scale(1.05,.95)}}
+.fantasma{fill:none;stroke:#55562c55;stroke-width:2.5;stroke-dasharray:6 7;stroke-linecap:round}
+#pkC{text-align:center;margin:10px 0 4px}
+.opt i{display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 7px -2px -2px;border:1.5px solid #55562c66;background:var(--c)}
+.opt.on i{border-color:#fff}
+.vuela{position:fixed;left:0;top:0;z-index:50;pointer-events:none}.vuela svg{width:100%;height:100%;overflow:visible;fill:none}
+@media(prefers-reduced-motion:reduce){.bo1,.bo1>g,.vaso .cu{transition:none!important;animation:none!important}}

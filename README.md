@@ -6,6 +6,7 @@ Web de pedidos (clientes) y caja (personal), estática, con base de datos en Sup
 - `public/caja.html`: caja con login (Supabase Auth). Pedidos en tiempo real, venta de mostrador y cierre del día.
 - `public/catalog.js`: productos, precios y sabores (lo usan las dos páginas).
 - `public/carta.js`: aplica sobre `catalog.js` lo que se edita en la caja (precios, agotados, sabores nuevos, horario).
+- `public/show.js` y `show.css`: efectos de la página de clientes (portada con stickers, vaso con los sabores). Un sabor nuevo sin color propio usa el de su familia.
 - `public/config.js`: URL y clave **publishable** de Supabase (son públicas; nunca poner la secret key).
 - `supabase/schema.sql`: tabla `orders`, permisos (RLS) y tiempo real. Se corre una vez en el SQL Editor.
 - `supabase/promos.sql` y `supabase/carta.sql`: promo del día; carta editable y teléfono del cliente. Correr `carta.sql` antes de publicar la web que la usa.

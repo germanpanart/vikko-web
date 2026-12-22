@@ -57,10 +57,10 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 .ln.mal{background-color:#f7e2d6;border-radius:12px;padding-left:12px;padding-right:6px;box-shadow:inset 3px 0 0 #b5502f}
 #sendWarn{font-weight:600}
 .warn{background:var(--rasp2);border-radius:14px;padding:12px 14px;font-weight:700}</style>
-<link rel="stylesheet" href="/grain.css">
+<link rel="stylesheet" href="/grain.css"><link rel="stylesheet" href="/show.css">
 <link rel="icon" href="/img/icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/img/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#f3f0dd"><meta name="color-scheme" content="light">
+<meta name="theme-color" content="#55562c"><meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-title" content="Vikko"><meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="Pedí tu helado artesanal de Vikko: kilos, conos, palitos, potes, postres y tortas. Armá tu pedido y envialo por WhatsApp.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://heladeriavikko.netlify.app/"><link rel="canonical" href="https://heladeriavikko.netlify.app/"><meta property="og:site_name" content="Vikko Heladería">
@@ -68,7 +68,7 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 <meta property="og:description" content="Helado artesanal, palitos, potes y tortas. Armá tu pedido en un minuto y envialo por WhatsApp.">
 <meta property="og:image" content="https://heladeriavikko.netlify.app/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_AR"><meta name="twitter:card" content="summary_large_image"></head><body>
-<header class="top"><div class="in"><h1 class="logo" role="img" aria-label="Vikko Heladería"></h1></div></header>
+<header class="hero" id="hero"><div id="stk" aria-hidden="true"></div><h1 class="logo" role="img" aria-label="Vikko Heladería" style="pointer-events:none"></h1><svg id="gota" aria-hidden="true"><path/></svg></header>
 <main><section id="cerr" hidden></section><nav class="chips" id="chips"></nav><div id="menu"></div></main>
 <div class="bar" id="bar" hidden><button id="openCart"><span id="barN"></span><span id="barT"></span></button></div>
 <dialog id="dPick"><div class="dh"><h3 id="pkT"></h3><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="db" id="pkB"></div>
@@ -107,6 +107,7 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 <script src="/icons.js"></script>
 <script src="/config.js"></script>
 <script src="/carta.js"></script>
+<script src="/show.js"></script>
 <script>
 // Número de WhatsApp de la heladería, con código de país y sin "+" ni espacios. Ej: 5491123456789
 const WA_NUMERO="5491157648698";
@@ -145,12 +146,13 @@ function openPick(id,enPromo){pk=byId[id];sel=[];qty=1;
  if(!pk.t){addLine(pk,[],1);return}
  qm.parentElement.style.display=enPromo?"none":"";
  pkT.textContent=enPromo?`Promo · ${pf.i+1} de ${pf.steps.length} · ${pk.n}`:pk.n+" · "+$m(pk.p);
- if(pk.t=="sab")pkB.innerHTML=`<p class="note" id="pkC"></p>`+Object.entries(SABORES).map(([f,l])=>`<div class="fam">${esc(f)}</div><div class="opts">${l.map(s=>`<button class="opt" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`).join("");
+ if(pk.t=="sab")pkB.innerHTML=VASO.html(pk)+`<p class="note" id="pkC"></p>`+Object.entries(SABORES).map(([f,l])=>`<div class="fam">${esc(f)}</div><div class="opts">${l.map(s=>`<button class="opt" data-s="${esc(s)}"><i style="--c:${colorDe(s)[0]}"></i>${esc(s)}</button>`).join("")}</div>`).join("");
  else pkB.innerHTML=`<p class="note">Elegí una opción</p><div class="opts">${pk.v.map(s=>`<button class="opt" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
- refreshPick();pkB.scrollTop=0;if(!dPick.open)dPick.showModal();}
+ refreshPick();pkB.scrollTop=0;if(!dPick.open)dPick.showModal();dPick.style.setProperty("--dh",dPick.querySelector(".dh").offsetHeight-1+"px")}
 function refreshPick(){
  pkB.querySelectorAll(".opt").forEach(b=>{const on=sel.includes(b.dataset.s);b.classList.toggle("on",on);const no=sinHay(b.dataset.s);b.classList.toggle("ago",no);b.title=no?"Agotado":"";b.disabled=no||pk.t=="sab"&&!on&&sel.length>=pk.max});
  const c=document.getElementById("pkC");if(c)c.textContent=`Elegí de 1 a ${pk.max} sabores · ${sel.length}/${pk.max}`;
+ if(pk.t=="sab")VASO.pinta(sel);
  qv.textContent=qty;pkAdd.textContent=pf?(pf.i<pf.steps.length-1?"Siguiente →":"Agregar promo · "+$m(pf.it.p)):`Agregar · ${$m(pk.p*qty)}`;pkAdd.disabled=!sel.length;}
 pkB.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const s=b.dataset.s;
  if(pk.t=="var")sel=[s];else sel=sel.includes(s)?sel.filter(x=>x!=s):sel.length<pk.max?[...sel,s]:sel;refreshPick();};
@@ -158,7 +160,7 @@ qm.onclick=()=>{qty=Math.max(1,qty-1);refreshPick()};qp.onclick=()=>{qty++;refre
 pkAdd.onclick=()=>{if(pf){pf.picks.push(pk.n+" ("+sel.join(", ")+")");pf.i++;if(pf.i<pf.steps.length)return promoPaso();const it=pf.it,ps=pf.picks;pf=null;dPick.close();addLine(it,ps,1);return}
  addLine(pk,sel,qty);dPick.close()};
 dPick.addEventListener("close",()=>{pf=null});
-function addLine(it,s,q){const k=it.id+"|"+s.join(",");const l=cart.find(x=>x.k==k);if(l)l.q+=q;else cart.push(it.pr?{k,id:it.id,s,q,pr:it.pr}:{k,id:it.id,s,q});save();renderCart();toast(it.n);const b=menu.querySelector(`.add[data-id="${it.id}"]`);if(b)anim(b,"pop");anim(openCart,"bump")}
+function addLine(it,s,q){const k=it.id+"|"+s.join(",");const l=cart.find(x=>x.k==k);if(l)l.q+=q;else cart.push(it.pr?{k,id:it.id,s,q,pr:it.pr}:{k,id:it.id,s,q});save();volar(it.id);renderCart();toast(it.n);const b=menu.querySelector(`.add[data-id="${it.id}"]`);if(b)anim(b,"pop");anim(openCart,"bump")}
 menu.onclick=e=>{const b=e.target.closest(".add");if(b)openPick(b.dataset.id)};
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target==d)d.close()}));
