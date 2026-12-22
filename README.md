@@ -5,8 +5,10 @@ Web de pedidos (clientes) y caja (personal), estática, con base de datos en Sup
 - `public/index.html`: carta y pedido del cliente. Guarda el pedido en Supabase y abre WhatsApp con el mensaje y el aviso de transferencia.
 - `public/caja.html`: caja con login (Supabase Auth). Pedidos en tiempo real, venta de mostrador y cierre del día.
 - `public/catalog.js`: productos, precios y sabores (lo usan las dos páginas).
+- `public/carta.js`: aplica sobre `catalog.js` lo que se edita en la caja (precios, agotados, sabores nuevos, horario).
 - `public/config.js`: URL y clave **publishable** de Supabase (son públicas; nunca poner la secret key).
 - `supabase/schema.sql`: tabla `orders`, permisos (RLS) y tiempo real. Se corre una vez en el SQL Editor.
+- `supabase/promos.sql` y `supabase/carta.sql`: promo del día; carta editable y teléfono del cliente. Correr `carta.sql` antes de publicar la web que la usa.
 
 Publicación: Netlify toma la carpeta `public` (ver `netlify.toml`), sin paso de build.
 

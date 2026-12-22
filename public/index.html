@@ -4,6 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 <style>
+[hidden]{display:none!important}
 .pay{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 14px;margin:12px 0}.pay div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:10px 0}.pay div+div{border-top:1px solid var(--line)}.pay small{color:var(--mut)}.pay b{grid-column:1/-1;font-size:18px;letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums}.pay .sm{min-height:40px;padding:6px 14px;grid-row:1/3;grid-column:2}.ico{flex:none;width:66px;height:66px;border-radius:16px;background:var(--rasp2);display:grid;place-items:center;overflow:hidden}
 .ico svg{width:62px;height:62px;fill:none;animation:flota 3.6s ease-in-out infinite;animation-delay:var(--fd,0s)}
 .ico .st{stroke:var(--rasp);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ico .cr{fill:light-dark(#f6ead0,#5d5536)}.ico .ac{fill:light-dark(#d9a766,#b07a35)}.ico .wh{fill:var(--card)}
@@ -49,6 +50,8 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 @media (prefers-reduced-motion:reduce){.sol,.prgo,.cinta span,.spark,.prchip{animation:none!important}}
 .loc{display:inline-block;font-size:12px;font-weight:700;color:#7a4f17;background:#f3dfbf;border-radius:999px;padding:1px 9px;margin:3px 0 1px}
 .seg .opt.bloq{opacity:.45;text-decoration:line-through;cursor:not-allowed}#fR{grid-template-columns:repeat(3,minmax(0,1fr))}#fT{font-size:20px;text-align:center}
+.prod.off .ico,.prod.off .price{opacity:.45}.prod.off .add{opacity:.35;cursor:not-allowed}.loc.ago{color:#8a2f1c;background:#f7e2d6}.opt.ago{text-decoration:line-through}
+#cerr{margin:14px 0 0;background-color:#f3dfbf;color:#5a3a10}#tyWa,#tyRe{margin-bottom:10px}
 .catn{margin:-4px 0 12px;font-size:14px}
 #locMsg{font-size:15px;margin:8px 0 0;background-color:#f3dfbf;color:#5a3a10}
 .ln.mal{background-color:#f7e2d6;border-radius:12px;padding-left:12px;padding-right:6px;box-shadow:inset 3px 0 0 #b5502f}
@@ -66,13 +69,14 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 <meta property="og:image" content="https://heladeriavikko.netlify.app/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_AR"><meta name="twitter:card" content="summary_large_image"></head><body>
 <header class="top"><div class="in"><h1 class="logo" role="img" aria-label="Vikko Heladería"></h1></div></header>
-<main><nav class="chips" id="chips"></nav><div id="menu"></div></main>
+<main><p class="warn" id="cerr" hidden></p><nav class="chips" id="chips"></nav><div id="menu"></div></main>
 <div class="bar" id="bar" hidden><button id="openCart"><span id="barN"></span><span id="barT"></span></button></div>
 <dialog id="dPick"><div class="dh"><h3 id="pkT"></h3><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="db" id="pkB"></div>
 <div class="df"><div style="display:flex;gap:10px;align-items:center"><div class="step"><button id="qm" aria-label="Menos">−</button><span id="qv">1</span><button id="qp" aria-label="Más">+</button></div><button class="big" id="pkAdd" style="flex:1"></button></div></div></dialog>
 <dialog id="dCart"><div class="dh"><h3>Tu pedido</h3><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="db">
 <div id="lines"></div><div class="tot"><span>Total</span><span id="cTot"></span></div>
 <label for="fN">Tu nombre</label><input id="fN" autocomplete="name">
+<label for="fP">Tu WhatsApp</label><input id="fP" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Ej: 11 2345 6789"><p class="note" style="margin:6px 0 0">Solo para avisarte por tu pedido.</p>
 <label>Entrega</label><div class="seg" id="fE"><button class="opt on" data-v="Retiro en el local">Retiro en el local</button><button class="opt" data-v="Envío a domicilio">Envío a domicilio</button></div>
 <p class="warn locw" id="locMsg" hidden></p>
 <div id="retW"><label>¿En cuánto pasás a retirar?</label><div class="seg" id="fR"><button class="opt" data-v="15">15 min</button><button class="opt" data-v="30">30 min</button><button class="opt" data-v="45">45 min</button><button class="opt" data-v="60">1 hora</button><button class="opt" data-v="otra">Otra hora</button></div><div id="retOW" hidden style="margin-top:8px"><input type="time" id="fT" aria-label="Hora en que pasás a retirar"></div><p class="note" id="retH" style="margin:6px 0 0"></p></div>
@@ -95,12 +99,14 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 <button class="prgo" id="prGo">¡La quiero! 🍦</button><br><button class="prno" id="prNo">No, gracias</button></div></dialog>
 <dialog id="dTy" class="ty"><div class="tyf" id="tyF" aria-hidden="true"></div><div class="tyb" tabindex="-1" autofocus>
 <div class="tyi" id="tyI"></div><h3 id="tyT">¡Gracias!</h3>
-<p>Tu pedido <b id="tyC"></b> ya llegó a la heladería.</p>
-<p class="warn">Acordate de mandar el comprobante de la transferencia por WhatsApp para confirmarlo.</p>
+<p id="tyP"></p>
+<p class="warn" id="tyW"></p>
+<a class="big wa" id="tyWa" target="_blank" rel="noopener" hidden>Abrir WhatsApp</a><button class="big" id="tyRe" hidden>Volver a intentar</button>
 <button class="big" id="tyOk">Volver a la carta</button></div></dialog>
 <script src="/catalog.js"></script>
 <script src="/icons.js"></script>
 <script src="/config.js"></script>
+<script src="/carta.js"></script>
 <script>
 // Número de WhatsApp de la heladería, con código de país y sin "+" ni espacios. Ej: 5491123456789
 const WA_NUMERO="5491157648698";
@@ -112,14 +118,16 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const byId={};CATALOGO.forEach(c=>c.items.forEach(i=>byId[i.id]=i));
 // Argentina es UTC-3 todo el año: el día termina a las 03:00 UTC
 const hoyAR=()=>new Date(Date.now()-108e5).toISOString().slice(0,10);
-let cart=[];try{cart=JSON.parse(localStorage.getItem("vk_cart")||"[]");cart.forEach(l=>{if(l.pr&&l.pr.day==hoyAR())byId[l.id]={id:l.id,n:l.pr.n,p:l.pr.p}});cart=cart.filter(l=>byId[l.id])}catch(e){cart=[]}
+let cart=[];try{cart=JSON.parse(localStorage.getItem("vk_cart")||"[]");cart.forEach(l=>{if(l.pr&&l.pr.day==hoyAR())byId[l.id]={id:l.id,n:l.pr.n,p:l.pr.p,loc:l.pr.loc}});cart=cart.filter(l=>byId[l.id])}catch(e){cart=[]}
+// Última carta conocida, para mostrar los precios al día desde el primer instante
+try{aplicarCarta(JSON.parse(localStorage.getItem("vk_carta")||"[]"))}catch(e){}
 const save=()=>{try{localStorage.setItem("vk_cart",JSON.stringify(cart))}catch(e){}};
 const slug=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-");
 const CICO=["cd","pc","p750c","bsui","tfr"];
 chips.innerHTML=CATALOGO.map((c,i)=>`<button class="chip${i?"":" on"}" data-c="${slug(c.cat)}"><span class="ci">${ICONO(CICO[i])}</span>${esc(c.cat.replace(/ \(.*/,""))}</button>`).join("");
-menu.innerHTML=CATALOGO.map(c=>`<section class="cat" id="${slug(c.cat)}"><h2>${esc(c.cat)}</h2>${c.items.every(i=>i.ad)?`<p class="note catn">🛵 Con envío a domicilio, van junto con 1/4 kg o más, potes, postres o tortas.</p>`:""}<div class="grid">${c.items.map((i,k)=>`<div class="prod"><span class="ico" style="--fd:${-(k*0.9%3.6).toFixed(1)}s">${ICONO(i.id)}</span><div><b>${esc(i.n)}</b>${i.loc?`<span class="loc">🏪 Solo en el local</span>`:""}<small>${i.enc?"Solo por encargue":i.t=="sab"?"Hasta "+i.max+" sabores":i.t=="var"?esc(i.v.join(" · ")):""}</small><span class="price">${$p(i.p)}</span></div><button class="add" data-id="${i.id}" aria-label="Agregar ${esc(i.n)}">+</button></div>`).join("")}</div></section>`).join("");
+const pintarMenu=()=>menu.innerHTML=CATALOGO.map(c=>`<section class="cat" id="${slug(c.cat)}"><h2>${esc(c.cat)}</h2>${c.items.every(i=>i.ad)?`<p class="note catn">🛵 Con envío a domicilio, van junto con 1/4 kg o más, potes, postres o tortas.</p>`:""}<div class="grid">${c.items.map((i,k)=>`<div class="prod${CARTA.off.has("p|"+i.id)?" off":""}"><span class="ico" style="--fd:${-(k*0.9%3.6).toFixed(1)}s">${ICONO(i.id)}</span><div><b>${esc(i.n)}</b>${i.loc?`<span class="loc">🏪 Solo en el local</span>`:""}${CARTA.off.has("p|"+i.id)?`<span class="loc ago">Agotado</span>`:""}<small>${i.enc?"Solo por encargue":i.t=="sab"?"Hasta "+i.max+" sabores":i.t=="var"?esc(i.v.join(" · ")):""}</small><span class="price">${$p(i.p)}</span></div><button class="add" data-id="${i.id}" aria-label="Agregar ${esc(i.n)}"${CARTA.off.has("p|"+i.id)?" disabled":""}>+</button></div>`).join("")}</div></section>`).join("");pintarMenu();
 chips.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;document.getElementById(b.dataset.c).scrollIntoView({behavior:"smooth"});};
-const secs=[...document.querySelectorAll("section.cat")];
+let secs=[...document.querySelectorAll("section.cat")];
 // aparecer al hacer scroll
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
  let pend=[...menu.querySelectorAll("h2,.prod")];pend.forEach(e=>e.classList.add("rv"));let tk=0;
@@ -132,6 +140,7 @@ addEventListener("scroll",()=>{let cur=secs[0];for(const s of secs)if(s.getBound
 let pk=null,sel=[],qty=1;
 let pf=null;// promo en armado: {it, steps, i, picks}
 function promoPaso(){openPick(pf.steps[pf.i],true)}
+const sinHay=s=>CARTA.off.has(pk.t=="sab"?"s|"+s:"v|"+pk.id+"|"+s);
 function openPick(id,enPromo){pk=byId[id];sel=[];qty=1;
  if(!pk.t){addLine(pk,[],1);return}
  qm.parentElement.style.display=enPromo?"none":"";
@@ -140,7 +149,7 @@ function openPick(id,enPromo){pk=byId[id];sel=[];qty=1;
  else pkB.innerHTML=`<p class="note">Elegí una opción</p><div class="opts">${pk.v.map(s=>`<button class="opt" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
  refreshPick();pkB.scrollTop=0;if(!dPick.open)dPick.showModal();}
 function refreshPick(){
- pkB.querySelectorAll(".opt").forEach(b=>{const on=sel.includes(b.dataset.s);b.classList.toggle("on",on);b.disabled=pk.t=="sab"&&!on&&sel.length>=pk.max});
+ pkB.querySelectorAll(".opt").forEach(b=>{const on=sel.includes(b.dataset.s);b.classList.toggle("on",on);const no=sinHay(b.dataset.s);b.classList.toggle("ago",no);b.title=no?"Agotado":"";b.disabled=no||pk.t=="sab"&&!on&&sel.length>=pk.max});
  const c=document.getElementById("pkC");if(c)c.textContent=`Elegí de 1 a ${pk.max} sabores · ${sel.length}/${pk.max}`;
  qv.textContent=qty;pkAdd.textContent=pf?(pf.i<pf.steps.length-1?"Siguiente →":"Agregar promo · "+$m(pf.it.p)):`Agregar · ${$m(pk.p*qty)}`;pkAdd.disabled=!sel.length;}
 pkB.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const s=b.dataset.s;
@@ -156,9 +165,13 @@ document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if
 let flash="",fl=0;function toast(n){flash=n;fl=Date.now()+1300;renderCart();setTimeout(renderCart,1400)}
 // cart
 let ent="Retiro en el local",pay="Transferencia";
+// Lo que se agotó después de que el cliente lo puso en el pedido
+const agotado=l=>{const o=CARTA.off,it=byId[l.id];
+ if(l.pr)return(l.pr.inc||[]).some(id=>o.has("p|"+id)||l.s.some(x=>x.startsWith(byId[id].n+" (")&&x.slice(byId[id].n.length+2,-1).split(", ").some(s=>o.has("s|"+s)||o.has("v|"+id+"|"+s))));
+ return o.has("p|"+l.id)||l.s.some(s=>o.has(it.t=="sab"?"s|"+s:"v|"+l.id+"|"+s))};
 const total=()=>cart.reduce((a,l)=>a+byId[l.id].p*l.q,0);
 function renderCart(){const n=cart.reduce((a,l)=>a+l.q,0);bar.hidden=!n;barN.textContent=Date.now()<fl?"Agregado: "+flash:`Ver pedido · ${n} ${n==1?"producto":"productos"}`;barT.textContent=$m(total());
- lines.innerHTML=cart.map((l,i)=>{const it=byId[l.id];return `<div class="ln"><div><b>${esc(it.n)}</b>${it.loc?`<span class="loc">🏪 Solo en el local</span>`:""}<small>${esc(l.s.join(", "))}</small><span class="price">${$p(it.p*l.q)}</span></div><div class="step"><button data-m="${i}" aria-label="Menos">−</button><span>${l.q}</span><button data-p="${i}" aria-label="Más">+</button></div></div>`}).join("")||`<p class="note">Todavía no agregaste nada.</p>`;
+ lines.innerHTML=cart.map((l,i)=>{const it=byId[l.id];const ag=agotado(l);return `<div class="ln${ag?" mal":""}"><div><b>${esc(it.n)}</b>${ag?`<span class="loc ago">Agotado</span>`:""}${it.loc?`<span class="loc">🏪 Solo en el local</span>`:""}<small>${esc(l.s.join(", "))}</small><span class="price">${$p(it.p*l.q)}</span></div><div class="step"><button data-m="${i}" aria-label="Menos">−</button><span>${l.q}</span><button data-p="${i}" aria-label="Más">+</button></div></div>`}).join("")||`<p class="note">Todavía no agregaste nada.</p>`;
  menu.querySelectorAll(".add").forEach(b=>{const n=cart.filter(l=>l.id==b.dataset.id).reduce((a,l)=>a+l.q,0);if(n)b.dataset.n=n;else delete b.dataset.n;b.closest(".prod").classList.toggle("has",!!n)});cTot.textContent=$m(total())+(cart.some(l=>byId[l.id].enc)?" + a consultar":"");upd();}
 lines.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.p)cart[b.dataset.p].q++;else{const i=+b.dataset.m;if(--cart[i].q<1)cart.splice(i,1)}save();renderCart();if(!cart.length)dCart.close()};
 openCart.onclick=()=>{fl=0;renderCart();dCart.showModal()};
@@ -173,29 +186,46 @@ function chequearEnvio(){const ns=soloLocal(),sb=!ns.length&&sinBase(),bloq=!!ns
  if(bloq&&ent=="Envío a domicilio"){ent="Retiro en el local";fE.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x==retBtn));dirW.hidden=true;retW.hidden=false;locMsg.hidden=false}}
 seg(fE,v=>{ent=v;dirW.hidden=v!="Envío a domicilio";retW.hidden=v!="Retiro en el local";renderCart()});
 let ret="";const otra=()=>ret=="otra";
-const horaRet=()=>otra()?fT.value:ret?new Date(Date.now()+ret*6e4).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",hour12:false}):"";
-const retOk=()=>ret&&(!otra()||/^\d\d:\d\d$/.test(fT.value));
+const horaRet=()=>otra()?fT.value:ret?new Date(Date.now()+ret*6e4).toLocaleTimeString("es-AR",{timeZone:"America/Argentina/Buenos_Aires",hour:"2-digit",minute:"2-digit",hour12:false}):"";
+// Momento del retiro. "Otra hora" menor que la actual solo vale si es pasada la medianoche (hasta 4 h).
+const cuandoRet=()=>{const now=Date.now();if(!ret)return 0;if(!otra())return now+ret*6e4;if(!/^\d\d:\d\d$/.test(fT.value))return 0;
+ const[h,m]=fT.value.split(":");let t=inicioDia(now)+(h*60+ +m)*6e4;if(t<now-6e4)t+=DIA;else return t;return t-now<=4*36e5?t:-1};
+const retMal=()=>{const t=cuandoRet();return!t?(otra()?"Poné la hora en que pasás a retirar.":"Elegí en cuánto pasás a retirar."):t<0?"Esa hora ya pasó. Elegí otra.":!enHorario(t)?"A las "+horaAR(t)+" h el local está cerrado. Elegí otra hora.":""};
+const retOk=()=>!retMal();
 const retTxt=()=>!retOk()?"":otra()?"a las "+fT.value+" h":(ret=="60"?"en 1 hora":"en "+ret+" min")+" (≈ "+horaRet()+" h)";
 const pintarRet=()=>{retH.textContent=retOk()?"Te lo tenemos listo para las "+horaRet()+" h, así el helado no espera.":"";upd()};
 seg(fR,v=>{ret=v;retOW.hidden=v!="otra";if(v=="otra"){fT.focus();try{fT.showPicker()}catch(e){}}pintarRet()});
 fT.oninput=fT.onchange=pintarRet;
-try{fN.value=localStorage.getItem("vk_name")||"";fD.value=localStorage.getItem("vk_dir")||""}catch(e){}
-[fN,fD,fO].forEach(i=>i.oninput=()=>{try{localStorage.setItem("vk_name",fN.value);localStorage.setItem("vk_dir",fD.value)}catch(e){}upd()});
+try{fN.value=localStorage.getItem("vk_name")||"";fD.value=localStorage.getItem("vk_dir")||"";fP.value=localStorage.getItem("vk_tel")||""}catch(e){}
+[fN,fP,fD,fO].forEach(i=>i.oninput=()=>{try{localStorage.setItem("vk_name",fN.value);localStorage.setItem("vk_dir",fD.value);localStorage.setItem("vk_tel",fP.value)}catch(e){}upd()});
 let code="VK-"+Math.random().toString(36).slice(2,6).toUpperCase();
 function msg(){const domi=ent=="Envío a domicilio";
  const L=["🍦 *PEDIDO HELADERÍA VIKKO*","🔖 Código: "+code,"","🛒 *Detalle del pedido*"];
  cart.forEach(l=>{const it=byId[l.id];L.push(`▪️ ${l.q}x *${it.n}* — ${it.enc?"a consultar (por encargue)":$m(it.p*l.q)}`);if(l.s.length)L.push("     ↳ "+l.s.join(", "))});
  L.push("","💰 *Total: "+$m(total())+"*"+(cart.some(l=>byId[l.id].enc)?" + a consultar":""),"");
- L.push("👤 *Nombre:* "+fN.value.trim(),(domi?"🛵":"🏪")+" *Entrega:* "+ent);
+ L.push("👤 *Nombre:* "+fN.value.trim(),"📱 *Teléfono:* "+fP.value.trim(),(domi?"🛵":"🏪")+" *Entrega:* "+ent);
  if(!domi&&retOk())L.push("⏰ *Retira:* "+retTxt());
  if(domi)L.push("📍 *Dirección:* "+fD.value.trim());
  L.push("💳 *Pago:* "+pay);
  if(fO.value.trim())L.push("📝 *Nota:* "+fO.value.trim().replace(/\n/g," "));
  L.push("","📎 Te envío el comprobante de la transferencia.","¡Gracias! 🙌");return L.join("\n");}
-function upd(){chequearEnvio();let w="";if(!cart.length)w="Agregá algo al pedido.";else if(!fN.value.trim())w="Poné tu nombre para enviar.";else if(ent=="Retiro en el local"&&!retOk())w=otra()?"Poné la hora en que pasás a retirar.":"Elegí en cuánto pasás a retirar.";else if(ent=="Envío a domicilio"&&!fD.value.trim())w="Falta la dirección de envío.";
- sendWarn.textContent=w;conf.disabled=!!w;send.href="https://wa.me/"+WA_NUMERO+"?text="+encodeURIComponent(msg());}
+const telOk=()=>{const n=fP.value.replace(/\D/g,"").length;return n>=8&&n<=15};
+const avisoCerrado=()=>{const a=cuandoAbre(Date.now());return"Ahora no estamos tomando pedidos."+(a?" Abrimos "+a+".":" Volvé a probar más tarde.")};
+let revisando=false,cambio="";
+function upd(){chequearEnvio();const cerrado=!abierto(Date.now());cerr.hidden=!cerrado;if(cerrado)cerr.textContent="🌙 "+avisoCerrado()+" Podés ir armando tu pedido: queda guardado en este celular.";
+ let w="";if(!cart.length)w="Agregá algo al pedido.";else if(cerrado)w=avisoCerrado();else if(cart.some(agotado))w="Sacá del pedido lo que figura agotado para seguir.";else if(!fN.value.trim())w="Poné tu nombre para enviar.";else if(!telOk())w="Poné tu WhatsApp para enviar.";else if(ent=="Retiro en el local"&&!retOk())w=retMal();else if(ent=="Envío a domicilio"&&!fD.value.trim())w="Falta la dirección de envío.";
+ sendWarn.textContent=w||cambio;conf.disabled=!!w||revisando;conf.textContent=revisando?"Revisando…":"Confirmar pedido";send.href="https://wa.me/"+WA_NUMERO+"?text="+encodeURIComponent(msg());}
 pAlias.textContent=ALIAS||"(pendiente)";pCbu.textContent=CBU||"(pendiente)";
-conf.onclick=()=>{upd();pTot.textContent=cTot.textContent;dPay.showModal()};
+// Trae la carta de la base. Si algo cambió, redibuja precios y agotados.
+async function actualizarCarta(){let f;try{f=await traerCarta()}catch(e){return}
+ if(aplicarCarta(f)){try{localStorage.setItem("vk_carta",JSON.stringify(f))}catch(e){}pintarMenu();secs=[...document.querySelectorAll("section.cat")];renderCart()}}
+const cartaLista=actualizarCarta();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)actualizarCarta()});
+setInterval(()=>{if(!document.hidden)upd()},3e4);
+// Antes de mostrar los datos de pago se vuelve a mirar la carta, por si cambió mientras armaba el pedido.
+conf.onclick=async()=>{const antes=total();cambio="";revisando=true;upd();await actualizarCarta();revisando=false;
+ if(total()!=antes)cambio="Cambió un precio: el total ahora es "+$m(total())+". Revisalo y confirmá de nuevo.";
+ upd();if(conf.disabled||cambio)return;pTot.textContent=cTot.textContent;dPay.showModal()};
 dPay.onclick=async e=>{if(e.target==dPay){dPay.close();return}const b=e.target.closest("[data-copy]");if(!b)return;const t=document.getElementById(b.dataset.copy).textContent;
  try{await navigator.clipboard.writeText(t);b.textContent="Copiado ✓"}catch(er){const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.copy));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent="Seleccionado"}setTimeout(()=>b.textContent="Copiar",2000)};
 // promoción del día
@@ -206,9 +236,10 @@ function cuenta(){const fin=new Date(hoyAR()+"T03:00:00Z").getTime()+864e5,r=Mat
  prH.textContent=z(Math.floor(r/36e5));prM.textContent=z(Math.floor(r/6e4)%60);prS.textContent=z(Math.floor(r/1e3)%60)}
 async function cargarPromo(){if(!SUPABASE_URL||!SUPABASE_KEY)return;
  try{const r=await fetch(SUPABASE_URL+"/rest/v1/promos?select=id,title,descr,price,old_price,icon,items&active=eq.true&day=eq."+hoyAR()+"&order=created_at.desc&limit=1",{headers:{apikey:SUPABASE_KEY}});
-  if(!r.ok)return;const[p]=await r.json();if(!p)return;promo=p;
-  const id="promo-"+p.id;byId[id]={id,n:"PROMO · "+p.title,p:+p.price||0,pr:{n:"PROMO · "+p.title,p:+p.price||0,day:hoyAR()}};
-  prTit.textContent=p.title;const inc=(Array.isArray(p.items)?p.items:[]).filter(x=>byId[x.id]).map(x=>(+x.q||1)+" × "+byId[x.id].n).join(" + ");prDes.textContent=p.descr||(inc?"Incluye "+inc:"");prDes.hidden=!prDes.textContent;
+  if(!r.ok)return;const[p]=await r.json();if(!p)return;await cartaLista;const inc0=(Array.isArray(p.items)?p.items:[]).filter(x=>byId[x.id]);if(inc0.some(x=>CARTA.off.has("p|"+x.id)))return;promo=p;
+  const loc=inc0.some(x=>byId[x.id].loc)?1:0;
+  const id="promo-"+p.id;byId[id]={id,n:"PROMO · "+p.title,p:+p.price||0,loc,pr:{n:"PROMO · "+p.title,p:+p.price||0,day:hoyAR(),loc,inc:inc0.map(x=>x.id)}};
+  prTit.textContent=p.title;const inc=inc0.map(x=>(+x.q||1)+" × "+byId[x.id].n).join(" + ");prDes.textContent=[p.descr||(inc?"Incluye "+inc:""),loc?"🏪 Se retira en el local.":""].filter(Boolean).join(" ");prDes.hidden=!prDes.textContent;
   prOld.textContent=p.old_price?$m(p.old_price):"";prOld.hidden=!p.old_price;prNew.textContent=p.price?$m(p.price):"";
   prIco.innerHTML=ICONO(PICO[p.icon]||"kg14");prCinta.textContent="★ SOLO POR HOY ★ PROMO VIKKO ".repeat(10);
   promoChip(p);
@@ -225,20 +256,49 @@ prGo.onclick=()=>{cerrarPromo();const it=byId["promo-"+promo.id],inc=Array.isArr
  pf={it,steps,i:0,picks:fijos};promoPaso()};
 dPromo.addEventListener("cancel",()=>{if(promo)sessionStorage.setItem("vk_promo_visto",promo.id)});
 cargarPromo();
-// pantalla de gracias
-function gracias(nom,cod){tyT.textContent="¡Gracias"+(nom?", "+nom:"")+"!";tyC.textContent=cod;
- tyI.innerHTML=ICONO("cu");confeti();setTimeout(()=>dTy.showModal(),850)}
+// pantalla final: solo dice que el pedido llegó cuando la base lo confirmó
+function mostrarFin(est,o){const nom=(o.name||"").split(" ")[0],cod=`<b>${esc(o.code)}</b>`,mal=est=="mal";
+ tyT.textContent=mal?"Falta un paso":"¡Gracias"+(nom?", "+nom:"")+"!";
+ tyP.innerHTML=est=="ok"?`Tu pedido ${cod} ya llegó a la heladería.`:mal?`No pudimos registrar tu pedido ${cod} por un problema de conexión. No se perdió: sigue guardado en este celular.`:`Estamos registrando tu pedido ${cod}…`;
+ tyW.textContent=mal?"Mandanos el mensaje por WhatsApp y lo tomamos por ahí, o volvé a intentar.":"Acordate de mandar el comprobante de la transferencia por WhatsApp para confirmarlo.";
+ tyWa.hidden=tyRe.hidden=!mal;tyOk.hidden=est=="yendo";tyI.innerHTML=ICONO("cu");
+ if(est=="ok")confeti();else tyF.innerHTML="";
+ if(!dTy.open)dTy.showModal()}
 function confeti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;tyF.innerHTML=Array.from({length:22},(_,i)=>`<i style="--x:${(Math.random()*100).toFixed(0)}%;--d:${(Math.random()*.6).toFixed(2)}s;--r:${(Math.random()*360).toFixed(0)}deg;--c:${["#55562c","#d9a766","#b07a35","#cfcc8c","#f6ead0"][i%5]}"></i>`).join("")}
-tyOk.onclick=()=>dTy.close();
+tyOk.onclick=()=>dTy.close();tyRe.onclick=()=>enviarPend();
 // Guarda el pedido en la base para que aparezca solo en la caja.
-// keepalive: el envío termina aunque el celular salte a WhatsApp.
-let enviado="";
-function guardar(){if(!SUPABASE_URL||!SUPABASE_KEY||enviado==code)return;enviado=code;
+// Queda en el celular (vk_pend) hasta que la base lo confirma y se reintenta solo durante una hora.
+// El id lo pone el celular: si un reintento llega dos veces, la base rechaza el repetido (409) y no se duplica.
+const nuevoId=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
+let pend=null,yendo=false;
+const savePend=()=>{try{pend?localStorage.setItem("vk_pend",JSON.stringify(pend)):localStorage.removeItem("vk_pend")}catch(e){}};
+const vence=()=>{if(pend&&Date.now()-pend.t>36e5){pend=null;savePend()}};
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+async function post(o,keepalive){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+ try{const r=await fetch(SUPABASE_URL+"/rest/v1/orders",{method:"POST",keepalive,signal:c.signal,headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(o)});
+  return{ok:r.ok||r.status==409,st:r.status,txt:r.ok?"":await r.text().catch(()=>"")}}
+ catch(e){return{ok:false,st:0,txt:""}}finally{clearTimeout(t)}}
+async function enviarPend(){vence();if(!pend||yendo)return;yendo=true;const p=pend;let r;
+ if(dTy.open)mostrarFin("yendo",p.o);
+ for(const[i,ms]of[0,2000,5000].entries()){await espera(ms);
+  r=await post(p.o,!i);// keepalive: el envío termina aunque el celular salte a WhatsApp
+  if(r.st==400&&p.o.phone&&/phone/.test(r.txt)){const{phone,...o}=p.o;o.note=("Tel: "+phone+(o.note?" · "+o.note:"")).slice(0,300);p.o=o;r=await post(o,false)}// base sin la columna phone
+  if(r.ok||(r.st>=400&&r.st<500&&r.st!=408&&r.st!=429)||pend!==p)break}
+ yendo=false;if(pend!==p)return enviarPend();
+ if(!r.ok){mostrarFin("mal",p.o);return}
+ pend=null;savePend();if(firma()==p.f)vaciarPedido();mostrarFin("ok",p.o)}
+const firma=()=>JSON.stringify(cart);
+function vaciarPedido(){cart=[];save();code="VK-"+Math.random().toString(36).slice(2,6).toUpperCase();fO.value="";ret="";fT.value="";retOW.hidden=true;fR.querySelectorAll(".opt").forEach(x=>x.classList.remove("on"));retH.textContent="";renderCart()}
+function guardar(){
  const items=cart.map(l=>{const it=byId[l.id];return{q:l.q,n:it.n,d:l.s.join(", ")+(it.enc?(l.s.length?" · ":"")+"por encargue":""),sub:it.p*l.q}});
- const o={code,origin:"Web",name:fN.value.trim().slice(0,80),delivery:ent=="Retiro en el local"&&retOk()?ent+" · "+retTxt():ent,address:ent=="Envío a domicilio"?fD.value.trim().slice(0,200):null,note:fO.value.trim().slice(0,300)||null,pay,items,total:total()};
- const req=k=>fetch(SUPABASE_URL+"/rest/v1/orders",{method:"POST",keepalive:k,headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(o)});
- try{req(true).catch(()=>req(false).catch(()=>{}))}catch(e){req(false).catch(()=>{})}}
-send.addEventListener("click",()=>{guardar();const nom=fN.value.trim().split(" ")[0],cod=code;setTimeout(()=>{gracias(nom,cod);cart=[];save();code="VK-"+Math.random().toString(36).slice(2,6).toUpperCase();fO.value="";ret="";fT.value="";retOW.hidden=true;fR.querySelectorAll(".opt").forEach(x=>x.classList.remove("on"));retH.textContent="";renderCart();dPay.close();dCart.close()},800)});
-renderCart();
+ const o={code,origin:"Web",name:fN.value.trim().slice(0,80),phone:fP.value.trim().slice(0,30),delivery:ent=="Retiro en el local"&&retOk()?ent+" · "+retTxt():ent,address:ent=="Envío a domicilio"?fD.value.trim().slice(0,200):null,note:fO.value.trim().slice(0,300)||null,pay,items,total:total()};
+ // mismo pedido tocado dos veces: mismo id. Si lo cambió, es otro.
+ const igual=pend&&JSON.stringify({...pend.o,id:0,delivery:0})==JSON.stringify({id:0,...o,delivery:0});
+ if(!igual)pend={o:{id:nuevoId(),...o},f:firma(),t:Date.now()};savePend();tyWa.href=send.href;enviarPend()}
+send.addEventListener("click",()=>{guardar();const p=pend;setTimeout(()=>{dPay.close();dCart.close();if(pend===p&&p&&!dTy.open)mostrarFin("yendo",p.o)},800)});
+try{pend=JSON.parse(localStorage.getItem("vk_pend")||"null")}catch(e){}
+vence();if(pend){code=pend.o.code;tyWa.href="https://wa.me/"+WA_NUMERO+"?text="+encodeURIComponent("Hola! Hice el pedido "+code+" en la web y no se pudo registrar.")}
+addEventListener("online",()=>enviarPend());document.addEventListener("visibilitychange",()=>{if(!document.hidden)enviarPend()});
+renderCart();enviarPend();
 }
 </script></body></html>
