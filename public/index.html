@@ -51,7 +51,7 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 .loc{display:inline-block;font-size:12px;font-weight:700;color:#7a4f17;background:#f3dfbf;border-radius:999px;padding:1px 9px;margin:3px 0 1px}
 .seg .opt.bloq{opacity:.45;text-decoration:line-through;cursor:not-allowed}#fR{grid-template-columns:repeat(3,minmax(0,1fr))}#fT{font-size:20px;text-align:center}
 .prod.off .ico,.prod.off .price{opacity:.45}.prod.off .add{opacity:.35;cursor:not-allowed}.loc.ago{color:#8a2f1c;background:#f7e2d6}.opt.ago{text-decoration:line-through}
-#cerr{margin:28px auto;max-width:420px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 20px}#cerr h2{font-size:30px;color:var(--choc);margin:0 0 8px}#cerr p{margin:0 0 16px;font-weight:600}#cerr dl{margin:0;border-top:1px solid var(--line);padding-top:14px}#cerr dl div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}#cerr dt{color:var(--mut)}#cerr dd{margin:0;font-weight:700}#tyWa,#tyRe{margin-bottom:10px}
+#cerr{margin:28px auto;max-width:420px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 20px}#cerr h2{font-size:clamp(22px,7vw,30px);white-space:nowrap;color:var(--choc);margin:0 0 8px}#cerr p{margin:0 0 16px;font-weight:600}#cerr dl{margin:0;border-top:1px solid var(--line);padding-top:14px}#cerr dl div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}#cerr dt{color:var(--mut)}#cerr dd{margin:0;font-weight:700}#tyWa,#tyRe{margin-bottom:10px}
 .catn{margin:-4px 0 12px;font-size:14px}
 #locMsg{font-size:15px;margin:8px 0 0;background-color:#f3dfbf;color:#5a3a10}
 .ln.mal{background-color:#f7e2d6;border-radius:12px;padding-left:12px;padding-right:6px;box-shadow:inset 3px 0 0 #b5502f}
@@ -68,7 +68,7 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 <meta property="og:description" content="Helado artesanal, palitos, potes y tortas. Armá tu pedido en un minuto y envialo por WhatsApp.">
 <meta property="og:image" content="https://heladeriavikko.netlify.app/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_AR"><meta name="twitter:card" content="summary_large_image"></head><body>
-<header class="hero" id="hero"><div id="stk" aria-hidden="true"></div><h1 class="logo" role="img" aria-label="Vikko Heladería" style="pointer-events:none"></h1><svg id="gota" aria-hidden="true"><path/></svg></header>
+<header class="hero" id="hero"><h1 class="logo" role="img" aria-label="Vikko Heladería" style="pointer-events:none"></h1><svg id="gota" aria-hidden="true"><path/></svg><div id="stk" aria-hidden="true"></div></header>
 <main><section id="cerr" hidden></section><nav class="chips" id="chips"></nav><div id="menu"></div></main>
 <div class="bar" id="bar" hidden><button id="openCart"><span id="barN"></span><span id="barT"></span></button></div>
 <dialog id="dPick"><div class="dh"><h3 id="pkT"></h3><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="db" id="pkB"></div>

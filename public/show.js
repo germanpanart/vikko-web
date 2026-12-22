@@ -49,10 +49,10 @@ function volar(id){if(QUIETO||!Element.prototype.animate)return;
 // ---- Portada: stickers con peso, que se arrastran, se tiran y saltan al tocarlos ----
 (()=>{const H=document.getElementById("hero"),K=document.getElementById("stk"),G=document.querySelector("#gota path");if(!H||!K)return;
  const IDS=[["tfr",96],["kg1",104],["cu",108],["bb",88],["max",92],["cuo",84],["vm",92],["pa",86]];
- const B=8;let W=0,A=0,agarrado=null;// B: aire contra los bordes, para que no se corte el troquelado
+ const B=8,P=11;let W=0,A=0,agarrado=null;// B: aire contra los bordes, para que no se corte el troquelado
  const cs=IDS.map(([id,t],i)=>{const e=document.createElement("div");e.className="sk";const s=ICONO(id);e.innerHTML=s.replace("<svg",'<svg class="so"')+s.replace("<svg",'<svg class="bo"')+s;K.append(e);return{e,t,vx:0,vy:0,a:(i%2?1:-1)*(.12+i*.05),va:0}});
  function medir(){const w=K.clientWidth,h=K.clientHeight;if(w==W&&h==A)return;const nuevo=!W;W=w;A=h;const f=Math.min(1.35,Math.max(.8,w/390));
-  cs.forEach((c,i)=>{c.d=c.t*f;c.r=c.d*.45;c.e.style.width=c.e.style.height=c.d+"px";if(nuevo){c.x=w*(.14+.72*((i*.37)%1));c.y=-80-i*95;c.va=(i%3-1)*2}else{c.x=Math.min(w-c.r-B,Math.max(c.r+B,c.x));c.y=Math.min(h-c.r-B,c.y)}})}
+  cs.forEach((c,i)=>{c.d=c.t*f;c.r=c.d*.45;c.e.style.width=c.e.style.height=c.d+"px";if(nuevo){c.x=w*(.14+.72*((i*.37)%1));c.y=-80-i*95;c.va=(i%3-1)*2}else{c.x=Math.min(w-c.r-B,Math.max(c.r+B,c.x));c.y=Math.min(h-c.r-P,c.y)}})}
  function paso(dt){
   for(const c of cs){if(c==agarrado){c.vx=(c.tx-c.x)*18;c.vy=(c.ty-c.y)*18}else c.vy+=2100*dt;
    c.x+=c.vx*dt;c.y+=c.vy*dt;c.a+=c.va*dt;c.va*=1-.6*dt}
@@ -62,7 +62,7 @@ function volar(id){if(QUIETO||!Element.prototype.animate)return;
     const v=(q.vx-p.vx)*ux+(q.vy-p.vy)*uy;if(v<0){const k=v*(v<-120?.66:.5);p.vx+=ux*k;p.vy+=uy*k;q.vx-=ux*k;q.vy-=uy*k;
      const vt=(q.vx-p.vx)*-uy+(q.vy-p.vy)*ux;p.va+=vt/p.r*.04;q.va+=vt/q.r*.04}}
    for(const c of cs){if(c.x<c.r+B){c.x=c.r+B;c.vx=Math.abs(c.vx)*.5}else if(c.x>W-c.r-B){c.x=W-c.r-B;c.vx=-Math.abs(c.vx)*.5}
-    if(c.y>A-c.r-B){c.y=A-c.r-B;if(c.vy>0)c.vy=c.vy>140?-c.vy*.38:0;c.vx*=.985;c.va+=(c.vx/c.r-c.va)*.12}}}
+    if(c.y>A-c.r-P){c.y=A-c.r-P;if(c.vy>0)c.vy=c.vy>140?-c.vy*.38:0;c.vx*=.985;c.va+=(c.vx/c.r-c.va)*.12}}}
  }
  const pinta=()=>cs.forEach(c=>c.e.style.transform=`translate3d(${(c.x-c.d/2).toFixed(1)}px,${(c.y-c.d/2).toFixed(1)}px,0) rotate(${c.a.toFixed(3)}rad)`);
  // helado que chorrea debajo de la portada: se estira con el scroll

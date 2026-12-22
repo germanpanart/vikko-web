@@ -2,7 +2,7 @@
 header.hero{position:relative;height:58svh;min-height:390px;max-height:600px;background:radial-gradient(120% 80% at 50% 12%,#6d6e3c 0,#55562c 55%);color:#f3f0dd;z-index:1}
 .hero::before{content:"";position:absolute;inset:0;background:var(--grain);background-size:160px;opacity:.55;-webkit-mask:linear-gradient(#000 55%,transparent 92%);mask:linear-gradient(#000 55%,transparent 92%);pointer-events:none}
 .hero .logo{position:relative;top:clamp(26px,5svh,54px);width:min(270px,66vw);background:#f3f0dd}
-#stk{position:absolute;inset:0;overflow:hidden}
+#stk{position:absolute;inset:0;clip-path:inset(0 0 -8px)}
 .sk{position:absolute;left:0;top:0;will-change:transform;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .sk:active{cursor:grabbing}
 .sk svg{position:absolute;inset:0;width:100%;height:100%;fill:none;overflow:visible;pointer-events:none}
