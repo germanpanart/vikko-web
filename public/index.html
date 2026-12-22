@@ -51,7 +51,7 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 .loc{display:inline-block;font-size:12px;font-weight:700;color:#7a4f17;background:#f3dfbf;border-radius:999px;padding:1px 9px;margin:3px 0 1px}
 .seg .opt.bloq{opacity:.45;text-decoration:line-through;cursor:not-allowed}#fR{grid-template-columns:repeat(3,minmax(0,1fr))}#fT{font-size:20px;text-align:center}
 .prod.off .ico,.prod.off .price{opacity:.45}.prod.off .add{opacity:.35;cursor:not-allowed}.loc.ago{color:#8a2f1c;background:#f7e2d6}.opt.ago{text-decoration:line-through}
-#cerr{margin:14px 0 0;background-color:#f3dfbf;color:#5a3a10}#tyWa,#tyRe{margin-bottom:10px}
+#cerr{margin:28px auto;max-width:420px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 20px}#cerr h2{font-size:30px;color:var(--choc);margin:0 0 8px}#cerr p{margin:0 0 16px;font-weight:600}#cerr dl{margin:0;border-top:1px solid var(--line);padding-top:14px}#cerr dl div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}#cerr dt{color:var(--mut)}#cerr dd{margin:0;font-weight:700}#tyWa,#tyRe{margin-bottom:10px}
 .catn{margin:-4px 0 12px;font-size:14px}
 #locMsg{font-size:15px;margin:8px 0 0;background-color:#f3dfbf;color:#5a3a10}
 .ln.mal{background-color:#f7e2d6;border-radius:12px;padding-left:12px;padding-right:6px;box-shadow:inset 3px 0 0 #b5502f}
@@ -69,7 +69,7 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 <meta property="og:image" content="https://heladeriavikko.netlify.app/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_AR"><meta name="twitter:card" content="summary_large_image"></head><body>
 <header class="top"><div class="in"><h1 class="logo" role="img" aria-label="Vikko Heladería"></h1></div></header>
-<main><p class="warn" id="cerr" hidden></p><nav class="chips" id="chips"></nav><div id="menu"></div></main>
+<main><section id="cerr" hidden></section><nav class="chips" id="chips"></nav><div id="menu"></div></main>
 <div class="bar" id="bar" hidden><button id="openCart"><span id="barN"></span><span id="barT"></span></button></div>
 <dialog id="dPick"><div class="dh"><h3 id="pkT"></h3><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="db" id="pkB"></div>
 <div class="df"><div style="display:flex;gap:10px;align-items:center"><div class="step"><button id="qm" aria-label="Menos">−</button><span id="qv">1</span><button id="qp" aria-label="Más">+</button></div><button class="big" id="pkAdd" style="flex:1"></button></div></div></dialog>
@@ -190,7 +190,7 @@ const horaRet=()=>otra()?fT.value:ret?new Date(Date.now()+ret*6e4).toLocaleTimeS
 // Momento del retiro. "Otra hora" menor que la actual solo vale si es pasada la medianoche (hasta 4 h).
 const cuandoRet=()=>{const now=Date.now();if(!ret)return 0;if(!otra())return now+ret*6e4;if(!/^\d\d:\d\d$/.test(fT.value))return 0;
  const[h,m]=fT.value.split(":");let t=inicioDia(now)+(h*60+ +m)*6e4;if(t<now-6e4)t+=DIA;else return t;return t-now<=4*36e5?t:-1};
-const retMal=()=>{const t=cuandoRet();return!t?(otra()?"Poné la hora en que pasás a retirar.":"Elegí en cuánto pasás a retirar."):t<0?"Esa hora ya pasó. Elegí otra.":!enHorario(t)?"A las "+horaAR(t)+" h el local está cerrado. Elegí otra hora.":""};
+const retMal=()=>{const t=cuandoRet();return!t?(otra()?"Poné la hora en que pasás a retirar.":"Elegí en cuánto pasás a retirar."):t<0?"Esa hora ya pasó. Elegí otra.":!enHorario(t)?(turnoDe(Date.now())?"Hoy cerramos a las "+horaAR(turnoDe(Date.now())[1])+" h. ":"")+"Elegí una hora anterior al cierre.":""};
 const retOk=()=>!retMal();
 const retTxt=()=>!retOk()?"":otra()?"a las "+fT.value+" h":(ret=="60"?"en 1 hora":"en "+ret+" min")+" (≈ "+horaRet()+" h)";
 const pintarRet=()=>{retH.textContent=retOk()?"Te lo tenemos listo para las "+horaRet()+" h, así el helado no espera.":"";upd()};
@@ -212,8 +212,11 @@ function msg(){const domi=ent=="Envío a domicilio";
 const telOk=()=>{const n=fP.value.replace(/\D/g,"").length;return n>=8&&n<=15};
 const avisoCerrado=()=>{const a=cuandoAbre(Date.now());return"Ahora no estamos tomando pedidos."+(a?" Abrimos "+a+".":" Volvé a probar más tarde.")};
 let revisando=false,cambio="";
-function upd(){chequearEnvio();const cerrado=!abierto(Date.now());cerr.hidden=!cerrado;if(cerrado)cerr.textContent="🌙 "+avisoCerrado()+" Podés ir armando tu pedido: queda guardado en este celular.";
- let w="";if(!cart.length)w="Agregá algo al pedido.";else if(cerrado)w=avisoCerrado();else if(cart.some(agotado))w="Sacá del pedido lo que figura agotado para seguir.";else if(!fN.value.trim())w="Poné tu nombre para enviar.";else if(!telOk())w="Poné tu WhatsApp para enviar.";else if(ent=="Retiro en el local"&&!retOk())w=retMal();else if(ent=="Envío a domicilio"&&!fD.value.trim())w="Falta la dirección de envío.";
+function upd(){chequearEnvio();const now=Date.now(),cerrado=!abierto(now),tipo=ent=="Envío a domicilio"?"envio":"retiro";
+ // Con el local cerrado, la web también: solo se ve cuándo abre
+ cerr.hidden=!cerrado;chips.hidden=menu.hidden=cerrado;bar.hidden=cerrado||!cart.length;
+ if(cerrado){const a=cuandoAbre(now);cerr.innerHTML=`<h2>🌙 Estamos cerrados</h2><p>${a?"Abrimos "+a+".":"Volvé a probar más tarde."}</p><dl>${resumenHorario().map(([d,h])=>`<div><dt>${d}</dt><dd>${h}</dd></div>`).join("")}</dl>`}
+ let w="";if(!cart.length)w="Agregá algo al pedido.";else if(cerrado)w=avisoCerrado();else if(!toma(now,tipo))w=tipo=="envio"?"Los envíos de hoy se tomaban hasta las "+horaAR(limite(now,tipo))+" h. Todavía podés pedir para retirar en el local.":"Ya no tomamos pedidos para retirar. Todavía podés pedir con envío a domicilio.";else if(cart.some(agotado))w="Sacá del pedido lo que figura agotado para seguir.";else if(!fN.value.trim())w="Poné tu nombre para enviar.";else if(!telOk())w="Poné tu WhatsApp para enviar.";else if(ent=="Retiro en el local"&&!retOk())w=retMal();else if(ent=="Envío a domicilio"&&!fD.value.trim())w="Falta la dirección de envío.";
  sendWarn.textContent=w||cambio;conf.disabled=!!w||revisando;conf.textContent=revisando?"Revisando…":"Confirmar pedido";send.href="https://wa.me/"+WA_NUMERO+"?text="+encodeURIComponent(msg());}
 pAlias.textContent=ALIAS||"(pendiente)";pCbu.textContent=CBU||"(pendiente)";
 // Trae la carta de la base. Si algo cambió, redibuja precios y agotados.
@@ -243,7 +246,7 @@ async function cargarPromo(){if(!SUPABASE_URL||!SUPABASE_KEY)return;
   prOld.textContent=p.old_price?$m(p.old_price):"";prOld.hidden=!p.old_price;prNew.textContent=p.price?$m(p.price):"";
   prIco.innerHTML=ICONO(PICO[p.icon]||"kg14");prCinta.textContent="★ SOLO POR HOY ★ PROMO VIKKO ".repeat(10);
   promoChip(p);
-  if(sessionStorage.getItem("vk_promo_visto")!=p.id){cuenta();clearInterval(prT);prT=setInterval(cuenta,1000);dPromo.showModal()}
+  if(abierto(Date.now())&&sessionStorage.getItem("vk_promo_visto")!=p.id){cuenta();clearInterval(prT);prT=setInterval(cuenta,1000);dPromo.showModal()}
  }catch(e){}}
 function promoChip(p){if(document.getElementById("prChip"))return;chips.insertAdjacentHTML("afterbegin",`<button class="chip prchip" id="prChip">🔥 Promo de hoy</button>`);
  prChip.onclick=e=>{e.stopPropagation();cuenta();clearInterval(prT);prT=setInterval(cuenta,1000);dPromo.showModal()}}

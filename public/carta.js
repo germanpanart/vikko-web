@@ -7,10 +7,14 @@
 //   off|v|<producto>|<opción>  -> opción agotada (palitos, potes...)
 //   sabor|<nombre>             -> sabor agregado (valor: familia)
 //   horario                    -> 7 días desde domingo, cada uno con turnos [desde, hasta] en minutos
+//   margen                     -> {envio, retiro}: minutos antes del cierre en que se deja de tomar cada tipo de pedido
 //   pausa                      -> {hasta}: no se toman pedidos web hasta ese momento
 const SAB_BASE=JSON.parse(JSON.stringify(SABORES));
 CATALOGO.forEach(c=>c.items.forEach(i=>i.base=i.p));
-const CARTA={off:new Set(),horario:null,pausa:0,nuevos:[]};
+// Horario y márgenes de la dueña (22/12/2026). Rigen hasta que se guarden otros desde la caja.
+const HORARIO0=[[[840,0]],[[840,1410]],[[840,1410]],[[840,1410]],[[840,1410]],[[840,0]],[[840,0]]];
+const MARGEN0={envio:15,retiro:5};
+const CARTA={off:new Set(),horario:HORARIO0,margen:MARGEN0,pausa:0,nuevos:[]};
 let cartaTxt="";
 // Devuelve true si algo cambió.
 function aplicarCarta(filas){
@@ -21,7 +25,8 @@ function aplicarCarta(filas){
  for(const f in SAB_BASE)SABORES[f]=[...SAB_BASE[f]];
  CARTA.nuevos=[];
  for(const k in v)if(k.startsWith("sabor|")){const n=k.slice(6),f=v[k];if(SABORES[f]&&!SABORES[f].includes(n)){SABORES[f].push(n);CARTA.nuevos.push(n)}}
- CARTA.horario=Array.isArray(v.horario)&&v.horario.length==7?v.horario:null;
+ CARTA.horario=Array.isArray(v.horario)&&v.horario.length==7?v.horario:HORARIO0;
+ CARTA.margen={...MARGEN0,...v.margen};
  CARTA.pausa=v.pausa&&Date.parse(v.pausa.hasta)||0;
  return true}
 async function traerCarta(){
@@ -37,10 +42,18 @@ const diaSem=ms=>new Date(ms-AR).getUTCDay();
 const horaAR=ms=>new Date(ms-AR).toISOString().slice(11,16);
 // Turnos que empiezan el día que arranca en d0. Si "hasta" es menor que "desde", cierra después de medianoche.
 const turnos=d0=>(CARTA.horario[diaSem(d0)]||[]).map(([a,b])=>[d0+a*6e4,d0+(b<=a?b+1440:b)*6e4]).sort((x,y)=>x[0]-y[0]);
-function enHorario(ms){if(!CARTA.horario)return true;const d=inicioDia(ms);return[...turnos(d-DIA),...turnos(d)].some(([a,b])=>ms>=a&&ms<b)}
+const turnoDe=ms=>{const d=inicioDia(ms);return[...turnos(d-DIA),...turnos(d)].find(([a,b])=>ms>=a&&ms<b)};
+const enHorario=ms=>!!turnoDe(ms);
 const enPausa=ms=>ms<CARTA.pausa;
-const abierto=ms=>!enPausa(ms)&&enHorario(ms);
-function proximaApertura(ms){if(!CARTA.horario)return null;const m=Math.max(ms,CARTA.pausa);if(m>ms&&enHorario(m))return m;
+// Se toman pedidos de este tipo ("envio" o "retiro") hasta unos minutos antes del cierre
+const limite=(ms,tipo)=>{const t=turnoDe(ms);return t?t[1]-CARTA.margen[tipo]*6e4:0};
+const toma=(ms,tipo)=>!enPausa(ms)&&ms<limite(ms,tipo);
+const abierto=ms=>toma(ms,"envio")||toma(ms,"retiro");
+function proximaApertura(ms){const m=Math.max(ms,CARTA.pausa);if(m>ms&&enHorario(m))return m;
  for(let i=0,d=inicioDia(m);i<8;i++,d+=DIA)for(const[a]of turnos(d))if(a>=m)return a;return null}
 function cuandoAbre(ms){const p=proximaApertura(ms);if(!p)return"";const n=Math.round((inicioDia(p)-inicioDia(ms))/DIA);
  return(n==0?"hoy":n==1?"mañana":"el "+DIAS[diaSem(p)].toLowerCase())+" a las "+horaAR(p)+" h"}
+// Horario resumido, juntando días seguidos iguales: [["Lunes a jueves","14:00 a 23:30"],...]
+function resumenHorario(){const g=[];for(const d of[1,2,3,4,5,6,0]){const t=CARTA.horario[d].map(r=>r.map(m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")).join(" a ")).join(" y ")||"Cerrado";
+  const u=g[g.length-1];if(u&&u[1]==t)u[2]=d;else g.push([d,t,d])}
+ return g.map(([a,t,b])=>[a==b?DIAS[a]:DIAS[a]+" a "+DIAS[b].toLowerCase(),t])}

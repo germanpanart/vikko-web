@@ -105,7 +105,9 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
  <form id="sabF" style="margin-top:14px"><label for="sabN">Agregar un sabor nuevo</label><input id="sabN" maxlength="40" required placeholder="Ej: Maracuyá"><div class="libre"><select id="sabG" aria-label="Grupo"></select><button class="sm ok">Agregar</button></div></form><div id="sabX" class="sabs"></div></div>
  <div class="card"><h3>Precios y productos</h3><p class="note">Cambiá los precios que quieras y tocá Guardar. “Hay / Agotado” se guarda solo.</p><div id="ppL"></div>
  <div class="fijo"><button class="big" id="ppG" disabled>Guardar precios</button></div></div>
- <div class="card"><h3>Horario de atención</h3><p class="note">Fuera de este horario la web muestra la carta pero no toma pedidos. Si cerrás después de medianoche, poné la hora igual, por ejemplo de 12:00 a 01:00.</p><div id="horL"></div>
+ <div class="card"><h3>Horario de atención</h3><p class="note">Fuera de este horario la web aparece cerrada. Si cerrás después de medianoche, poné la hora igual, por ejemplo de 12:00 a 01:00.</p><div id="horL"></div>
+ <p class="note" style="margin:16px 0 0">Minutos antes del cierre en que se dejan de tomar pedidos:</p>
+ <div class="row2"><div><label for="mgE">Con envío</label><input id="mgE" type="number" inputmode="numeric" min="0" max="180" step="1"></div><div><label for="mgR">Para retirar</label><input id="mgR" type="number" inputmode="numeric" min="0" max="180" step="1"></div></div>
  <button class="big" id="horG" style="margin-top:14px">Guardar horario</button></div>
 </section>
 
@@ -256,7 +258,7 @@ async function finAj(error,ok){if(error){note(/ajustes/.test(error.message)&&/ex
 async function recargarCarta(){let f;try{f=await traerCarta()}catch(e){cartaMal=true;pintarWeb();return}
  cartaMal=false;if(aplicarCarta(f)){pintarPos();renderPos();pintarCarta()}pintarWeb()}
 function pintarWeb(){const a=Date.now(),si=abierto(a),cu=cuandoAbre(a);webBtn.hidden=cartaMal||(!si&&!enPausa(a));
- webEst.textContent=cartaMal?"No se pudo leer la carta de la base. Revisá internet.":si?(CARTA.horario?"🟢 Recibiendo pedidos.":"🟢 Recibiendo pedidos a toda hora: todavía no cargaste el horario."):(enPausa(a)?"🔴 Cerrado por hoy.":"🌙 Cerrado por horario.")+(cu?" Abre "+cu+".":enPausa(a)?" Vuelve solo a las "+horaAR(CARTA.pausa)+" h.":"");
+ webEst.textContent=cartaMal?"No se pudo leer la carta de la base. Revisá internet.":si?(!toma(a,"envio")?"🟢 Recibiendo pedidos solo para retirar.":!toma(a,"retiro")?"🟢 Recibiendo pedidos solo con envío.":"🟢 Recibiendo pedidos."):(enPausa(a)?"🔴 Cerrado por hoy.":"🌙 Cerrado por horario.")+(cu?" Abre "+cu+".":enPausa(a)?" Vuelve solo a las "+horaAR(CARTA.pausa)+" h.":"");
  webBtn.textContent=si?"Cerrar pedidos por hoy":"Volver a recibir pedidos"}
 // "Por hoy" termina a las 6 de la mañana, así no reabre a medianoche en plena noche
 webBtn.onclick=async()=>{const a=Date.now();webBtn.disabled=true;
@@ -267,7 +269,7 @@ function pintarCarta(){
  sabL.innerHTML=Object.entries(SABORES).map(([f,l])=>`<div class="fam">${esc(f)}</div><div class="sabs">${l.map(s=>chipOff("s|"+s,s)).join("")}</div>`).join("");
  sabX.innerHTML=CARTA.nuevos.map(s=>`<button type="button" data-quitar="${esc(s)}">Eliminar “${esc(s)}”</button>`).join("");
  ppL.innerHTML=CATALOGO.map(c=>`<div class="fam">${esc(c.cat)}</div>${c.items.map(i=>{const k="p|"+i.id,no=CARTA.off.has(k),v=precios[i.id];return `<div class="pp"><div class="ppf"><b>${esc(i.n)}</b>${i.enc?`<span class="note">A consultar</span>`:`<input type="number" inputmode="numeric" min="1" step="1" data-pre="${i.id}" value="${v??i.p}" class="${v!=null?"camb":""}" aria-label="Precio de ${esc(i.n)}">`}<button type="button" class="sm hay${no?" ago":""}" data-off="${k}" aria-pressed="${no}">${no?"Agotado":"Hay"}</button></div>${i.t=="var"?`<div class="sabs">${i.v.map(s=>chipOff("v|"+i.id+"|"+s,s)).join("")}</div>`:""}</div>`}).join("")}`).join("");
- pintarPP();if(!horSucio){hor=CARTA.horario?JSON.parse(JSON.stringify(CARTA.horario)):DIAS.map(()=>[[720,0]]);pintarHor()}}
+ pintarPP();if(!horSucio){hor=JSON.parse(JSON.stringify(CARTA.horario));mgE.value=CARTA.margen.envio;mgR.value=CARTA.margen.retiro;pintarHor()}}
 function pintarPP(){const v=Object.values(precios),n=v.length;ppG.disabled=!n||v.some(x=>!(Number.isInteger(+x)&&+x>0));ppG.textContent=n?`Guardar ${n} ${n==1?"precio":"precios"}`:"Guardar precios"}
 sabG.innerHTML=Object.keys(SABORES).map(f=>`<option>${esc(f)}</option>`).join("");
 document.getElementById("v-carta").addEventListener("click",async e=>{const b=e.target.closest("[data-off]");if(!b)return;b.disabled=true;const k="off|"+b.dataset.off;await(CARTA.off.has(b.dataset.off)?quitarAj(k):guardarAj([[k,true]]));b.disabled=false});
@@ -282,9 +284,10 @@ const aHora=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStar
 function pintarHor(){horL.innerHTML=[1,2,3,4,5,6,0].map(d=>`<div class="dh1"><div class="dhf"><b>${DIAS[d]}</b>${hor[d].length<2?`<button type="button" class="sm" data-mas="${d}">${hor[d].length?"+ Otro turno":"Cerrado · Abrir"}</button>`:""}</div>${hor[d].map(([a,b],i)=>`<div class="tur"><input type="time" data-h="${d},${i},0" value="${aHora(a)}" aria-label="${DIAS[d]}, abre"><span>a</span><input type="time" data-h="${d},${i},1" value="${aHora(b)}" aria-label="${DIAS[d]}, cierra"><button type="button" class="x" data-menos="${d},${i}" aria-label="Quitar turno">✕</button></div>`).join("")}</div>`).join("")+`<button type="button" class="sm" id="horC" style="margin-top:12px;width:100%">Copiar el horario del lunes a todos los días</button>`}
 horL.onchange=e=>{const i=e.target.closest("[data-h]");if(!i||!i.value)return;const[d,n,c]=i.dataset.h.split(",");hor[d][n][c]=aMin(i.value);horSucio=true};
 horL.onclick=e=>{const m=e.target.closest("[data-mas]"),q=e.target.closest("[data-menos]");
- if(m)hor[m.dataset.mas].push(hor[m.dataset.mas].length?[1020,0]:[720,0]);else if(q){const[d,i]=q.dataset.menos.split(",");hor[d].splice(i,1)}
+ if(m)hor[m.dataset.mas].push(hor[m.dataset.mas].length?[1020,0]:[840,0]);else if(q){const[d,i]=q.dataset.menos.split(",");hor[d].splice(i,1)}
  else if(e.target.id=="horC")hor=hor.map(()=>JSON.parse(JSON.stringify(hor[1])));else return;horSucio=true;pintarHor()};
-horG.onclick=async()=>{horG.disabled=true;if(await guardarAj([["horario",hor]],"Horario guardado ✓"))horSucio=false;horG.disabled=false};
+mgE.oninput=mgR.oninput=()=>horSucio=true;
+horG.onclick=async()=>{const mg=i=>Math.max(0,Math.min(180,Math.round(+i.value||0)));horG.disabled=true;if(await guardarAj([["horario",hor],["margen",{envio:mg(mgE),retiro:mg(mgR)}]],"Horario guardado ✓"))horSucio=false;horG.disabled=false};
 pintarCarta();
 // promoción del día
 let prIcV="pote",prItems=[];
