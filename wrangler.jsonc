@@ -4,5 +4,7 @@
   "name": "pedidos",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public" },
+  // Vacío a propósito: sin este bloque, Cloudflare no arma las vistas previas de las ramas.
+  "previews": {}
 }

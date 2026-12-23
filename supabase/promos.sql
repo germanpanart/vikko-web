@@ -10,7 +10,7 @@ create table if not exists public.promos (
   price      integer not null default 0,
   old_price  integer,
   icon       text,
-  items      jsonb not null default '[]'::jsonb, -- productos que incluye: [{id, q}]
+  items      jsonb not null default '[]'::jsonb, -- productos que incluye: [{id, q}]; {id:"envio", p} es el precio con envío
   active     boolean not null default true
 );
 
