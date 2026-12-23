@@ -159,7 +159,7 @@ function crecer(id,abre){const s=menu.querySelector(`.add[data-id="${id}"]`)?.cl
   t.ready.catch(()=>{});t.finished.catch(()=>{}).then(()=>{f();const v=document.getElementById("vz");if(v)v.style.viewTransitionName=""})}catch(e){f()}}
 
 // La luz de la ventana toma el color del último gusto elegido
-function luz(c){pkB.style.setProperty("--luz",c||"#e8e5cc")}
+function luz(c){pkB.style.setProperty("--luz",c?`color-mix(in oklab,${c} 48%,#ffe9c4)`:"#e8e5cc")}
 
 // El total del pedido sube contando
 let contado=0,contRaf=0;

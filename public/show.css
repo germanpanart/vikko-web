@@ -142,7 +142,7 @@ main{padding-bottom:70px}
 /* animaciones atadas al scroll: corren en la placa de video (iOS 26 y Chrome); en el resto queda quieto */
 @media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){
  section.cat::before{animation:mancha linear both;animation-timeline:view()}
- .frase span{animation:entraI linear both;animation-timeline:view();animation-range:entry 0% cover 42%}.frase span+span{animation-name:entraD}
+ .frase span{animation:entraI linear both;animation-timeline:view();animation-range:entry 0% cover 22%}.frase span+span{animation-name:entraD}
  .con3d .logo,.con3d #gorro{animation:sube2 linear both;animation-timeline:scroll();animation-range:0 420px}
 }}
 @keyframes mancha{from{translate:0 110px;rotate:-28deg;scale:.75}to{translate:0 -90px;rotate:36deg;scale:1.15}}
