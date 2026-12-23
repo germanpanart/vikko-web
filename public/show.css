@@ -26,5 +26,24 @@ main{padding-top:74px}
 #pkC{text-align:center;margin:10px 0 4px}
 .opt i{display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 7px -2px -2px;border:1.5px solid #55562c66;background:var(--c)}
 .opt.on i{border-color:#fff}
+/* dibujo en vivo de palitos, bombones y potes */
+.arte{position:relative;display:inline-block;transform-origin:50% 92%;animation:mece 3.6s ease-in-out infinite}
+@keyframes mece{0%,100%{rotate:-2.5deg}50%{rotate:2.5deg}}
+.arte.sal{animation:mece 3.6s ease-in-out infinite,rebota .55s ease-out}
+@keyframes rebota{0%{transform:none}25%{transform:scale(1.1,.88)}55%{transform:scale(.95,1.07) translateY(-5px)}100%{transform:none}}
+.arte .sale,.arte .gts{position:absolute;inset:0;margin:auto}
+.arte .llena{position:relative;animation:llena .5s cubic-bezier(.4,0,.3,1) both}
+@keyframes llena{from{clip-path:inset(0 -40px 100% -40px)}to{clip-path:inset(-20px -40px -20px -40px)}}
+.arte .got circle{animation:gota .7s cubic-bezier(.2,.7,.5,1) both}
+@keyframes gota{0%{transform:none;opacity:1}70%{opacity:1}100%{transform:translate(var(--x),var(--y));opacity:0}}
+.gustos{justify-content:center;gap:10px}
+.gustos .opt{flex:0 0 calc((100% - 20px)/3);max-width:130px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border-radius:16px;line-height:1.2;text-align:center;transition:transform .2s}
+.gustos .opt:first-child:nth-last-child(4),.gustos .opt:first-child:nth-last-child(4)~.opt{flex-basis:calc((100% - 24px)/4)}.gustos:has(.opt:first-child:nth-last-child(4)){gap:8px}
+.gustos .opt svg{height:74px;width:100%;overflow:visible}
+.gustos .opt span{flex:1;display:flex;align-items:center}
+.gustos .opt .li{stroke:#55562c;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.gustos .opt.on{transform:scale(1.04)}
+.gustos .opt.on svg{filter:drop-shadow(0 0 1px #f3f0dd) drop-shadow(0 0 1px #f3f0dd)}
+.gustos .opt.ago svg{opacity:.4}
 .vuela{position:fixed;left:0;top:0;z-index:50;pointer-events:none}.vuela svg{width:100%;height:100%;overflow:visible;fill:none}
-@media(prefers-reduced-motion:reduce){.bo1,.bo1>g,.vaso .cu{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){.got{display:none}.bo1,.bo1>g,.vaso .cu,.arte,.arte svg,.gustos .opt{transition:none!important;animation:none!important}}

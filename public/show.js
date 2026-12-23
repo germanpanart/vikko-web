@@ -23,10 +23,10 @@ const VASO=(()=>{
   cono:`<path class="li" fill="#e3b778" d="M66 96h68l-34 74z"/><path class="li" fill="none" stroke-width="2" d="M74 98l40 40M98 98l24 25M126 98l-40 40M102 98l-24 25"/>`};
  const B="M-30 4C-32-18-16-30 0-30S32-18 30 4C31 12 22 14 18 9 14 16 4 16 0 10-5 16-14 16-18 9-23 14-31 12-30 4Z";
  const T=[[-15,-10,20],[4,-20,-35],[14,-6,60],[-4,-3,-15],[-21,1,75],[21,3,10]];
- const bocha=s=>{const[c,t]=colorDe(s);return `<g><path class="li" fill="${c}" d="${B}"/>${t?T.map(([x,y,r])=>`<rect x="${x-3}" y="${y-1.7}" width="6.5" height="3.6" rx="1.6" transform="rotate(${r} ${x} ${y})" fill="${t}"/>`).join(""):""}<path d="M-20-9C-17-18-10-22-4-23" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/></g>`};
+ const bola=(c,t)=>`<g><path class="li" fill="${c}" d="${B}"/>${t?T.map(([x,y,r])=>`<rect x="${x-3}" y="${y-1.7}" width="6.5" height="3.6" rx="1.6" transform="rotate(${r} ${x} ${y})" fill="${t}"/>`).join(""):""}<path d="M-20-9C-17-18-10-22-4-23" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/></g>`,bocha=s=>bola(...colorDe(s));
  const tr=([x,y,s])=>`translate(${x}px,${y}px) scale(${s})`;
  const NS="http://www.w3.org/2000/svg";let k,max;
- return{html(it){k=tipo(it.id);max=it.max;return `<div class="vaso" aria-hidden="true"><svg id="vz" viewBox="0 -12 200 186"><g class="fs">${POS[k][Math.min(max,POS[k].length-1)].map(p=>`<path class="fantasma" d="${B}" style="transform:${tr(p)}"/>`).join("")}</g><g class="bs"></g><g class="cu">${F[k]}</g></svg></div>`},
+ return{bola,html(it){k=tipo(it.id);max=it.max;return `<div class="vaso" aria-hidden="true"><svg id="vz" viewBox="0 -12 200 186"><g class="fs">${POS[k][Math.min(max,POS[k].length-1)].map(p=>`<path class="fantasma" d="${B}" style="transform:${tr(p)}"/>`).join("")}</g><g class="bs"></g><g class="cu">${F[k]}</g></svg></div>`},
   pinta(sel){const vz=document.getElementById("vz");if(!vz)return;const bs=vz.querySelector(".bs"),P=POS[k][Math.min(sel.length,POS[k].length-1)];
    vz.querySelector(".fs").style.display=sel.length?"none":"";
    bs.querySelectorAll(".bo1:not(.va)").forEach(g=>{if(!sel.includes(g.dataset.b)){g.classList.add("va");g.style.transform+=" scale(.3)";setTimeout(()=>g.remove(),QUIETO?0:290)}});
@@ -35,12 +35,57 @@ const VASO=(()=>{
     if(P[i])g.style.transform=tr(P[i])})}}
 })();
 
+// ---- Dibujo en vivo de lo que se elige por variante (palitos, bombones, Cuore, Max, Cono Flow y potes 750) ----
+// Se pinta con el color del gusto elegido, y cada opción muestra su propia miniatura.
+const ARTE=(()=>{
+ const CH="#4f2d1b",O="#55562c";
+ // Gustos que no están en la lista de sabores, o que en ese producto tienen otro color
+ const G={"Ananá":["#f9dd55"],"Naranja":["#f79a3c"],"Uva":["#9064b4"],"Frutilla":["#f58f98"],"Choco":["#6b4028"],"Crema granizada":["#fbf3dc","#4a2b1a"],"Crema cookies":["#efe8da","#2c2320"],
+  "Mascarpone c/ frutos rojos":["#f7ecdc","#b32d52"],"Mantecol":["#d9b27a","#a86a34"],"Choco c/ avellanas":["#a5703f","#f0d3a0"],"Frutos rojos":["#d2436b","#8b1f45"],"Blanco":["#fbf0d6","#c98a4b"],"Negro":[CH,"#f3dfb9"]};
+ const col=s=>G[s]||colorDe(s),VACIO=["#fffdf4"];
+ const li=(d,f,x="")=>`<path class="li" fill="${f}" ${x}d="${d}"/>`;
+ const bits=(c,l)=>c?l.map(([x,y,r])=>`<rect x="${x-4}" y="${y-2.3}" width="8.5" height="4.6" rx="2" transform="rotate(${r} ${x} ${y})" fill="${c}"/>`).join(""):"";
+ const brillo=d=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".5"/>`;
+ const palo=y=>`<rect class="li" x="90" y="${y}" width="20" height="${170-y}" rx="9" fill="#ecca95"/>`;
+ const CP="M58 36a42 42 0 0 1 84 0v84a13 13 0 0 1-13 13H71a13 13 0 0 1-13-13z",BR=brillo("M71 74V38c0-11 5-19 13-23");
+ const EN=[[80,30,20],[104,18,-35],[122,40,60],[92,56,-15],[116,72,75],[76,84,10],[100,98,-50],[126,108,30],[80,116,70]];
+ const D={
+  // de agua: canaletas y burbujitas de hielo
+  pa:([a])=>palo(122)+li(CP,a)+`<path d="M86 34v76M114 34v76" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round" opacity=".22"/><g fill="#fff" opacity=".6"><circle cx="100" cy="52" r="3.5"/><circle cx="127" cy="84" r="3"/><circle cx="101" cy="100" r="2.5"/><circle cx="73" cy="104" r="3"/></g>`+BR,
+  // dos gustos, uno arriba y otro abajo
+  pc:([a],[b])=>palo(122)+li(CP,a)+li("M58 70c10-9 18 7 28 0s18 7 28 0 18 7 28 0v50a13 13 0 0 1-13 13H71a13 13 0 0 1-13-13z",b)+BR,
+  // dos gustos en diagonal
+  joy:([a],[b])=>palo(122)+li(CP,a)+li("M58 102c16 4 18-18 34-18s14-20 28-20 10-16 22-18v74a13 13 0 0 1-13 13H71a13 13 0 0 1-13-13z",b)+BR,
+  // corazón bañado, con hilos del otro chocolate
+  cuo:([a,t])=>palo(116)+li("M100 138C60 112 36 84 40 48 44 12 84 4 100 32c16-28 56-20 60 16 4 36-20 64-60 90z",a)+(t?`<path d="M52 74c16-18 22-30 34-42M66 98c22-24 40-46 56-70M86 118c22-24 42-46 58-68" fill="none" stroke="${t}" stroke-width="5" stroke-linecap="round" opacity=".85"/>`:"")+brillo("M53 50c1-13 8-21 19-23"),
+  // mordido: afuera chocolate, adentro el gusto
+  bb:([a,t],_,v)=>palo(116)+`<circle class="li" cx="100" cy="66" r="58" fill="${a}"/>`+li("M110 9A58 58 0 1 0 152.6 90.5q-16 4-20-10-18 2-18-16-16-4-10-22Q92 22 110 9z",v?"#f1ead2":CH)+brillo("M56 66c1-15 8-27 20-34"),
+  max:([a,t],_,v)=>palo(122)+li(CP,a)+bits(t,[[112,12,20],[126,30,-40],[116,34,70],[132,46,10]])+li("M89-4.6A42 42 0 0 0 58 36v84a13 13 0 0 0 13 13h58a13 13 0 0 0 13-13V62q-14 4-18-8-16 0-16-16-14-4-9-18Q82 4 89-4.6z",v?"#f1ead2":CH)+(v?"":bits(t,[[76,58,30],[94,74,-40],[120,86,15],[78,98,70],[104,112,-20],[128,114,50]]))+BR,
+  flow:([a,t])=>li("M66 92h68l-34 78z","#e3b778")+`<path class="li" fill="none" stroke-width="2" d="M73 96l41 42M97 96l26 27M127 96l-41 42M103 96l-26 27"/>`+li("M82 36c-6-18 12-22 16-42 14 10 32 26 20 44z",a)+`<g transform="rotate(-5 100 62)"><rect class="li" x="66" y="32" width="68" height="33" rx="16" fill="${a}"/><rect class="li" x="54" y="62" width="92" height="36" rx="18" fill="${a}"/></g>`+brillo("M70 80c0-5 4-8 9-9M81 50c1-4 3-6 7-7")};
+ const pote=pr=>([a,t],_,v)=>`<g class="he">`+(pr?[[74,40,1.05],[126,40,1.05],[100,16,1.05]]:[[100,42,1.62]]).map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})">${VASO.bola(a,t)}</g>`).join("")+`</g>`+li("M46 60h108l-10 98a9 9 0 0 1-9 8H65a9 9 0 0 1-9-8z","#fffdf4")+`<path d="M54.3 134h91.4l-1.6 16H55.9z" fill="${v?"#e8e5cc":a}"/><path class="li" fill="none" d="M53.5 134h93M55.1 150h89.8"/>`+li("M44 50h112a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H44a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4z",pr?"#d9a766":"#e8e5cc")+`<text x="100" y="${pr?122:112}" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="${pr?26:30}" fill="${O}">Vikko</text>`+(pr?`<path d="M100 72l4 8.5 9 1-6.7 6.3 1.8 9.2-8.1-4.6-8.1 4.6 1.8-9.2-6.7-6.3 9-1z" fill="#d9a766" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`:"");
+ D.p750c=pote(0);D.p750p=pote(1);
+ // "Choco/Vainilla" son dos gustos; "Choco c/ avellanas" es uno solo
+ const partes=s=>/c\//.test(s)?[s]:s.split("/");
+ const svg=(id,s,x="")=>{const q=s?partes(s).map(col):[VACIO];return `<svg ${x} viewBox="0 -12 200 186" aria-hidden="true">${D[id](q[0],q[1]||q[0],!s)}</svg>`};
+ const gotas=s=>{const c=partes(s).map(x=>col(x)[0]);return `<g class="got">${[-150,-118,-62,-30,-90,-172,-8].map((a,i)=>`<circle class="li" cx="100" cy="66" r="${[7,5,6,5,4,4,6][i]}" fill="${c[i%c.length]}" style="--x:${Math.round(Math.cos(a*Math.PI/180)*[96,88,92,98,84,100,96][i])}px;--y:${Math.round(Math.sin(a*Math.PI/180)*72)}px"/>`).join("")}</g>`};
+ let it,act;
+ return{tiene:i=>!!D[i],
+  html(i){it=i;act="";return `<div class="vaso" aria-hidden="true"><div class="arte">${svg(i.id,"",'id="vz"')}</div></div>`},
+  mini:(id,s)=>svg(id,s),
+  pinta(s){const w=document.querySelector("#pkB .arte");if(!w||!s||s==act)return;act=s;
+   w.querySelectorAll(".sale").forEach(x=>x.remove());const v=w.querySelector("#vz");v.removeAttribute("id");v.setAttribute("class","sale");
+   w.insertAdjacentHTML("beforeend",svg(it.id,s,'id="vz" class="llena"'));w.insertAdjacentHTML("beforeend",`<svg class="gts" viewBox="0 -12 200 186">${gotas(s)}</svg>`);
+   w.querySelectorAll(".gts").forEach((x,i,l)=>{if(i<l.length-1)x.remove()});
+   w.classList.remove("sal");void w.offsetWidth;w.classList.add("sal");
+   setTimeout(()=>{if(act==s)w.querySelectorAll(".sale,.gts").forEach(x=>x.remove())},QUIETO?0:750)}}
+})();
+
 // ---- Vuelo del producto hasta la barra del pedido ----
 function volar(id){if(QUIETO||!Element.prototype.animate)return;
  const vz=dPick.open&&document.getElementById("vz"),o=vz||menu.querySelector(`.add[data-id="${id}"]`)?.closest(".prod").querySelector(".ico svg");if(!o)return;
  const a=o.getBoundingClientRect();if(!a.width)return;const x1=innerWidth/2,y1=innerHeight-44,x0=a.left+a.width/2,y0=a.top+a.height/2;
  const d=document.createElement("div"),e=document.createElement("div");d.className="vuela vaso";d.style.cssText="position:fixed;margin:0;padding:0;background:none";e.className=vz?"":"ico";
- const c=o.cloneNode(true);c.removeAttribute("id");e.style.cssText=`width:${a.width}px;height:${a.height}px;margin:${-a.height/2}px 0 0 ${-a.width/2}px;${vz?"":"background:none;overflow:visible"}`;c.style.cssText="width:100%;height:100%;animation:none";c.querySelectorAll(".cae").forEach(g=>g.classList.remove("cae"));
+ const c=o.cloneNode(true);c.removeAttribute("id");c.removeAttribute("class");e.style.cssText=`width:${a.width}px;height:${a.height}px;margin:${-a.height/2}px 0 0 ${-a.width/2}px;${vz?"":"background:none;overflow:visible"}`;c.style.cssText="width:100%;height:100%;animation:none";c.querySelectorAll(".cae").forEach(g=>g.classList.remove("cae"));
  e.append(c);d.append(e);document.body.append(d);
  const t={duration:620,fill:"forwards"},alto=Math.min(y0,y1)-90;
  d.animate([{transform:`translate(${x0}px,${y0}px)`,easing:"cubic-bezier(.2,.7,.5,1)"},{transform:`translate(${x0+(x1-x0)*.35}px,${Math.max(60,alto)}px)`,offset:.38,easing:"cubic-bezier(.5,0,.9,.6)"},{transform:`translate(${x1}px,${y1}px)`}],t);

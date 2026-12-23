@@ -147,12 +147,12 @@ function openPick(id,enPromo){pk=byId[id];sel=[];qty=1;
  qm.parentElement.style.display=enPromo?"none":"";
  pkT.textContent=enPromo?`Promo · ${pf.i+1} de ${pf.steps.length} · ${pk.n}`:pk.n+" · "+$m(pk.p);
  if(pk.t=="sab")pkB.innerHTML=VASO.html(pk)+`<p class="note" id="pkC"></p>`+Object.entries(SABORES).map(([f,l])=>`<div class="fam">${esc(f)}</div><div class="opts">${l.map(s=>`<button class="opt" data-s="${esc(s)}"><i style="--c:${colorDe(s)[0]}"></i>${esc(s)}</button>`).join("")}</div>`).join("");
- else pkB.innerHTML=`<p class="note">Elegí una opción</p><div class="opts">${pk.v.map(s=>`<button class="opt" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
+ else{const a=ARTE.tiene(id);pkB.innerHTML=(a?ARTE.html(pk):"")+`<p class="note"${a?' id="pkC"':""}>Elegí una opción</p><div class="opts${a?" gustos":""}">${pk.v.map(s=>`<button class="opt" data-s="${esc(s)}">${a?ARTE.mini(id,s):""}<span>${esc(s.replace(/([^ ])\//g,(m,l)=>l=="c"?m:l+" / "))}</span></button>`).join("")}</div>`}
  refreshPick();pkB.scrollTop=0;if(!dPick.open)dPick.showModal();dPick.style.setProperty("--dh",dPick.querySelector(".dh").offsetHeight-1+"px")}
 function refreshPick(){
  pkB.querySelectorAll(".opt").forEach(b=>{const on=sel.includes(b.dataset.s);b.classList.toggle("on",on);const no=sinHay(b.dataset.s);b.classList.toggle("ago",no);b.title=no?"Agotado":"";b.disabled=no||pk.t=="sab"&&!on&&sel.length>=pk.max});
- const c=document.getElementById("pkC");if(c)c.textContent=`Elegí de 1 a ${pk.max} sabores · ${sel.length}/${pk.max}`;
- if(pk.t=="sab")VASO.pinta(sel);
+ const c=document.getElementById("pkC");if(c&&pk.t=="sab")c.textContent=`Elegí de 1 a ${pk.max} sabores · ${sel.length}/${pk.max}`;
+ if(pk.t=="sab")VASO.pinta(sel);else ARTE.pinta(sel[0]);
  qv.textContent=qty;pkAdd.textContent=pf?(pf.i<pf.steps.length-1?"Siguiente →":"Agregar promo · "+$m(pf.it.p)):`Agregar · ${$m(pk.p*qty)}`;pkAdd.disabled=!sel.length;}
 pkB.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const s=b.dataset.s;
  if(pk.t=="var")sel=[s];else sel=sel.includes(s)?sel.filter(x=>x!=s):sel.length<pk.max?[...sel,s]:sel;refreshPick();};
