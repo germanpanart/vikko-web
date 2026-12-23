@@ -49,7 +49,7 @@ section.cat{scroll-margin-top:84px}section.cat:first-child h2{margin-top:22px}
 <meta property="og:description" content="Helado artesanal, palitos, potes y tortas. Armá tu pedido en un minuto y envialo por WhatsApp.">
 <meta property="og:image" content="https://pedidos.heladeriavikko.workers.dev/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_AR"><meta name="twitter:card" content="summary_large_image"></head><body>
-<header class="hero con3d" id="hero"><h1 class="logo" role="img" aria-label="Vikko Heladería" style="pointer-events:none"></h1><svg id="gorro" viewBox="0 0 64 52" hidden aria-hidden="true"><path d="M8 38C10 16 26 4 42 8c10 3 14 12 15 24-5-6-9-8-13-7 3 5 4 9 4 13z" fill="#c8202f" stroke="#7e1420" stroke-width="2" stroke-linejoin="round"/><rect x="3" y="35" width="50" height="13" rx="6.5" fill="#fffdf4" stroke="#d8d3b8" stroke-width="1.5"/><circle cx="57" cy="35" r="6.5" fill="#fffdf4" stroke="#d8d3b8" stroke-width="1.5"/></svg><svg id="gota" aria-hidden="true"><path/></svg><div class="piso" aria-hidden="true"></div><canvas id="copa" aria-hidden="true"></canvas><div id="stk" aria-hidden="true"></div><p id="copaT" aria-hidden="true"></p></header>
+<header class="hero con3d" id="hero"><h1 class="logo" role="img" aria-label="Vikko Heladería" style="pointer-events:none"></h1><svg id="gota" aria-hidden="true"><path/></svg><div class="piso" aria-hidden="true"></div><canvas id="copa" aria-hidden="true"></canvas><div id="stk" aria-hidden="true"></div><p id="copaT" aria-hidden="true"></p></header>
 <main><section id="cerr" hidden></section><nav class="chips" id="chips"></nav><button id="prBan" hidden></button><div id="menu"></div></main>
 <footer class="pie"><svg class="ola" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V34c28-26 62-30 98-12s66 20 102 2 62-28 98-14 58 26 92 8v42z"/></svg>
 <div class="pst" id="pst" aria-hidden="true"></div><a class="ig" href="https://www.instagram.com/vikko.heladeria/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><path d="M17 7h.01" stroke-linecap="round" stroke-width="3"/></svg>@vikko.heladeria</a><p class="note">📍 <a href="https://www.google.com/maps/search/?api=1&amp;query=Antonio+Mentruyt+1694+Banfield" target="_blank" rel="noopener">Antonio Mentruyt 1694, Banfield</a></p></footer>
@@ -243,8 +243,6 @@ function quiero(){cerrarPromo();const it=byId["promo-"+promo.id],inc=Array.isArr
  pf={it,steps,i:0,picks:fijos};promoPaso()}
 dPromo.addEventListener("cancel",()=>{if(promo)sessionStorage.setItem("vk_promo_visto",promo.id)});
 cargarPromo();
-// Gorrito del logo, como en Instagram: del 1 de diciembre al 6 de enero
-gorro.toggleAttribute("hidden",!/-(12-\d\d|01-0[1-6])$/.test(hoyAR()));
 // pantalla final: solo dice que el pedido llegó cuando la base lo confirmó
 function mostrarFin(est,o){const nom=(o.name||"").split(" ")[0],cod=`<b>${esc(o.code)}</b>`,mal=est=="mal";
  tyT.textContent=mal?"Falta un paso":"¡Gracias"+(nom?", "+nom:"")+"!";
