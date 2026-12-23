@@ -1,0 +1,8 @@
+{
+  // Cloudflare Workers: publica la carpeta public tal cual, sin código de servidor.
+  // El nombre tiene que coincidir con el del proyecto en Cloudflare.
+  "name": "pedidos",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": "./public" }
+}

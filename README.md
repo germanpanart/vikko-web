@@ -11,7 +11,7 @@ Web de pedidos (clientes) y caja (personal), estática, con base de datos en Sup
 - `supabase/schema.sql`: tabla `orders`, permisos (RLS) y tiempo real. Se corre una vez en el SQL Editor.
 - `supabase/promos.sql` y `supabase/carta.sql`: promo del día; carta editable y teléfono del cliente. Correr `carta.sql` antes de publicar la web que la usa.
 
-Publicación: Cloudflare Pages toma la carpeta `public` de la rama `main`, sin paso de build (encabezados en `public/_headers`). `netlify.toml` queda para la dirección anterior.
+Publicación: Cloudflare Workers sirve la carpeta `public` de la rama `main` (ver `wrangler.jsonc`), sin paso de build; encabezados en `public/_headers`. `netlify.toml` queda para la dirección anterior.
 
 Para dar acceso a la caja a otra persona: crear su usuario en Supabase > Authentication > Users y correr
 `insert into public.staff (email) values ('su@email.com');` en el SQL Editor.
