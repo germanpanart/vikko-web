@@ -13,7 +13,7 @@ const PROMO=(()=>{
  // hasta 3 dibujos: si son pocos se ven todos, si son muchos va uno por producto con su cantidad
  function arte(inc,icon){if(!inc.length)inc=[{id:PICO[icon]||"kg14",q:1}];
   const u=inc.reduce((a,i)=>a+i.q,0),l=(u<4?inc.flatMap(i=>Array(i.q).fill({...i,q:1})):inc).slice(0,3);let c=0;
-  return `<div class="p-arte n${l.length}">${l.map((i,k)=>`<span class="p-it${i.g?" p-reg":""}" style="--k:${k};--s:${COPAS[i.id]||.8}">${COPAS[i.id]?`<img src="/img/copa${c++%3+1}.webp" alt="" width="430" height="520">`:`<span class="dib">${ICONO(i.id)}</span>`}${i.q>1?`<b class="p-q">×${i.q}</b>`:""}${i.g?`<b class="p-gr">¡De regalo!</b>`:""}</span>`).join("")}</div>`}
+  return `<div class="p-arte n${l.length}">${l.map((i,k)=>`<span class="p-it${i.g?" p-reg":""}" style="--k:${k};--s:${COPAS[i.id]||.8}">${COPAS[i.id]?`<img src="/img/copa${c++%3+1}.webp" alt="" width="467" height="760">`:`<span class="dib">${ICONO(i.id)}</span>`}${i.q>1?`<b class="p-q">×${i.q}</b>`:""}${i.g?`<b class="p-gr">¡De regalo!</b>`:""}</span>`).join("")}</div>`}
  const falta=()=>{const r=Math.max(0,new Date(new Date(Date.now()-108e5).toISOString().slice(0,10)+"T03:00:00Z").getTime()+864e5-Date.now()),z=n=>String(n).padStart(2,"0");return{r,h:z(Math.floor(r/36e5)),m:z(Math.floor(r/6e4)%60),s:z(Math.floor(r/1e3)%60)}};
  // vivo: el de los clientes, con ids y botones que andan. Sin vivo es una muestra.
  function html(p,byId,vivo){const x=leer(p,byId),id=n=>vivo?` id="${n}"`:"",t=falta(),off=p.old_price>p.price&&p.price?Math.round((1-p.price/p.old_price)*100):0,

@@ -120,7 +120,7 @@ function volar(id){if(QUIETO||!Element.prototype.animate)return;
     const v=(q.vx-p.vx)*ux+(q.vy-p.vy)*uy;if(v<0){const k=v*(v<-120?.66:.5);p.vx+=ux*k;p.vy+=uy*k;q.vx-=ux*k;q.vy-=uy*k;
      const vt=(q.vx-p.vx)*-uy+(q.vy-p.vy)*ux;p.va+=vt/p.r*.04;q.va+=vt/q.r*.04}}
    // la copa del medio es sólida: los stickers le rebotan y la hacen temblar
-   if(cop)for(const c of cs){if(c==agarrado||c.y<0)continue;const X=W/2,Y=A-10,toca=(ux,uy,m)=>{c.x+=ux*m;c.y+=uy*m;const v=c.vx*ux+c.vy*uy;if(v<0){c.vx-=ux*v*1.45;c.vy-=uy*v*1.45;if(v<-260)window.COPA?.golpe(-v/500)}};
+   if(cop)for(const c of cs){if(c==agarrado||c.y<0)continue;const X=W/2,Y=A-38,toca=(ux,uy,m)=>{c.x+=ux*m;c.y+=uy*m;const v=c.vx*ux+c.vy*uy;if(v<0){c.vx-=ux*v*1.45;c.vy-=uy*v*1.45;if(v<-260)window.COPA?.golpe(-v/500)}};
     for(const[y,r]of[[.55,.25],[.72,.17]]){const dx=c.x-X,dy=c.y-(Y-cop*y),d=Math.hypot(dx,dy)||1,m=c.r+cop*r-d;if(m>0)toca(dx/d||.1,dy/d,m)}
     const dx=c.x-X,m=c.r+cop*.27-Math.abs(dx);if(m>0&&c.y>Y-cop*.42)toca(dx<0?-1:1,0,m)}
    for(const c of cs){if(c.x<c.r+B){c.x=c.r+B;c.vx=Math.abs(c.vx)*.5}else if(c.x>W-c.r-B){c.x=W-c.r-B;c.vx=-Math.abs(c.vx)*.5}
