@@ -75,25 +75,24 @@ main{padding-top:74px}
 .gustos .opt.ago svg{opacity:.4}
 .vuela{position:fixed;left:0;top:0;z-index:50;pointer-events:none}.vuela svg{width:100%;height:100%;overflow:visible;fill:none}
 @media(prefers-reduced-motion:reduce){.got{display:none}.bo1,.bo1>g,.vaso .cu,.vaso>svg,.arte,.arte *,.gustos .opt,.gustos .opt svg{transition:none!important;animation:none!important}}
-/* pie con Instagram y gorrito de las fiestas */
+/* pie con Instagram */
 .pie{text-align:center;padding:26px 16px 8px;display:grid;gap:10px;justify-items:center}
 .ig{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 20px;border-radius:999px;background:#55562c;color:#f3f0dd;font-weight:700;text-decoration:none}
 .ig svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
 .ty .ig{background:none;color:#55562c;border:1.5px solid #55562c;margin:4px 0 12px}
 .pie .note a{color:inherit}
-#gorro{position:absolute;left:50%;top:clamp(26px,5svh,54px);width:min(64px,15.6vw);transform:translate(-38%,-46%) rotate(8deg);z-index:1;pointer-events:none;overflow:visible}
 /* gustos en la lista: puntitos encimados y la cantidad */
 .gst{display:flex!important;align-items:center;gap:8px;white-space:nowrap}
 .pts{display:inline-flex;padding-left:5px}.pts i{width:15px;height:15px;border-radius:50%;border:1.5px solid #55562c;margin-left:-5px;box-shadow:0 0 0 1.5px var(--card)}
 /* tarjetas anchas para que el nombre y los carteles entren en un renglón */
 .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,325px),1fr))}.loc{white-space:nowrap}
 /* ---- portada con la copa en 3D ---- */
-.hero.con3d{height:72svh;min-height:500px;max-height:720px;background:radial-gradient(60% 42% at 50% 66%,#a3a45c 0,#7b7c44 38%,transparent 100%),radial-gradient(120% 80% at 50% 12%,#6d6e3c 0,#55562c 60%)}
-.con3d .logo{width:min(230px,56vw)}.con3d #gorro{width:min(55px,13.3vw)}
-#copa{position:absolute;left:50%;bottom:2px;height:min(66%,430px);aspect-ratio:.92;transform:translateX(-50%);touch-action:pan-y;cursor:grab;-webkit-tap-highlight-color:transparent}
+.hero.con3d{height:72svh;min-height:500px;max-height:720px;background:linear-gradient(transparent 84%,#55562c 99%),radial-gradient(60% 42% at 50% 66%,#a3a45c 0,#7b7c44 38%,transparent 100%),radial-gradient(120% 80% at 50% 12%,#6d6e3c 0,#55562c 60%)}
+.con3d .logo{width:min(230px,56vw)}
+#copa{position:absolute;left:50%;bottom:30px;height:min(63%,430px);aspect-ratio:.92;transform:translateX(-50%);touch-action:pan-y;cursor:grab;-webkit-tap-highlight-color:transparent}
 #copa:active{cursor:grabbing}
 .con3d #stk{pointer-events:none}.con3d .sk{pointer-events:auto}
-.piso{display:none}.con3d .piso{display:block;position:absolute;left:50%;bottom:6px;width:230px;height:30px;transform:translateX(-50%);background:radial-gradient(closest-side,#23240fb0,transparent);border-radius:50%}
+.piso{display:none}.con3d .piso{display:block;position:absolute;left:50%;bottom:16px;width:min(330px,84vw);height:58px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#1b1c0ae6 0 30%,#1b1c0a80 46%,transparent 68%),radial-gradient(closest-side,#b9ba74 0 62%,#b9ba7466 80%,transparent)}
 #copaT{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:999px;background:#f3f0ddeb;color:#3c3d1c;font-weight:600;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;z-index:2;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #copaT.ver{animation:etiq 2.8s cubic-bezier(.2,.9,.3,1) both}@keyframes etiq{0%{opacity:0;translate:0 14px;scale:.9}12%,80%{opacity:1;translate:0 0;scale:1}100%{opacity:0;translate:0 -6px}}
 /* ---- letras: la misma familia del logo, en su versión gordita y suave ---- */
@@ -141,7 +140,7 @@ main{padding-bottom:70px}
 /* animaciones atadas al scroll: corren en la placa de video (iOS 26 y Chrome); en el resto queda quieto */
 @media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){
  section.cat::before{animation:mancha linear both;animation-timeline:view()}
- .con3d .logo,.con3d #gorro{animation:sube2 linear both;animation-timeline:scroll();animation-range:0 420px}
+ .con3d .logo{animation:sube2 linear both;animation-timeline:scroll();animation-range:0 420px}
 }}
 @keyframes mancha{from{translate:0 110px;rotate:-28deg;scale:.75}to{translate:0 -90px;rotate:36deg;scale:1.15}}
 @keyframes sube2{to{translate:0 90px;opacity:0}}
