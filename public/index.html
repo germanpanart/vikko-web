@@ -7,7 +7,7 @@
 [hidden]{display:none!important}
 .pay{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 14px;margin:12px 0}.pay div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:10px 0}.pay div+div{border-top:1px solid var(--line)}.pay small{color:var(--mut)}.pay b{grid-column:1/-1;font-size:18px;letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums}.pay .sm{min-height:40px;padding:6px 14px;grid-row:1/3;grid-column:2}.ico{flex:none;width:66px;height:66px;border-radius:16px;background:var(--rasp2);display:grid;place-items:center;overflow:hidden}
 .ico svg{width:62px;height:62px;fill:none;animation:flota 3.6s ease-in-out infinite;animation-delay:var(--fd,0s)}
-.ico .st{stroke:var(--rasp);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ico .cr{fill:light-dark(#f6ead0,#5d5536)}.ico .ac{fill:light-dark(#d9a766,#b07a35)}.ico .wh{fill:var(--card)}
+.ico .st{stroke:var(--rasp);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ico .cr{fill:var(--cr,light-dark(#f6ead0,#5d5536))}.ico .ac{fill:var(--ac,light-dark(#d9a766,#b07a35))}.ico .wh{fill:var(--wh,var(--card))}
 .prod:active .ico svg,.prod.has .ico svg{animation-duration:1.8s}
 @keyframes flota{50%{transform:translateY(-3px) rotate(-3deg)}}
 @media (prefers-reduced-motion:reduce){.ico svg{animation:none}}
@@ -15,7 +15,7 @@ dialog.ty{border-radius:24px;margin:auto;width:min(92vw,420px);overflow:hidden;t
 .tyb{position:relative;padding:28px 22px 22px}.tyb h3{font-size:34px;margin:6px 0 8px;color:var(--choc)}.tyb p{margin:0 0 12px}.tyb .warn{font-size:15px;margin:14px 0 18px}
 .tyi{width:120px;height:120px;margin:0 auto;border-radius:32px;background:var(--rasp2);display:grid;place-items:center;animation:tyPop .7s cubic-bezier(.3,1.6,.5,1) both .1s}
 .tyi svg{width:104px;height:104px;fill:none;animation:flota 2.4s ease-in-out infinite}
-.tyi .st{stroke:var(--rasp);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.tyi .cr{fill:light-dark(#f6ead0,#5d5536)}.tyi .ac{fill:light-dark(#d9a766,#b07a35)}.tyi .wh{fill:var(--card)}
+.tyi .st{stroke:var(--rasp);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.tyi .cr{fill:var(--cr,light-dark(#f6ead0,#5d5536))}.tyi .ac{fill:var(--ac,light-dark(#d9a766,#b07a35))}.tyi .wh{fill:var(--wh,var(--card))}
 .tyf{position:absolute;inset:0;pointer-events:none;overflow:hidden}.tyf i{position:absolute;top:-12px;left:var(--x);width:8px;height:14px;border-radius:3px;background:var(--c);transform:rotate(var(--r));animation:cae 1.8s cubic-bezier(.3,.6,.5,1) var(--d) both}
 @keyframes cae{to{transform:translateY(560px) rotate(calc(var(--r) + 540deg));opacity:0}}
 @keyframes tyPop{from{transform:scale(.3) rotate(-20deg);opacity:0}}
@@ -24,7 +24,7 @@ dialog.ty[open]{animation:tyIn .45s cubic-bezier(.2,.9,.25,1)}@keyframes tyIn{fr
 .chips .chip{display:inline-flex;align-items:center;gap:7px;padding:6px 16px 6px 8px;min-height:46px;border:1.5px solid var(--line);background-color:var(--card);color:var(--choc);font-weight:600;box-shadow:0 4px 10px -8px #3f401f66}
 .chips .chip.on{background:var(--rasp);border-color:var(--rasp);color:var(--on);box-shadow:0 6px 14px -8px #3f401fbb}
 .ci{width:32px;height:32px;border-radius:50%;background:var(--rasp2);display:grid;place-items:center;flex:none}
-.ci svg{width:30px;height:30px;fill:none}.ci .st{stroke:var(--rasp);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.ci .cr{fill:#f6ead0}.ci .ac{fill:#d9a766}.ci .wh{fill:#fffdf4}
+.ci svg{width:30px;height:30px;fill:none}.ci .st{stroke:var(--rasp);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.ci .cr{fill:var(--cr,#f6ead0)}.ci .ac{fill:var(--ac,#d9a766)}.ci .wh{fill:var(--wh,#fffdf4)}
 .chip.on .ci{background:#f3f0dd}
 section.cat{scroll-margin-top:84px}section.cat:first-child h2{margin-top:22px}
 dialog.pr{margin:auto;width:min(92vw,400px);border-radius:26px;overflow:hidden;background:#55562c url(/grain.png);background-size:160px;color:#f3f0dd;text-align:center;box-shadow:0 30px 60px -20px #000a;position:relative}
@@ -44,7 +44,7 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 .prgo{width:100%;min-height:56px;border:0;border-radius:16px;background:#f3f0dd;color:#3f401f;font:700 19px Jost,sans-serif;animation:lat 1.6s ease-in-out infinite}
 .prno{background:none;border:0;color:#f3f0dd;text-decoration:underline;margin-top:10px;font-size:15px;opacity:.85;min-height:40px}
 .ico2{width:96px;height:96px;margin:4px auto 0;border-radius:28px;background:#f3f0dd;display:grid;place-items:center;transform:rotate(-6deg)}
-.ico2 svg{width:84px;height:84px;fill:none}.ico2 .st{stroke:#55562c;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ico2 .cr{fill:#f6ead0}.ico2 .ac{fill:#d9a766}.ico2 .wh{fill:#fffdf4}
+.ico2 svg{width:84px;height:84px;fill:none}.ico2 .st{stroke:#55562c;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ico2 .cr{fill:var(--cr,#f6ead0)}.ico2 .ac{fill:var(--ac,#d9a766)}.ico2 .wh{fill:var(--wh,#fffdf4)}
 .spark{position:absolute;font-size:22px;animation:tw 1.4s ease-in-out infinite}@keyframes tw{50%{opacity:.2;transform:scale(.6)}}
 .chips .chip.prchip{background:#d9a766;border-color:#b07a35;color:#3f401f;padding:6px 16px;animation:lat 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.sol,.prgo,.cinta span,.spark,.prchip{animation:none!important}}
@@ -68,8 +68,8 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 <meta property="og:description" content="Helado artesanal, palitos, potes y tortas. Armá tu pedido en un minuto y envialo por WhatsApp.">
 <meta property="og:image" content="https://pedidos.heladeriavikko.workers.dev/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_AR"><meta name="twitter:card" content="summary_large_image"></head><body>
-<header class="hero" id="hero"><h1 class="logo" role="img" aria-label="Vikko Heladería" style="pointer-events:none"></h1><svg id="gota" aria-hidden="true"><path/></svg><div id="stk" aria-hidden="true"></div></header>
-<main><section id="cerr" hidden></section><nav class="chips" id="chips"></nav><div id="menu"></div></main>
+<header class="hero" id="hero"><h1 class="logo" role="img" aria-label="Vikko Heladería" style="pointer-events:none"></h1><svg id="gorro" viewBox="0 0 64 52" hidden aria-hidden="true"><path d="M8 38C10 16 26 4 42 8c10 3 14 12 15 24-5-6-9-8-13-7 3 5 4 9 4 13z" fill="#c8202f" stroke="#7e1420" stroke-width="2" stroke-linejoin="round"/><rect x="3" y="35" width="50" height="13" rx="6.5" fill="#fffdf4" stroke="#d8d3b8" stroke-width="1.5"/><circle cx="57" cy="35" r="6.5" fill="#fffdf4" stroke="#d8d3b8" stroke-width="1.5"/></svg><svg id="gota" aria-hidden="true"><path/></svg><div id="stk" aria-hidden="true"></div></header>
+<main><section id="cerr" hidden></section><nav class="chips" id="chips"></nav><div id="menu"></div><footer class="pie"><a class="ig" href="https://www.instagram.com/vikko.heladeria/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><path d="M17 7h.01" stroke-linecap="round" stroke-width="3"/></svg>@vikko.heladeria</a><p class="note">📍 <a href="https://www.google.com/maps/search/?api=1&amp;query=Antonio+Mentruyt+1694+Banfield" target="_blank" rel="noopener">Antonio Mentruyt 1694, Banfield</a></p></footer></main>
 <div class="bar" id="bar" hidden><button id="openCart"><span id="barN"></span><span id="barT"></span></button></div>
 <dialog id="dPick"><div class="dh"><h3 id="pkT"></h3><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="db" id="pkB"></div>
 <div class="df"><div style="display:flex;gap:10px;align-items:center"><div class="step"><button id="qm" aria-label="Menos">−</button><span id="qv">1</span><button id="qp" aria-label="Más">+</button></div><button class="big" id="pkAdd" style="flex:1"></button></div></div></dialog>
@@ -93,14 +93,14 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 <span class="spark" style="left:22px;top:70px">✦</span><span class="spark" style="right:26px;top:120px;animation-delay:.5s">✦</span>
 <div class="sol">¡SOLO POR HOY!</div><div class="ico2" id="prIco"></div>
 <div class="prt" id="prTit"></div><p class="prd" id="prDes"></p>
-<div class="precio"><s id="prOld"></s><b id="prNew"></b></div>
+<div class="precio"><s id="prOld"></s><b id="prNew"></b></div><p class="prd" id="prEnv" hidden></p>
 <div class="cnt"><div><b id="prH">00</b><small>horas</small></div><div><b id="prM">00</b><small>min</small></div><div><b id="prS">00</b><small>seg</small></div></div>
 <p class="cl">Termina hoy a las 00:00 h</p>
 <button class="prgo" id="prGo">¡La quiero! 🍦</button><br><button class="prno" id="prNo">No, gracias</button></div></dialog>
 <dialog id="dTy" class="ty"><div class="tyf" id="tyF" aria-hidden="true"></div><div class="tyb" tabindex="-1" autofocus>
 <div class="tyi" id="tyI"></div><h3 id="tyT">¡Gracias!</h3>
 <p id="tyP"></p>
-<p class="warn" id="tyW"></p>
+<p class="warn" id="tyW"></p><p class="note" style="margin:0">¿Nos mostrás tu helado? Etiquetanos:</p><a class="ig" href="https://www.instagram.com/vikko.heladeria/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><path d="M17 7h.01" stroke-linecap="round" stroke-width="3"/></svg>@vikko.heladeria</a>
 <a class="big wa" id="tyWa" target="_blank" rel="noopener" hidden>Abrir WhatsApp</a><button class="big" id="tyRe" hidden>Volver a intentar</button>
 <button class="big" id="tyOk">Volver a la carta</button></div></dialog>
 <script src="/catalog.js"></script>
@@ -119,7 +119,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const byId={};CATALOGO.forEach(c=>c.items.forEach(i=>byId[i.id]=i));
 // Argentina es UTC-3 todo el año: el día termina a las 03:00 UTC
 const hoyAR=()=>new Date(Date.now()-108e5).toISOString().slice(0,10);
-let cart=[];try{cart=JSON.parse(localStorage.getItem("vk_cart")||"[]");cart.forEach(l=>{if(l.pr&&l.pr.day==hoyAR())byId[l.id]={id:l.id,n:l.pr.n,p:l.pr.p,loc:l.pr.loc}});cart=cart.filter(l=>byId[l.id])}catch(e){cart=[]}
+let cart=[];try{cart=JSON.parse(localStorage.getItem("vk_cart")||"[]");cart.forEach(l=>{if(l.pr&&l.pr.day==hoyAR())byId[l.id]={id:l.id,n:l.pr.n,p:l.pr.p,pe:l.pr.pe,loc:l.pr.loc}});cart=cart.filter(l=>byId[l.id])}catch(e){cart=[]}
 // Última carta conocida, para mostrar los precios al día desde el primer instante
 try{aplicarCarta(JSON.parse(localStorage.getItem("vk_carta")||"[]"))}catch(e){}
 const save=()=>{try{localStorage.setItem("vk_cart",JSON.stringify(cart))}catch(e){}};
@@ -171,9 +171,11 @@ let ent="Retiro en el local",pay="Transferencia";
 const agotado=l=>{const o=CARTA.off,it=byId[l.id];
  if(l.pr)return(l.pr.inc||[]).some(id=>o.has("p|"+id)||l.s.some(x=>x.startsWith(byId[id].n+" (")&&x.slice(byId[id].n.length+2,-1).split(", ").some(s=>o.has("s|"+s)||o.has("v|"+id+"|"+s))));
  return o.has("p|"+l.id)||l.s.some(s=>o.has(it.t=="sab"?"s|"+s:"v|"+l.id+"|"+s))};
-const total=()=>cart.reduce((a,l)=>a+byId[l.id].p*l.q,0);
+// Una promo puede tener otro precio con envío (pe)
+const pz=it=>ent=="Envío a domicilio"&&it.pe||it.p;
+const total=()=>cart.reduce((a,l)=>a+pz(byId[l.id])*l.q,0);
 function renderCart(){const n=cart.reduce((a,l)=>a+l.q,0);bar.hidden=!n;barN.textContent=Date.now()<fl?"Agregado: "+flash:`Ver pedido · ${n} ${n==1?"producto":"productos"}`;barT.textContent=$m(total());
- lines.innerHTML=cart.map((l,i)=>{const it=byId[l.id];const ag=agotado(l);return `<div class="ln${ag?" mal":""}"><div><b>${esc(it.n)}</b>${ag?`<span class="loc ago">Agotado</span>`:""}${it.loc?`<span class="loc">🏪 Solo en el local</span>`:""}<small>${esc(l.s.join(", "))}</small><span class="price">${$p(it.p*l.q)}</span></div><div class="step"><button data-m="${i}" aria-label="Menos">−</button><span>${l.q}</span><button data-p="${i}" aria-label="Más">+</button></div></div>`}).join("")||`<p class="note">Todavía no agregaste nada.</p>`;
+ lines.innerHTML=cart.map((l,i)=>{const it=byId[l.id];const ag=agotado(l);return `<div class="ln${ag?" mal":""}"><div><b>${esc(it.n)}</b>${ag?`<span class="loc ago">Agotado</span>`:""}${it.loc?`<span class="loc">🏪 Solo en el local</span>`:""}<small>${esc(l.s.join(", "))}</small><span class="price">${$p(pz(it)*l.q)}${it.pe&&pz(it)==it.p?` <small>con envío ${$m(it.pe*l.q)}</small>`:""}</span></div><div class="step"><button data-m="${i}" aria-label="Menos">−</button><span>${l.q}</span><button data-p="${i}" aria-label="Más">+</button></div></div>`}).join("")||`<p class="note">Todavía no agregaste nada.</p>`;
  menu.querySelectorAll(".add").forEach(b=>{const n=cart.filter(l=>l.id==b.dataset.id).reduce((a,l)=>a+l.q,0);if(n)b.dataset.n=n;else delete b.dataset.n;b.closest(".prod").classList.toggle("has",!!n)});cTot.textContent=$m(total())+(cart.some(l=>byId[l.id].enc)?" + a consultar":"");upd();}
 lines.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.p)cart[b.dataset.p].q++;else{const i=+b.dataset.m;if(--cart[i].q<1)cart.splice(i,1)}save();renderCart();if(!cart.length)dCart.close()};
 openCart.onclick=()=>{fl=0;renderCart();dCart.showModal()};
@@ -203,7 +205,7 @@ try{fN.value=localStorage.getItem("vk_name")||"";fD.value=localStorage.getItem("
 let code="VK-"+Math.random().toString(36).slice(2,6).toUpperCase();
 function msg(){const domi=ent=="Envío a domicilio";
  const L=["🍦 *PEDIDO HELADERÍA VIKKO*","🔖 Código: "+code,"","🛒 *Detalle del pedido*"];
- cart.forEach(l=>{const it=byId[l.id];L.push(`▪️ ${l.q}x *${it.n}* — ${it.enc?"a consultar (por encargue)":$m(it.p*l.q)}`);if(l.s.length)L.push("     ↳ "+l.s.join(", "))});
+ cart.forEach(l=>{const it=byId[l.id];L.push(`▪️ ${l.q}x *${it.n}* — ${it.enc?"a consultar (por encargue)":$m(pz(it)*l.q)}`);if(l.s.length)L.push("     ↳ "+l.s.join(", "))});
  L.push("","💰 *Total: "+$m(total())+"*"+(cart.some(l=>byId[l.id].enc)?" + a consultar":""),"");
  L.push("👤 *Nombre:* "+fN.value.trim(),"📱 *Teléfono:* "+fP.value.trim(),(domi?"🛵":"🏪")+" *Entrega:* "+ent);
  if(!domi&&retOk())L.push("⏰ *Retira:* "+retTxt());
@@ -243,9 +245,11 @@ async function cargarPromo(){if(!SUPABASE_URL||!SUPABASE_KEY)return;
  try{const r=await fetch(SUPABASE_URL+"/rest/v1/promos?select=id,title,descr,price,old_price,icon,items&active=eq.true&day=eq."+hoyAR()+"&order=created_at.desc&limit=1",{headers:{apikey:SUPABASE_KEY}});
   if(!r.ok)return;const[p]=await r.json();if(!p)return;await cartaLista;const inc0=(Array.isArray(p.items)?p.items:[]).filter(x=>byId[x.id]);if(inc0.some(x=>CARTA.off.has("p|"+x.id)))return;promo=p;
   const loc=inc0.some(x=>byId[x.id].loc)?1:0;
-  const id="promo-"+p.id;byId[id]={id,n:"PROMO · "+p.title,p:+p.price||0,loc,pr:{n:"PROMO · "+p.title,p:+p.price||0,day:hoyAR(),loc,inc:inc0.map(x=>x.id)}};
+  // {id:"envio",p} dentro de items es el precio con envío, no un producto
+  const pe=loc?0:+(p.items||[]).find(x=>x.id=="envio")?.p||0;
+  const id="promo-"+p.id;byId[id]={id,n:"PROMO · "+p.title,p:+p.price||0,pe,loc,pr:{n:"PROMO · "+p.title,p:+p.price||0,pe,day:hoyAR(),loc,inc:inc0.map(x=>x.id)}};
   prTit.textContent=p.title;const inc=inc0.map(x=>(+x.q||1)+" × "+byId[x.id].n).join(" + ");prDes.textContent=[p.descr||(inc?"Incluye "+inc:""),loc?"🏪 Se retira en el local.":""].filter(Boolean).join(" ");prDes.hidden=!prDes.textContent;
-  prOld.textContent=p.old_price?$m(p.old_price):"";prOld.hidden=!p.old_price;prNew.textContent=p.price?$m(p.price):"";
+  prOld.textContent=p.old_price?$m(p.old_price):"";prOld.hidden=!p.old_price;prNew.textContent=p.price?$m(p.price):"";prEnv.textContent=pe?"Con envío a domicilio: "+$m(pe):"";prEnv.hidden=!pe;
   prIco.innerHTML=ICONO(PICO[p.icon]||"kg14");prCinta.textContent="★ SOLO POR HOY ★ PROMO VIKKO ".repeat(10);
   promoChip(p);
   if(abierto(Date.now())&&sessionStorage.getItem("vk_promo_visto")!=p.id){cuenta();clearInterval(prT);prT=setInterval(cuenta,1000);dPromo.showModal()}
@@ -261,6 +265,8 @@ prGo.onclick=()=>{cerrarPromo();const it=byId["promo-"+promo.id],inc=Array.isArr
  pf={it,steps,i:0,picks:fijos};promoPaso()};
 dPromo.addEventListener("cancel",()=>{if(promo)sessionStorage.setItem("vk_promo_visto",promo.id)});
 cargarPromo();
+// Gorrito del logo, como en Instagram: del 1 de diciembre al 6 de enero
+gorro.toggleAttribute("hidden",!/-(12-\d\d|01-0[1-6])$/.test(hoyAR()));
 // pantalla final: solo dice que el pedido llegó cuando la base lo confirmó
 function mostrarFin(est,o){const nom=(o.name||"").split(" ")[0],cod=`<b>${esc(o.code)}</b>`,mal=est=="mal";
  tyT.textContent=mal?"Falta un paso":"¡Gracias"+(nom?", "+nom:"")+"!";
@@ -295,7 +301,7 @@ async function enviarPend(){vence();if(!pend||yendo)return;yendo=true;const p=pe
 const firma=()=>JSON.stringify(cart);
 function vaciarPedido(){cart=[];save();code="VK-"+Math.random().toString(36).slice(2,6).toUpperCase();fO.value="";ret="";fT.value="";retOW.hidden=true;fR.querySelectorAll(".opt").forEach(x=>x.classList.remove("on"));retH.textContent="";renderCart()}
 function guardar(){
- const items=cart.map(l=>{const it=byId[l.id];return{q:l.q,n:it.n,d:l.s.join(", ")+(it.enc?(l.s.length?" · ":"")+"por encargue":""),sub:it.p*l.q}});
+ const items=cart.map(l=>{const it=byId[l.id];return{q:l.q,n:it.n,d:l.s.join(", ")+(it.enc?(l.s.length?" · ":"")+"por encargue":""),sub:pz(it)*l.q}});
  const o={code,origin:"Web",name:fN.value.trim().slice(0,80),phone:fP.value.trim().slice(0,30),delivery:ent=="Retiro en el local"&&retOk()?ent+" · "+retTxt():ent,address:ent=="Envío a domicilio"?fD.value.trim().slice(0,200):null,note:fO.value.trim().slice(0,300)||null,pay,items,total:total()};
  // mismo pedido tocado dos veces: mismo id. Si lo cambió, es otro.
  const igual=pend&&JSON.stringify({...pend.o,id:0,delivery:0})==JSON.stringify({id:0,...o,delivery:0});

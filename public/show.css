@@ -6,7 +6,7 @@ header.hero{position:relative;height:58svh;min-height:390px;max-height:600px;bac
 .sk{position:absolute;left:0;top:0;will-change:transform;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .sk:active{cursor:grabbing}
 .sk svg{position:absolute;inset:0;width:100%;height:100%;fill:none;overflow:visible;pointer-events:none}
-.sk .st{stroke:#55562c;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.sk .cr{fill:#f6ead0}.sk .ac{fill:#d9a766}.sk .wh{fill:#fffdf4}
+.sk .st{stroke:#55562c;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.sk .cr{fill:var(--cr,#f6ead0)}.sk .ac{fill:var(--ac,#d9a766)}.sk .wh{fill:var(--wh,#fffdf4)}
 /* borde troquelado: el mismo dibujo atrás, engrosado en crema */
 .sk .bo *{stroke:#f3f0dd!important;stroke-width:9;fill:#f3f0dd!important}
 .sk .so{opacity:.28;transform:translateY(4px)}.sk .so *{stroke:#1f200c!important;stroke-width:9;fill:#1f200c!important}
@@ -40,7 +40,7 @@ main{padding-top:74px}
 @keyframes brinca{0%,40%,100%{translate:0 0;scale:1;rotate:0deg}48%{scale:1.07 .9}62%{translate:0 -11px;scale:.96 1.05;rotate:-6deg}76%{translate:0 0;scale:1.06 .93;rotate:0deg}86%{scale:1}}
 .a-max{--vida:luce 3.4s ease-in-out infinite}
 @keyframes luce{0%,100%{rotate:-5deg}30%{rotate:5deg}42%{rotate:3deg}54%{rotate:6deg}70%{rotate:-5deg}80%{rotate:-3deg}}
-.arte .o1,.arte .o2,.arte .o3{animation:ondea 2.2s ease-in-out infinite}.arte .o2{animation-delay:.22s}.arte .o3{animation-delay:.44s}
+.arte .o1{animation:ondea 2.2s ease-in-out infinite}
 @keyframes ondea{0%,100%{transform:translateX(-2.5px)}50%{transform:translateX(3.5px)}}
 .arte .he>g>g{animation:respira 2.3s ease-in-out infinite}.arte .he>g:nth-child(2)>g{animation-delay:.3s}.arte .he>g:nth-child(3)>g{animation-delay:.6s}
 @keyframes respira{0%,100%{transform:none}50%{transform:translateY(-4px) scale(1.04)}}
@@ -48,8 +48,10 @@ main{padding-top:74px}
 @keyframes sube{0%{transform:none;opacity:0}25%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
 .der{opacity:0}.arte .der{animation:cae2 2.9s var(--t) ease-in infinite}
 @keyframes cae2{0%{transform:translateY(-10px);opacity:0}8%{opacity:1}45%{transform:translateY(5px);opacity:1}82%{opacity:1}100%{transform:translateY(44px);opacity:0}}
-.chi{fill:#d9a766;opacity:0}.arte .chi{transform-box:fill-box;transform-origin:center;animation:brilla 2.6s var(--t) ease-in-out infinite}
-@keyframes brilla{0%,60%,100%{transform:scale(.2);opacity:0}30%{transform:scale(1) rotate(45deg);opacity:1}}
+.chi{opacity:0}.arte .chi{transform-box:fill-box;transform-origin:center;animation:brilla 2.4s var(--t,0s) ease-in-out infinite}
+@keyframes brilla{0%,100%{transform:scale(.8);opacity:.25}50%{transform:scale(1.08);opacity:.9}}
+.arte .ojo{transform-box:fill-box;transform-origin:center;animation:guino 3.2s ease-in-out infinite}
+@keyframes guino{0%,42%,50%,100%{transform:none}46%{transform:scaleY(.12)}}
 /* las miniaturas se mueven en ola */
 .gustos .opt svg{transform-origin:50% 90%;animation:mece 2.8s ease-in-out infinite}
 .gustos .opt:nth-child(3n+2) svg{animation-delay:-.6s}.gustos .opt:nth-child(3n) svg{animation-delay:-1.2s}
@@ -73,3 +75,10 @@ main{padding-top:74px}
 .gustos .opt.ago svg{opacity:.4}
 .vuela{position:fixed;left:0;top:0;z-index:50;pointer-events:none}.vuela svg{width:100%;height:100%;overflow:visible;fill:none}
 @media(prefers-reduced-motion:reduce){.got{display:none}.bo1,.bo1>g,.vaso .cu,.vaso>svg,.arte,.arte *,.gustos .opt,.gustos .opt svg{transition:none!important;animation:none!important}}
+/* pie con Instagram y gorrito de las fiestas */
+.pie{text-align:center;padding:26px 16px 8px;display:grid;gap:10px;justify-items:center}
+.ig{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 20px;border-radius:999px;background:#55562c;color:#f3f0dd;font-weight:700;text-decoration:none}
+.ig svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
+.ty .ig{background:none;color:#55562c;border:1.5px solid #55562c;margin:4px 0 12px}
+.pie .note a{color:inherit}
+#gorro{position:absolute;left:50%;top:clamp(26px,5svh,54px);width:min(64px,15.6vw);transform:translate(-38%,-46%) rotate(8deg);z-index:1;pointer-events:none;overflow:visible}

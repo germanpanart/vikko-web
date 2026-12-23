@@ -90,6 +90,7 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
  <form id="prF"><label for="prTi">Título</label><input id="prTi" maxlength="60" required placeholder="Ej: 2 cuartos por $10.000">
  <label for="prDe">Descripción (opcional)</label><textarea id="prDe" rows="2" maxlength="160" placeholder="Ej: Elegí hasta 3 sabores en cada cuarto."></textarea>
  <div class="row2"><div><label for="prPr">Precio promo</label><input id="prPr" type="number" inputmode="numeric" min="1" required></div><div><label for="prOl">Precio normal</label><input id="prOl" type="number" inputmode="numeric" min="1" placeholder="Opcional"></div></div>
+ <label for="prEn">Precio con envío</label><input id="prEn" type="number" inputmode="numeric" min="1" placeholder="Opcional, si cambia con envío a domicilio">
  <label for="prSel">Qué incluye</label><p class="note" style="margin:0 0 6px">Elegí los productos de la promo. Si llevan sabores, el cliente los elige al pedirla.</p>
  <div class="incl"><select id="prSel"></select><input id="prQ" type="number" inputmode="numeric" min="1" value="1" aria-label="Cantidad"><button type="button" class="sm ok" id="prAdd">Sumar</button></div>
  <div id="prInc"></div>
@@ -300,10 +301,10 @@ const hoyAR=()=>new Date(Date.now()-108e5).toISOString().slice(0,10);
 async function verPromo(){const{data,error}=await sb.from("promos").select("*").eq("day",hoyAR()).eq("active",true).order("created_at",{ascending:false}).limit(1);
  if(error){prActiva.hidden=true;return}const p=data&&data[0];prActiva.hidden=!p;prF.hidden=!!p;
  if(p){const fin=new Date(hoyAR()+"T03:00:00Z").getTime()+864e5,r=Math.max(0,fin-Date.now());
-  prActiva.innerHTML=`<small>Activa ahora · termina en ${Math.floor(r/36e5)} h ${Math.floor(r/6e4)%60} min</small><b>${esc(p.title)}</b>${p.descr?`<small>${esc(p.descr)}</small><br>`:""}${(p.items||[]).filter(x=>byId[x.id]).length?`<small>Incluye ${(p.items||[]).filter(x=>byId[x.id]).map(x=>x.q+" × "+esc(byId[x.id].n)).join(" + ")}</small><br>`:""}${p.old_price?`<s>${$m(p.old_price)}</s> `:""}<b style="display:inline">${$m(p.price)}</b><button class="del" id="prQuitar" data-promo="${esc(p.id)}">Quitar promo</button>`;
+  prActiva.innerHTML=`<small>Activa ahora · termina en ${Math.floor(r/36e5)} h ${Math.floor(r/6e4)%60} min</small><b>${esc(p.title)}</b>${p.descr?`<small>${esc(p.descr)}</small><br>`:""}${(p.items||[]).filter(x=>byId[x.id]).length?`<small>Incluye ${(p.items||[]).filter(x=>byId[x.id]).map(x=>x.q+" × "+esc(byId[x.id].n)).join(" + ")}</small><br>`:""}${p.old_price?`<s>${$m(p.old_price)}</s> `:""}<b style="display:inline">${$m(p.price)}</b>${(p.items||[]).find(x=>x.id=="envio")?` · con envío ${$m(p.items.find(x=>x.id=="envio").p)}`:""}<button class="del" id="prQuitar" data-promo="${esc(p.id)}">Quitar promo</button>`;
   prQuitar.onclick=()=>armar(prQuitar,"¿Seguro? Tocá de nuevo para quitarla",async()=>{const{error}=await sb.from("promos").update({active:false}).eq("id",p.id);if(error)note("No se pudo quitar ("+error.message+")");verPromo()})}}
 prF.onsubmit=async e=>{e.preventDefault();prPub.disabled=true;
- const row={title:prTi.value.trim(),descr:prDe.value.trim()||null,price:Math.round(+prPr.value),old_price:+prOl.value?Math.round(+prOl.value):null,icon:prIcV,items:prItems,active:true};
+ const row={title:prTi.value.trim(),descr:prDe.value.trim()||null,price:Math.round(+prPr.value),old_price:+prOl.value?Math.round(+prOl.value):null,icon:prIcV,items:+prEn.value?[...prItems,{id:"envio",p:Math.round(+prEn.value)}]:prItems,active:true};
  const{error}=await sb.from("promos").insert(row);prPub.disabled=false;
  if(error){note(/promos/.test(error.message)&&/exist|schema|find/i.test(error.message)?"Falta crear la tabla de promos en Supabase (promos.sql).":"No se pudo publicar ("+error.message+")");return}
  prF.reset();prItems=[];pintarInc();note("Promo publicada ✓ Ya la ven los clientes.");setTimeout(()=>note(""),3000);verPromo()};
