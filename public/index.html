@@ -37,7 +37,8 @@ section.cat{scroll-margin-top:84px}section.cat:first-child h2{margin-top:22px}
 #locMsg{font-size:15px;margin:8px 0 0;background-color:#f3dfbf;color:#5a3a10}
 .ln.mal{background-color:#f7e2d6;border-radius:12px;padding-left:12px;padding-right:6px;box-shadow:inset 3px 0 0 #b5502f}
 #sendWarn{font-weight:600}
-.warn{background:var(--rasp2);border-radius:14px;padding:12px 14px;font-weight:700}</style>
+.warn{background:var(--rasp2);border-radius:14px;padding:12px 14px;font-weight:700}
+.muestra{position:fixed;z-index:9;top:0;left:50%;transform:translateX(-50%);padding:calc(3px + env(safe-area-inset-top)) 14px 4px;border-radius:0 0 12px 12px;background:#fffdf4;color:#3f401f;font-weight:600;font-size:.78rem;white-space:nowrap;box-shadow:0 4px 14px #0004;pointer-events:none}</style>
 <link rel="stylesheet" href="/grain.css"><link rel="stylesheet" href="/show.css"><link rel="stylesheet" href="/promo.css">
 <link rel="icon" href="/img/icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/img/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -93,12 +94,17 @@ const ALIAS="VICTORIA.AILEN2";
 const CBU="4530000800017353413353";
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Vista previa: con ?muestra al final del link se recorre la web como si estuviera abierto a cualquier hora.
+// No registra pedidos ni abre WhatsApp, y no cambia nada para los demás.
+const MUESTRA=new URLSearchParams(location.search).has("muestra");
+const cargarCarta=f=>{const c=aplicarCarta(f);if(MUESTRA){CARTA.horario=Array(7).fill([[0,0]]);CARTA.margen={envio:0,retiro:0};CARTA.pausa=0}return c};
+if(MUESTRA){cargarCarta([]);document.body.insertAdjacentHTML("beforeend",`<p class="muestra">👀 Vista previa · no manda pedidos</p>`)}
 const byId={};CATALOGO.forEach(c=>c.items.forEach(i=>byId[i.id]=i));
 // Argentina es UTC-3 todo el año: el día termina a las 03:00 UTC
 const hoyAR=()=>new Date(Date.now()-108e5).toISOString().slice(0,10);
 let cart=[];try{cart=JSON.parse(localStorage.getItem("vk_cart")||"[]");cart.forEach(l=>{if(l.pr&&l.pr.day==hoyAR())byId[l.id]={id:l.id,n:l.pr.n,p:l.pr.p,pe:l.pr.pe,loc:l.pr.loc}});cart=cart.filter(l=>byId[l.id])}catch(e){cart=[]}
 // Última carta conocida, para mostrar los precios al día desde el primer instante
-try{aplicarCarta(JSON.parse(localStorage.getItem("vk_carta")||"[]"))}catch(e){}
+try{cargarCarta(JSON.parse(localStorage.getItem("vk_carta")||"[]"))}catch(e){}
 const save=()=>{try{localStorage.setItem("vk_cart",JSON.stringify(cart))}catch(e){}};
 const slug=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-");
 // color de fondo de cada sección
@@ -205,12 +211,12 @@ function upd(){chequearEnvio();const now=Date.now(),cerrado=!abierto(now),tipo=e
  cerr.hidden=!cerrado;chips.hidden=menu.hidden=cerrado;prBan.hidden=cerrado||!promo;bar.hidden=cerrado||!cart.length;
  if(cerrado){const a=cuandoAbre(now);cerr.innerHTML=`<h2>🌙 Estamos cerrados</h2><p>${a?"Abrimos "+a+".":"Volvé a probar más tarde."}</p><dl>${resumenHorario().map(([d,h])=>`<div><dt>${d}</dt><dd>${h}</dd></div>`).join("")}</dl>`}
  let w="";if(!cart.length)w="Agregá algo al pedido.";else if(cerrado)w=avisoCerrado();else if(!toma(now,tipo))w=tipo=="envio"?"Los envíos de hoy se tomaban hasta las "+horaAR(limite(now,tipo))+" h. Todavía podés pedir para retirar en el local.":"Ya no tomamos pedidos para retirar. Todavía podés pedir con envío a domicilio.";else if(cart.some(agotado))w="Sacá del pedido lo que figura agotado para seguir.";else if(!fN.value.trim())w="Poné tu nombre para enviar.";else if(!telOk())w="Poné tu WhatsApp para enviar.";else if(ent=="Retiro en el local"&&!retOk())w=retMal();else if(ent=="Envío a domicilio"&&!fD.value.trim())w="Falta la dirección de envío.";
- sendWarn.textContent=w||cambio;conf.disabled=!!w||revisando;conf.textContent=revisando?"Revisando…":"Confirmar pedido";send.href="https://wa.me/"+WA_NUMERO+"?text="+encodeURIComponent(msg());}
+ sendWarn.textContent=w||cambio;conf.disabled=!!w||revisando;conf.textContent=revisando?"Revisando…":"Confirmar pedido";send.href=MUESTRA?"#":"https://wa.me/"+WA_NUMERO+"?text="+encodeURIComponent(msg());}
 pAlias.textContent=ALIAS||"(pendiente)";pCbu.textContent=CBU||"(pendiente)";
 let promo=null,prT=0;
 // Trae la carta de la base. Si algo cambió, redibuja precios y agotados.
 async function actualizarCarta(){let f;try{f=await traerCarta()}catch(e){return}
- if(aplicarCarta(f)){try{localStorage.setItem("vk_carta",JSON.stringify(f))}catch(e){}pintarMenu();secs=[...document.querySelectorAll("section.cat")];renderCart()}}
+ if(cargarCarta(f)){try{localStorage.setItem("vk_carta",JSON.stringify(f))}catch(e){}pintarMenu();secs=[...document.querySelectorAll("section.cat")];renderCart()}}
 const cartaLista=actualizarCarta();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)actualizarCarta()});
 setInterval(()=>{if(!document.hidden)upd()},3e4);
@@ -265,7 +271,7 @@ async function post(o,keepalive){const c=new AbortController(),t=setTimeout(()=>
  try{const r=await fetch(SUPABASE_URL+"/rest/v1/orders",{method:"POST",keepalive,signal:c.signal,headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(o)});
   return{ok:r.ok||r.status==409,st:r.status,txt:r.ok?"":await r.text().catch(()=>"")}}
  catch(e){return{ok:false,st:0,txt:""}}finally{clearTimeout(t)}}
-async function enviarPend(){vence();if(!pend||yendo)return;yendo=true;const p=pend;let r;
+async function enviarPend(){vence();if(MUESTRA||!pend||yendo)return;yendo=true;const p=pend;let r;
  if(dTy.open)mostrarFin("yendo",p.o);
  for(const[i,ms]of[0,2000,5000].entries()){await espera(ms);
   r=await post(p.o,!i);// keepalive: el envío termina aunque el celular salte a WhatsApp
@@ -282,7 +288,9 @@ function guardar(){
  // mismo pedido tocado dos veces: mismo id. Si lo cambió, es otro.
  const igual=pend&&JSON.stringify({...pend.o,id:0,delivery:0})==JSON.stringify({id:0,...o,delivery:0});
  if(!igual)pend={o:{id:nuevoId(),...o},f:firma(),t:Date.now()};savePend();tyWa.href=send.href;enviarPend()}
-send.addEventListener("click",()=>{guardar();const p=pend;setTimeout(()=>{dPay.close();dCart.close();if(pend===p&&p&&!dTy.open)mostrarFin("yendo",p.o)},800)});
+send.addEventListener("click",e=>{
+ if(MUESTRA){e.preventDefault();const o={code,name:fN.value.trim()};dPay.close();dCart.close();vaciarPedido();mostrarFin("ok",o);tyP.textContent="Así termina un pedido. Como es una vista previa, no se mandó nada.";return}
+ guardar();const p=pend;setTimeout(()=>{dPay.close();dCart.close();if(pend===p&&p&&!dTy.open)mostrarFin("yendo",p.o)},800)});
 try{pend=JSON.parse(localStorage.getItem("vk_pend")||"null")}catch(e){}
 vence();if(pend){code=pend.o.code;tyWa.href="https://wa.me/"+WA_NUMERO+"?text="+encodeURIComponent("Hola! Hice el pedido "+code+" en la web y no se pudo registrar.")}
 addEventListener("online",()=>enviarPend());document.addEventListener("visibilitychange",()=>{if(!document.hidden)enviarPend()});
