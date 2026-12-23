@@ -67,7 +67,7 @@ function volar(id){if(QUIETO||!Element.prototype.animate)return;
  const pinta=()=>cs.forEach(c=>c.e.style.transform=`translate3d(${(c.x-c.d/2).toFixed(1)}px,${(c.y-c.d/2).toFixed(1)}px,0) rotate(${c.a.toFixed(3)}rad)`);
  // helado que chorrea debajo de la portada: se estira con el scroll
  const GO=[[.07,.08,16],[.235,.06,3],[.39,.09,28],[.56,.065,8],[.72,.085,21],[.9,.07,4]];let g=0,vg=0;
- function gota(){const w=W||innerWidth;let p="M0 0V8";for(const[x,a,l]of GO){const c=x*w,r=Math.max(9,a*w*.42),y=8+Math.max(0,l*g);p+=`H${(c-r-11).toFixed(1)}q11 0 11 13V${(y+13).toFixed(1)}a${r} ${r} 0 0 0 ${2*r} 0V21q0-13 11-13`}G.setAttribute("d",p+`H${w}V0Z`)}
+ function gota(){const w=W||innerWidth,m=Math.max(1,Math.round(w/420)),t=w/m;let p="M0 0V8";/* en pantallas anchas se repite, no se agranda */for(let i=0;i<m;i++)for(const[x,a,l]of GO){const c=(i+x)*t,r=Math.max(9,a*t*.42),y=8+Math.max(0,l*g);p+=`H${(c-r-11).toFixed(1)}q11 0 11 13V${(y+13).toFixed(1)}a${r} ${r} 0 0 0 ${2*r} 0V21q0-13 11-13`}G.setAttribute("d",p+`H${w}V0Z`)}
  const meta=()=>.7+Math.min(1,Math.max(0,scrollY)/260)*.3;
  let raf=0,ult=0,calma=0,ve=true;
  function cuadro(t){raf=0;const dt=Math.min(.034,ult?(t-ult)/1000:.016);ult=t;
