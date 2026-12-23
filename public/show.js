@@ -49,28 +49,31 @@ const ARTE=(()=>{
  const palo=y=>`<rect class="li" x="90" y="${y}" width="20" height="${170-y}" rx="9" fill="#ecca95"/>`;
  const CP="M58 36a42 42 0 0 1 84 0v84a13 13 0 0 1-13 13H71a13 13 0 0 1-13-13z",BR=brillo("M71 74V38c0-11 5-19 13-23");
  const EN=[[80,30,20],[104,18,-35],[122,40,60],[92,56,-15],[116,72,75],[76,84,10],[100,98,-50],[126,108,30],[80,116,70]];
+ // gota que se derrite y cae, y destellos alrededor: solo cuando ya hay gusto elegido
+ const der=(c,l,v)=>v?"":l.map(([x,y,t])=>`<path class="li der" style="--t:${t}s" fill="${c}" d="M${x} ${y-9}c5 7 7 10 7 14a7 7 0 0 1-14 0c0-4 2-7 7-14z"/>`).join("");
+ const chispa=[[28,24,0],[174,46,.9],[26,108,1.7]].map(([x,y,t])=>`<path class="chi" style="--t:${t}s" d="M${x} ${y-15}q2.5 12.5 15 15-12.5 2.5-15 15-2.5-12.5-15-15 12.5-2.5 15-15z"/>`).join("");
  const D={
   // de agua: canaletas y burbujitas de hielo
-  pa:([a])=>palo(122)+li(CP,a)+`<path d="M86 34v76M114 34v76" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round" opacity=".22"/><g fill="#fff" opacity=".6"><circle cx="100" cy="52" r="3.5"/><circle cx="127" cy="84" r="3"/><circle cx="101" cy="100" r="2.5"/><circle cx="73" cy="104" r="3"/></g>`+BR,
+  pa:([a],_,v)=>palo(122)+der(a,[[76,130,0],[124,130,1.3]],v)+li(CP,a)+`<path d="M86 34v76M114 34v76" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round" opacity=".22"/><g class="bur" fill="#fff" opacity=".6"><circle cx="100" cy="52" r="3.5"/><circle cx="127" cy="84" r="3"/><circle cx="101" cy="100" r="2.5"/><circle cx="73" cy="104" r="3"/></g>`+BR,
   // dos gustos, uno arriba y otro abajo
-  pc:([a],[b])=>palo(122)+li(CP,a)+li("M58 70c10-9 18 7 28 0s18 7 28 0 18 7 28 0v50a13 13 0 0 1-13 13H71a13 13 0 0 1-13-13z",b)+BR,
+  pc:([a],[b],v)=>palo(122)+der(b,[[78,130,.4],[126,130,1.9]],v)+li(CP,a)+li("M58 70c10-9 18 7 28 0s18 7 28 0 18 7 28 0v50a13 13 0 0 1-13 13H71a13 13 0 0 1-13-13z",b)+BR,
   // dos gustos en diagonal
-  joy:([a],[b])=>palo(122)+li(CP,a)+li("M58 102c16 4 18-18 34-18s14-20 28-20 10-16 22-18v74a13 13 0 0 1-13 13H71a13 13 0 0 1-13-13z",b)+BR,
+  joy:([a],[b],v)=>palo(122)+der(b,[[124,130,.6]],v)+li(CP,a)+li("M58 102c16 4 18-18 34-18s14-20 28-20 10-16 22-18v74a13 13 0 0 1-13 13H71a13 13 0 0 1-13-13z",b)+BR,
   // corazón bañado, con hilos del otro chocolate
   cuo:([a,t])=>palo(116)+li("M100 138C60 112 36 84 40 48 44 12 84 4 100 32c16-28 56-20 60 16 4 36-20 64-60 90z",a)+(t?`<path d="M52 74c16-18 22-30 34-42M66 98c22-24 40-46 56-70M86 118c22-24 42-46 58-68" fill="none" stroke="${t}" stroke-width="5" stroke-linecap="round" opacity=".85"/>`:"")+brillo("M53 50c1-13 8-21 19-23"),
   // mordido: afuera chocolate, adentro el gusto
   bb:([a,t],_,v)=>palo(116)+`<circle class="li" cx="100" cy="66" r="58" fill="${a}"/>`+li("M110 9A58 58 0 1 0 152.6 90.5q-16 4-20-10-18 2-18-16-16-4-10-22Q92 22 110 9z",v?"#f1ead2":CH)+brillo("M56 66c1-15 8-27 20-34"),
-  max:([a,t],_,v)=>palo(122)+li(CP,a)+bits(t,[[112,12,20],[126,30,-40],[116,34,70],[132,46,10]])+li("M89-4.6A42 42 0 0 0 58 36v84a13 13 0 0 0 13 13h58a13 13 0 0 0 13-13V62q-14 4-18-8-16 0-16-16-14-4-9-18Q82 4 89-4.6z",v?"#f1ead2":CH)+(v?"":bits(t,[[76,58,30],[94,74,-40],[120,86,15],[78,98,70],[104,112,-20],[128,114,50]]))+BR,
-  flow:([a,t])=>li("M66 92h68l-34 78z","#e3b778")+`<path class="li" fill="none" stroke-width="2" d="M73 96l41 42M97 96l26 27M127 96l-41 42M103 96l-26 27"/>`+li("M82 36c-6-18 12-22 16-42 14 10 32 26 20 44z",a)+`<g transform="rotate(-5 100 62)"><rect class="li" x="66" y="32" width="68" height="33" rx="16" fill="${a}"/><rect class="li" x="54" y="62" width="92" height="36" rx="18" fill="${a}"/></g>`+brillo("M70 80c0-5 4-8 9-9M81 50c1-4 3-6 7-7")};
- const pote=pr=>([a,t],_,v)=>`<g class="he">`+(pr?[[74,40,1.05],[126,40,1.05],[100,16,1.05]]:[[100,42,1.62]]).map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})">${VASO.bola(a,t)}</g>`).join("")+`</g>`+li("M46 60h108l-10 98a9 9 0 0 1-9 8H65a9 9 0 0 1-9-8z","#fffdf4")+`<path d="M54.3 134h91.4l-1.6 16H55.9z" fill="${v?"#e8e5cc":a}"/><path class="li" fill="none" d="M53.5 134h93M55.1 150h89.8"/>`+li("M44 50h112a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H44a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4z",pr?"#d9a766":"#e8e5cc")+`<text x="100" y="${pr?122:112}" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="${pr?26:30}" fill="${O}">Vikko</text>`+(pr?`<path d="M100 72l4 8.5 9 1-6.7 6.3 1.8 9.2-8.1-4.6-8.1 4.6 1.8-9.2-6.7-6.3 9-1z" fill="#d9a766" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`:"");
+  max:([a,t],_,v)=>palo(122)+der(a,[[128,130,.8]],v)+li(CP,a)+bits(t,[[112,12,20],[126,30,-40],[116,34,70],[132,46,10]])+li("M89-4.6A42 42 0 0 0 58 36v84a13 13 0 0 0 13 13h58a13 13 0 0 0 13-13V62q-14 4-18-8-16 0-16-16-14-4-9-18Q82 4 89-4.6z",v?"#f1ead2":CH)+(v?"":bits(t,[[76,58,30],[94,74,-40],[120,86,15],[78,98,70],[104,112,-20],[128,114,50]]))+BR,
+  flow:([a],_,v)=>der(a,[[72,100,.3],[130,100,1.6]],v)+li("M66 92h68l-34 78z","#e3b778")+`<path class="li" fill="none" stroke-width="2" d="M73 96l41 42M97 96l26 27M127 96l-41 42M103 96l-26 27"/>`+`<g class="o3">${li("M82 36c-6-18 12-22 16-42 14 10 32 26 20 44z",a)}</g><g transform="rotate(-5 100 62)"><rect class="li o2" x="66" y="32" width="68" height="33" rx="16" fill="${a}"/><rect class="li o1" x="54" y="62" width="92" height="36" rx="18" fill="${a}"/></g>`+brillo("M70 80c0-5 4-8 9-9M81 50c1-4 3-6 7-7")};
+ const pote=pr=>([a,t],_,v)=>`<g class="he">`+(pr?[[74,40,1.05],[126,40,1.05],[100,16,1.05]]:[[100,42,1.62]]).map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})">${VASO.bola(a,t)}</g>`).join("")+`</g>`+li("M46 60h108l-10 98a9 9 0 0 1-9 8H65a9 9 0 0 1-9-8z","#fffdf4")+`<path d="M54.3 134h91.4l-1.6 16H55.9z" fill="${v?"#e8e5cc":a}"/><path class="li" fill="none" d="M53.5 134h93M55.1 150h89.8"/>`+li("M44 50h112a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H44a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4z",pr?"#d9a766":"#e8e5cc")+der(a,[[62,66,.5],[142,66,2]],v)+`<text x="100" y="${pr?122:112}" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="${pr?26:30}" fill="${O}">Vikko</text>`+(pr?`<path d="M100 72l4 8.5 9 1-6.7 6.3 1.8 9.2-8.1-4.6-8.1 4.6 1.8-9.2-6.7-6.3 9-1z" fill="#d9a766" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`:"");
  D.p750c=pote(0);D.p750p=pote(1);
  // "Choco/Vainilla" son dos gustos; "Choco c/ avellanas" es uno solo
  const partes=s=>/c\//.test(s)?[s]:s.split("/");
- const svg=(id,s,x="")=>{const q=s?partes(s).map(col):[VACIO];return `<svg ${x} viewBox="0 -12 200 186" aria-hidden="true">${D[id](q[0],q[1]||q[0],!s)}</svg>`};
+ const svg=(id,s,x="")=>{const q=s?partes(s).map(col):[VACIO];return `<svg ${x} viewBox="0 -12 200 186" aria-hidden="true">${D[id](q[0],q[1]||q[0],!s)}${s&&x?chispa:""}</svg>`};
  const gotas=s=>{const c=partes(s).map(x=>col(x)[0]);return `<g class="got">${[-150,-118,-62,-30,-90,-172,-8].map((a,i)=>`<circle class="li" cx="100" cy="66" r="${[7,5,6,5,4,4,6][i]}" fill="${c[i%c.length]}" style="--x:${Math.round(Math.cos(a*Math.PI/180)*[96,88,92,98,84,100,96][i])}px;--y:${Math.round(Math.sin(a*Math.PI/180)*72)}px"/>`).join("")}</g>`};
  let it,act;
  return{tiene:i=>!!D[i],
-  html(i){it=i;act="";return `<div class="vaso" aria-hidden="true"><div class="arte">${svg(i.id,"",'id="vz"')}</div></div>`},
+  html(i){it=i;act="";return `<div class="vaso" aria-hidden="true"><div class="arte a-${i.id}">${svg(i.id,"",'id="vz"')}</div></div>`},
   mini:(id,s)=>svg(id,s),
   pinta(s){const w=document.querySelector("#pkB .arte");if(!w||!s||s==act)return;act=s;
    w.querySelectorAll(".sale").forEach(x=>x.remove());const v=w.querySelector("#vz");v.removeAttribute("id");v.setAttribute("class","sale");
@@ -79,6 +82,10 @@ const ARTE=(()=>{
    w.classList.remove("sal");void w.offsetWidth;w.classList.add("sal");
    setTimeout(()=>{if(act==s)w.querySelectorAll(".sale,.gts").forEach(x=>x.remove())},QUIETO?0:750)}}
 })();
+
+// Al tocar el dibujo grande (o el vaso con sus bochas) pega un salto con vuelta entera
+pkB.addEventListener("click",e=>{const d=e.target.closest(".arte,.vaso>svg");if(!d||QUIETO||!d.animate||d.getAnimations().some(a=>a.id=="salto"))return;
+ d.animate([{transform:"none"},{transform:"scale(1.14,.8)",offset:.14},{transform:"translateY(-26px) rotate(170deg) scale(.94,1.06)",offset:.48},{transform:"translateY(0) rotate(360deg) scale(1.12,.86)",offset:.8},{transform:"rotate(360deg)"}],{duration:760,easing:"ease-in-out",id:"salto"})});
 
 // ---- Vuelo del producto hasta la barra del pedido ----
 function volar(id){if(QUIETO||!Element.prototype.animate)return;
