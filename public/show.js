@@ -76,7 +76,9 @@ const ARTE=(()=>{
  const svg=(id,s,x="")=>{const q=s?id=="pa"&&s=="Limón"?[["#f3f5e6"]]:partes(s).map(col):[VACIO];return `<svg ${x} viewBox="0 -12 200 186" aria-hidden="true">${D[id](q[0],q[1]||q[0],!s,s)}${s&&x?chispa:""}</svg>`};
  const gotas=s=>{const c=partes(s).map(x=>col(x)[0]);return `<g class="got">${[-150,-118,-62,-30,-90,-172,-8].map((a,i)=>`<circle class="li" cx="100" cy="66" r="${[7,5,6,5,4,4,6][i]}" fill="${c[i%c.length]}" style="--x:${Math.round(Math.cos(a*Math.PI/180)*[96,88,92,98,84,100,96][i])}px;--y:${Math.round(Math.sin(a*Math.PI/180)*72)}px"/>`).join("")}</g>`};
  let it,act;
- return{tiene:i=>!!D[i],
+ // color que mejor identifica a cada gusto en la lista: [uno] o [dos mitades]
+ const tono=(id,s)=>id=="pa"&&s=="Limón"?["#f3f5e6"]:id=="max"&&MAX[s]?[MAX[s][0]]:partes(s).map(x=>col(x)[0]);
+ return{tono,tiene:i=>!!D[i],
   html(i){it=i;act="";return `<div class="vaso" aria-hidden="true"><div class="arte a-${i.id}">${svg(i.id,"",'id="vz"')}</div></div>`},
   mini:(id,s)=>svg(id,s),
   pinta(s){const w=document.querySelector("#pkB .arte");if(!w||!s||s==act)return;act=s;
