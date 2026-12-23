@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pedidos Heladería Vikko</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600..900,100&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 <style>
 [hidden]{display:none!important}
@@ -68,8 +68,10 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 <meta property="og:description" content="Helado artesanal, palitos, potes y tortas. Armá tu pedido en un minuto y envialo por WhatsApp.">
 <meta property="og:image" content="https://pedidos.heladeriavikko.workers.dev/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_AR"><meta name="twitter:card" content="summary_large_image"></head><body>
-<header class="hero" id="hero"><h1 class="logo" role="img" aria-label="Vikko Heladería" style="pointer-events:none"></h1><svg id="gorro" viewBox="0 0 64 52" hidden aria-hidden="true"><path d="M8 38C10 16 26 4 42 8c10 3 14 12 15 24-5-6-9-8-13-7 3 5 4 9 4 13z" fill="#c8202f" stroke="#7e1420" stroke-width="2" stroke-linejoin="round"/><rect x="3" y="35" width="50" height="13" rx="6.5" fill="#fffdf4" stroke="#d8d3b8" stroke-width="1.5"/><circle cx="57" cy="35" r="6.5" fill="#fffdf4" stroke="#d8d3b8" stroke-width="1.5"/></svg><svg id="gota" aria-hidden="true"><path/></svg><div id="stk" aria-hidden="true"></div></header>
-<main><section id="cerr" hidden></section><nav class="chips" id="chips"></nav><div id="menu"></div><footer class="pie"><a class="ig" href="https://www.instagram.com/vikko.heladeria/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><path d="M17 7h.01" stroke-linecap="round" stroke-width="3"/></svg>@vikko.heladeria</a><p class="note">📍 <a href="https://www.google.com/maps/search/?api=1&amp;query=Antonio+Mentruyt+1694+Banfield" target="_blank" rel="noopener">Antonio Mentruyt 1694, Banfield</a></p></footer></main>
+<header class="hero con3d" id="hero"><h1 class="logo" role="img" aria-label="Vikko Heladería" style="pointer-events:none"></h1><svg id="gorro" viewBox="0 0 64 52" hidden aria-hidden="true"><path d="M8 38C10 16 26 4 42 8c10 3 14 12 15 24-5-6-9-8-13-7 3 5 4 9 4 13z" fill="#c8202f" stroke="#7e1420" stroke-width="2" stroke-linejoin="round"/><rect x="3" y="35" width="50" height="13" rx="6.5" fill="#fffdf4" stroke="#d8d3b8" stroke-width="1.5"/><circle cx="57" cy="35" r="6.5" fill="#fffdf4" stroke="#d8d3b8" stroke-width="1.5"/></svg><svg id="gota" aria-hidden="true"><path/></svg><div class="piso" aria-hidden="true"></div><canvas id="copa" aria-hidden="true"></canvas><div id="stk" aria-hidden="true"></div><p id="copaT" aria-hidden="true"></p></header>
+<main><section id="cerr" hidden></section><nav class="chips" id="chips"></nav><div id="menu"></div></main>
+<footer class="pie"><svg class="ola" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V34c28-26 62-30 98-12s66 20 102 2 62-28 98-14 58 26 92 8v42z"/></svg>
+<div class="pst" id="pst" aria-hidden="true"></div><p class="frase"><span>Pequeños helados,</span> <span>grandes momentos</span></p><a class="ig" href="https://www.instagram.com/vikko.heladeria/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><path d="M17 7h.01" stroke-linecap="round" stroke-width="3"/></svg>@vikko.heladeria</a><p class="note">📍 <a href="https://www.google.com/maps/search/?api=1&amp;query=Antonio+Mentruyt+1694+Banfield" target="_blank" rel="noopener">Antonio Mentruyt 1694, Banfield</a></p></footer>
 <div class="bar" id="bar" hidden><button id="openCart"><span id="barN"></span><span id="barT"></span></button></div>
 <dialog id="dPick"><div class="dh"><h3 id="pkT"></h3><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="db" id="pkB"></div>
 <div class="df"><div style="display:flex;gap:10px;align-items:center"><div class="step"><button id="qm" aria-label="Menos">−</button><span id="qv">1</span><button id="qp" aria-label="Más">+</button></div><button class="big" id="pkAdd" style="flex:1"></button></div></div></dialog>
@@ -108,6 +110,7 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 <script src="/config.js"></script>
 <script src="/carta.js"></script>
 <script src="/show.js"></script>
+<script src="/copa.js"></script>
 <script>
 // Número de WhatsApp de la heladería, con código de país y sin "+" ni espacios. Ej: 5491123456789
 const WA_NUMERO="5491157648698";
@@ -124,13 +127,15 @@ let cart=[];try{cart=JSON.parse(localStorage.getItem("vk_cart")||"[]");cart.forE
 try{aplicarCarta(JSON.parse(localStorage.getItem("vk_carta")||"[]"))}catch(e){}
 const save=()=>{try{localStorage.setItem("vk_cart",JSON.stringify(cart))}catch(e){}};
 const slug=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-");
+// color de fondo de cada sección
+const TINTE=["#f7c3c0","#fbcf95","#cfdc9f","#ecc596","#f2b3bd"];
 const CICO=["cd","pc","p750c","bsui","tfr"];
 chips.innerHTML=CATALOGO.map((c,i)=>`<button class="chip${i?"":" on"}" data-c="${slug(c.cat)}"><span class="ci">${ICONO(CICO[i])}</span>${esc(c.cat.replace(/ \(.*/,""))}</button>`).join("");
 // Una sola línea por producto. Los gustos van como puntitos de color y sus nombres se leen al elegir.
 const punto=(id,s)=>{const[a,b]=ARTE.tono(id,s);return `<i style="background:${b?`linear-gradient(180deg,${a} 50%,${b} 50%)`:a}"></i>`};
 const detalle=(i,c)=>i.t=="var"?`<small class="gst" aria-label="${i.v.length} gustos: ${esc(i.v.join(", "))}"><span class="pts" aria-hidden="true">${i.v.filter((_,k)=>i.v.length<6||k%2).map(s=>punto(i.id,s)).join("")}</span>${i.v.length} gustos</small>`:
  `<small>${i.enc?"Solo por encargue":i.t=="sab"?"Hasta "+i.max+" sabores":/\((.*)\)/.exec(c.cat)?.[1]||"Por unidad"}</small>`;
-const pintarMenu=()=>menu.innerHTML=CATALOGO.map(c=>`<section class="cat" id="${slug(c.cat)}"><h2>${esc(c.cat.replace(/ \(.*/,""))}</h2>${c.items.every(i=>i.ad)?`<p class="note catn">🛵 Con envío a domicilio, van junto con 1/4 kg o más, potes, postres o tortas.</p>`:""}<div class="grid">${c.items.map((i,k)=>`<div class="prod${CARTA.off.has("p|"+i.id)?" off":""}"><span class="ico" style="--fd:${-(k*0.9%3.6).toFixed(1)}s">${ICONO(i.id)}</span><div><b>${esc(i.n)}</b>${i.loc?`<span class="loc">🏪 Solo en el local</span>`:""}${CARTA.off.has("p|"+i.id)?`<span class="loc ago">Agotado</span>`:""}${detalle(i,c)}<span class="price">${$p(i.p)}</span></div><button class="add" data-id="${i.id}" aria-label="Agregar ${esc(i.n)}"${CARTA.off.has("p|"+i.id)?" disabled":""}>+</button></div>`).join("")}</div></section>`).join("");pintarMenu();
+const pintarMenu=()=>menu.innerHTML=CATALOGO.map((c,ci)=>`<section class="cat" id="${slug(c.cat)}" style="--tin:${TINTE[ci%TINTE.length]}"><h2>${esc(c.cat.replace(/ \(.*/,""))}</h2>${c.items.every(i=>i.ad)?`<p class="note catn">🛵 Con envío a domicilio, van junto con 1/4 kg o más, potes, postres o tortas.</p>`:""}<div class="grid">${c.items.map((i,k)=>`<div class="prod${CARTA.off.has("p|"+i.id)?" off":""}"><span class="ico" style="--fd:${-(k*0.9%3.6).toFixed(1)}s">${ICONO(i.id)}</span><div><b>${esc(i.n)}</b>${i.loc?`<span class="loc">🏪 Solo en el local</span>`:""}${CARTA.off.has("p|"+i.id)?`<span class="loc ago">Agotado</span>`:""}${detalle(i,c)}<span class="price">${$p(i.p)}</span></div><button class="add" data-id="${i.id}" aria-label="Agregar ${esc(i.n)}"${CARTA.off.has("p|"+i.id)?" disabled":""}>+</button></div>`).join("")}</div></section>`).join("");pintarMenu();
 chips.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;document.getElementById(b.dataset.c).scrollIntoView({behavior:"smooth"});};
 let secs=[...document.querySelectorAll("section.cat")];
 // aparecer al hacer scroll
@@ -152,11 +157,12 @@ function openPick(id,enPromo){pk=byId[id];sel=[];qty=1;
  pkT.textContent=enPromo?`Promo · ${pf.i+1} de ${pf.steps.length} · ${pk.n}`:pk.n+" · "+$m(pk.p);
  if(pk.t=="sab")pkB.innerHTML=VASO.html(pk)+`<p class="note" id="pkC"></p>`+Object.entries(SABORES).map(([f,l])=>`<div class="fam">${esc(f)}</div><div class="opts">${l.map(s=>`<button class="opt" data-s="${esc(s)}"><i style="--c:${colorDe(s)[0]}"></i>${esc(s)}</button>`).join("")}</div>`).join("");
  else{const a=ARTE.tiene(id);pkB.innerHTML=(a?ARTE.html(pk):"")+`<p class="note"${a?' id="pkC"':""}>Elegí una opción</p><div class="opts${a?" gustos":""}">${pk.v.map(s=>`<button class="opt" data-s="${esc(s)}">${a?ARTE.mini(id,s):""}<span>${esc(s.replace(/([^ ])\//g,(m,l)=>l=="c"?m:l+" / "))}</span></button>`).join("")}</div>`}
- refreshPick();pkB.scrollTop=0;if(!dPick.open)dPick.showModal();dPick.style.setProperty("--dh",dPick.querySelector(".dh").offsetHeight-1+"px")}
+ refreshPick();const abre=()=>{if(!dPick.open)dPick.showModal();pkB.scrollTop=0;dPick.style.setProperty("--dh",dPick.querySelector(".dh").offsetHeight-1+"px")};if(dPick.open||enPromo)abre();else crecer(id,abre)}
 function refreshPick(){
  pkB.querySelectorAll(".opt").forEach(b=>{const on=sel.includes(b.dataset.s);b.classList.toggle("on",on);const no=sinHay(b.dataset.s);b.classList.toggle("ago",no);b.title=no?"Agotado":"";b.disabled=no||pk.t=="sab"&&!on&&sel.length>=pk.max});
  const c=document.getElementById("pkC");if(c&&pk.t=="sab")c.textContent=`Elegí de 1 a ${pk.max} sabores · ${sel.length}/${pk.max}`;
  if(pk.t=="sab")VASO.pinta(sel);else ARTE.pinta(sel[0]);
+ luz(sel.length&&(pk.t=="sab"?colorDe(sel[sel.length-1])[0]:ARTE.tiene(pk.id)&&ARTE.tono(pk.id,sel[0])[0]));
  qv.textContent=qty;pkAdd.textContent=pf?(pf.i<pf.steps.length-1?"Siguiente →":"Agregar promo · "+$m(pf.it.p)):`Agregar · ${$m(pk.p*qty)}`;pkAdd.disabled=!sel.length;}
 pkB.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const s=b.dataset.s;
  if(pk.t=="var")sel=[s];else sel=sel.includes(s)?sel.filter(x=>x!=s):sel.length<pk.max?[...sel,s]:sel;refreshPick();};
@@ -178,7 +184,7 @@ const agotado=l=>{const o=CARTA.off,it=byId[l.id];
 // Una promo puede tener otro precio con envío (pe)
 const pz=it=>ent=="Envío a domicilio"&&it.pe||it.p;
 const total=()=>cart.reduce((a,l)=>a+pz(byId[l.id])*l.q,0);
-function renderCart(){const n=cart.reduce((a,l)=>a+l.q,0);bar.hidden=!n;barN.textContent=Date.now()<fl?"Agregado: "+flash:`Ver pedido · ${n} ${n==1?"producto":"productos"}`;barT.textContent=$m(total());
+function renderCart(){const n=cart.reduce((a,l)=>a+l.q,0);bar.hidden=!n;barN.textContent=Date.now()<fl?"Agregado: "+flash:`Ver pedido · ${n} ${n==1?"producto":"productos"}`;contar(barT,total());
  lines.innerHTML=cart.map((l,i)=>{const it=byId[l.id];const ag=agotado(l);return `<div class="ln${ag?" mal":""}"><div><b>${esc(it.n)}</b>${ag?`<span class="loc ago">Agotado</span>`:""}${it.loc?`<span class="loc">🏪 Solo en el local</span>`:""}<small>${esc(l.s.join(", "))}</small><span class="price">${$p(pz(it)*l.q)}${it.pe&&pz(it)==it.p?` <small>con envío ${$m(it.pe*l.q)}</small>`:""}</span></div><div class="step"><button data-m="${i}" aria-label="Menos">−</button><span>${l.q}</span><button data-p="${i}" aria-label="Más">+</button></div></div>`}).join("")||`<p class="note">Todavía no agregaste nada.</p>`;
  menu.querySelectorAll(".add").forEach(b=>{const n=cart.filter(l=>l.id==b.dataset.id).reduce((a,l)=>a+l.q,0);if(n)b.dataset.n=n;else delete b.dataset.n;b.closest(".prod").classList.toggle("has",!!n)});cTot.textContent=$m(total())+(cart.some(l=>byId[l.id].enc)?" + a consultar":"");upd();}
 lines.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.p)cart[b.dataset.p].q++;else{const i=+b.dataset.m;if(--cart[i].q<1)cart.splice(i,1)}save();renderCart();if(!cart.length)dCart.close()};
