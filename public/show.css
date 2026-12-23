@@ -97,7 +97,7 @@ main{padding-top:74px}
 #copaT{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:999px;background:#f3f0ddeb;color:#3c3d1c;font-weight:600;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;z-index:2;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #copaT.ver{animation:etiq 2.8s cubic-bezier(.2,.9,.3,1) both}@keyframes etiq{0%{opacity:0;translate:0 14px;scale:.9}12%,80%{opacity:1;translate:0 0;scale:1}100%{opacity:0;translate:0 -6px}}
 /* ---- letras: la misma familia del logo, en su versión gordita y suave ---- */
-h1,h2,h3,.price,.tot span:last-child,#barT,.frase,.precio b,.sol,.prt,.cnt b,#qv{font-family:Fraunces,Georgia,serif;font-weight:900;font-variation-settings:"SOFT" 100;font-variant-numeric:lining-nums tabular-nums}
+h1,h2,h3,.price,.tot span:last-child,#barT,.precio b,.sol,.prt,.cnt b,#qv{font-family:Fraunces,Georgia,serif;font-weight:900;font-variation-settings:"SOFT" 100;font-variant-numeric:lining-nums tabular-nums}
 section.cat h2{font-size:clamp(33px,9.4vw,46px);line-height:.98;letter-spacing:-.025em;margin:44px 0 16px;text-wrap:balance}
 .prod b{font-size:18px;font-weight:600;line-height:1.2;letter-spacing:-.005em}
 .prod .price{font-size:22px;line-height:1.1;margin-top:6px;letter-spacing:-.01em}.prod .price small{font:500 14px Jost,sans-serif}
@@ -134,7 +134,6 @@ section.cat h2::after{display:none}
 main{padding-bottom:70px}
 .pie{position:relative;background:#55562c;color:#f3f0dd;padding:26px 20px calc(130px + env(safe-area-inset-bottom));gap:18px}
 .ola{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:60px}.ola path{fill:#55562c}
-.frase{margin:0;font-size:clamp(40px,12.4vw,84px);line-height:.95;letter-spacing:-.03em}.frase span{display:block}.frase span+span{color:#f6d79e}
 .pie .ig{background:#f3f0dd;color:#3f401f;min-height:52px;padding:0 24px}.pie .note{color:#f3f0dd;margin:0}
 .pst{display:flex;justify-content:center;gap:4px}.pst svg{width:min(66px,17vw);aspect-ratio:1;fill:none;overflow:visible;filter:drop-shadow(0 0 1.5px #f3f0dd) drop-shadow(0 0 1.5px #f3f0dd);animation:brinca 2.4s ease-in-out infinite}
 .pst svg:nth-child(2){animation-delay:-.4s}.pst svg:nth-child(3){animation-delay:-.8s}.pst svg:nth-child(4){animation-delay:-1.2s}.pst svg:nth-child(5){animation-delay:-1.6s}
@@ -142,11 +141,17 @@ main{padding-bottom:70px}
 /* animaciones atadas al scroll: corren en la placa de video (iOS 26 y Chrome); en el resto queda quieto */
 @media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){
  section.cat::before{animation:mancha linear both;animation-timeline:view()}
- .frase span{animation:entraI linear both;animation-timeline:view();animation-range:entry 0% cover 22%}.frase span+span{animation-name:entraD}
  .con3d .logo,.con3d #gorro{animation:sube2 linear both;animation-timeline:scroll();animation-range:0 420px}
 }}
 @keyframes mancha{from{translate:0 110px;rotate:-28deg;scale:.75}to{translate:0 -90px;rotate:36deg;scale:1.15}}
-@keyframes entraI{from{translate:-38% 0;opacity:0}}@keyframes entraD{from{translate:38% 0;opacity:0}}
 @keyframes sube2{to{translate:0 90px;opacity:0}}
 @media(prefers-reduced-motion:reduce){.pst svg{animation:none}#copaT.ver{animation-timing-function:step-end}}
 html{overflow-x:clip}
+/* ---- promo del día: ventana y tarjeta arriba de la carta ---- */
+dialog.pr{margin:auto;width:min(93vw,410px);max-height:96svh;border-radius:34px;overflow:auto;scrollbar-width:none;background:none;box-shadow:0 40px 70px -24px #000c}
+dialog.pr::backdrop{background:#20210fa6;-webkit-backdrop-filter:blur(9px) saturate(1.3);backdrop-filter:blur(9px) saturate(1.3)}
+dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.4,.5,1)}@keyframes prIn{from{transform:translateY(60px) scale(.8) rotate(-4deg);opacity:0}}
+.prx{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#0000002e;color:#fff;font-size:18px;z-index:3}
+#prBan{position:relative;display:flex;align-items:center;gap:14px;width:100%;margin:20px 0 0;padding:12px 18px 12px 12px;min-height:116px;border:0;border-radius:28px;text-align:left;color:var(--pf);background:radial-gradient(130px at 62px 50%,var(--pl),transparent),var(--pb);box-shadow:inset 0 1px 0 #ffffff45,0 20px 28px -20px #3f401f}
+#prBan .p-arte{--h:96px;flex:none;width:92px}#prBan>span{flex:1}#prBan small{display:block;font-weight:600;font-size:14px}#prBan b{display:block;font:900 23px/1.02 Fraunces,serif;font-variation-settings:"SOFT" 100;letter-spacing:-.015em;margin:2px 0 5px}#prBan .price{color:var(--pa);font-size:23px;line-height:1}
+@media(prefers-reduced-motion:reduce){dialog.pr[open],#prBan *{animation:none!important}}

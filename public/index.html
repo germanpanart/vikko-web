@@ -27,27 +27,8 @@ dialog.ty[open]{animation:tyIn .45s cubic-bezier(.2,.9,.25,1)}@keyframes tyIn{fr
 .ci svg{width:30px;height:30px;fill:none}.ci .st{stroke:var(--rasp);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.ci .cr{fill:var(--cr,#f6ead0)}.ci .ac{fill:var(--ac,#d9a766)}.ci .wh{fill:var(--wh,#fffdf4)}
 .chip.on .ci{background:#f3f0dd}
 section.cat{scroll-margin-top:84px}section.cat:first-child h2{margin-top:22px}
-dialog.pr{margin:auto;width:min(92vw,400px);border-radius:26px;overflow:hidden;background:#55562c url(/grain.png);background-size:160px;color:#f3f0dd;text-align:center;box-shadow:0 30px 60px -20px #000a;position:relative}
-dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop{background:#2b2c1599;backdrop-filter:blur(2px)}
-@keyframes prIn{from{transform:scale(.7) rotate(-4deg);opacity:0}}
-.prx{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:#3f401f88;color:#f3f0dd;font-size:20px;z-index:2}
-.cinta{background:#d9a766;color:#3f401f;font:700 15px Jost,sans-serif;letter-spacing:.18em;padding:8px 0;overflow:hidden;white-space:nowrap}
-.cinta span{display:inline-block;animation:corre 14s linear infinite}@keyframes corre{to{transform:translateX(-50%)}}
-.prb,.tyb{outline:none}.prb{position:relative;padding:18px 22px 22px}
-.sol{font:700 44px/1 Fraunces,serif;color:#fff;text-shadow:0 3px 0 #3f401f;animation:lat 1.2s ease-in-out infinite;margin:6px 0 8px}
-@keyframes lat{50%{transform:scale(1.06)}}
-.prt{font:700 26px/1.15 Fraunces,serif;margin:12px 0 6px}.prd{font-size:16px;opacity:.9;margin:0 0 10px}
-.precio{display:flex;justify-content:center;align-items:baseline;gap:12px;margin-bottom:14px}.precio s{opacity:.6;font-size:19px}.precio b{font:700 40px Fraunces,serif;color:#f6d79e}
-.cnt{display:flex;justify-content:center;gap:8px;margin:6px 0 4px}.cnt div{background:#f3f0dd;color:#3f401f;border-radius:14px;width:76px;padding:8px 0 6px;box-shadow:0 6px 0 #3f401f}
-.cnt b{display:block;font:700 34px/1 Fraunces,serif;font-variant-numeric:tabular-nums}.cnt small{font:600 11px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
-.cl{font-size:14px;opacity:.85;margin:12px 0 16px}
-.prgo{width:100%;min-height:56px;border:0;border-radius:16px;background:#f3f0dd;color:#3f401f;font:700 19px Jost,sans-serif;animation:lat 1.6s ease-in-out infinite}
-.prno{background:none;border:0;color:#f3f0dd;text-decoration:underline;margin-top:10px;font-size:15px;opacity:.85;min-height:40px}
-.ico2{width:96px;height:96px;margin:4px auto 0;border-radius:28px;background:#f3f0dd;display:grid;place-items:center;transform:rotate(-6deg)}
-.ico2 svg{width:84px;height:84px;fill:none}.ico2 .st{stroke:#55562c;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ico2 .cr{fill:var(--cr,#f6ead0)}.ico2 .ac{fill:var(--ac,#d9a766)}.ico2 .wh{fill:var(--wh,#fffdf4)}
-.spark{position:absolute;font-size:22px;animation:tw 1.4s ease-in-out infinite}@keyframes tw{50%{opacity:.2;transform:scale(.6)}}
 .chips .chip.prchip{background:#d9a766;border-color:#b07a35;color:#3f401f;padding:6px 16px;animation:lat 1.6s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.sol,.prgo,.cinta span,.spark,.prchip{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.prchip{animation:none!important}}
 .loc{display:inline-block;font-size:12px;font-weight:700;color:#7a4f17;background:#f3dfbf;border-radius:999px;padding:1px 9px;margin:3px 0 1px}
 .seg .opt.bloq{opacity:.45;text-decoration:line-through;cursor:not-allowed}#fR{grid-template-columns:repeat(3,minmax(0,1fr))}#fT{font-size:20px;text-align:center}
 .prod.off .ico,.prod.off .price{opacity:.45}.prod.off .add{opacity:.35;cursor:not-allowed}.loc.ago{color:#8a2f1c;background:#f7e2d6}.opt.ago{text-decoration:line-through}
@@ -57,7 +38,7 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 .ln.mal{background-color:#f7e2d6;border-radius:12px;padding-left:12px;padding-right:6px;box-shadow:inset 3px 0 0 #b5502f}
 #sendWarn{font-weight:600}
 .warn{background:var(--rasp2);border-radius:14px;padding:12px 14px;font-weight:700}</style>
-<link rel="stylesheet" href="/grain.css"><link rel="stylesheet" href="/show.css">
+<link rel="stylesheet" href="/grain.css"><link rel="stylesheet" href="/show.css"><link rel="stylesheet" href="/promo.css">
 <link rel="icon" href="/img/icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/img/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#55562c"><meta name="color-scheme" content="light">
@@ -69,9 +50,9 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 <meta property="og:image" content="https://pedidos.heladeriavikko.workers.dev/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_AR"><meta name="twitter:card" content="summary_large_image"></head><body>
 <header class="hero con3d" id="hero"><h1 class="logo" role="img" aria-label="Vikko Heladería" style="pointer-events:none"></h1><svg id="gorro" viewBox="0 0 64 52" hidden aria-hidden="true"><path d="M8 38C10 16 26 4 42 8c10 3 14 12 15 24-5-6-9-8-13-7 3 5 4 9 4 13z" fill="#c8202f" stroke="#7e1420" stroke-width="2" stroke-linejoin="round"/><rect x="3" y="35" width="50" height="13" rx="6.5" fill="#fffdf4" stroke="#d8d3b8" stroke-width="1.5"/><circle cx="57" cy="35" r="6.5" fill="#fffdf4" stroke="#d8d3b8" stroke-width="1.5"/></svg><svg id="gota" aria-hidden="true"><path/></svg><div class="piso" aria-hidden="true"></div><canvas id="copa" aria-hidden="true"></canvas><div id="stk" aria-hidden="true"></div><p id="copaT" aria-hidden="true"></p></header>
-<main><section id="cerr" hidden></section><nav class="chips" id="chips"></nav><div id="menu"></div></main>
+<main><section id="cerr" hidden></section><nav class="chips" id="chips"></nav><button id="prBan" hidden></button><div id="menu"></div></main>
 <footer class="pie"><svg class="ola" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V34c28-26 62-30 98-12s66 20 102 2 62-28 98-14 58 26 92 8v42z"/></svg>
-<div class="pst" id="pst" aria-hidden="true"></div><p class="frase"><span>Pequeños helados,</span> <span>grandes momentos</span></p><a class="ig" href="https://www.instagram.com/vikko.heladeria/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><path d="M17 7h.01" stroke-linecap="round" stroke-width="3"/></svg>@vikko.heladeria</a><p class="note">📍 <a href="https://www.google.com/maps/search/?api=1&amp;query=Antonio+Mentruyt+1694+Banfield" target="_blank" rel="noopener">Antonio Mentruyt 1694, Banfield</a></p></footer>
+<div class="pst" id="pst" aria-hidden="true"></div><a class="ig" href="https://www.instagram.com/vikko.heladeria/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><path d="M17 7h.01" stroke-linecap="round" stroke-width="3"/></svg>@vikko.heladeria</a><p class="note">📍 <a href="https://www.google.com/maps/search/?api=1&amp;query=Antonio+Mentruyt+1694+Banfield" target="_blank" rel="noopener">Antonio Mentruyt 1694, Banfield</a></p></footer>
 <div class="bar" id="bar" hidden><button id="openCart"><span id="barN"></span><span id="barT"></span></button></div>
 <dialog id="dPick"><div class="dh"><h3 id="pkT"></h3><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="db" id="pkB"></div>
 <div class="df"><div style="display:flex;gap:10px;align-items:center"><div class="step"><button id="qm" aria-label="Menos">−</button><span id="qv">1</span><button id="qp" aria-label="Más">+</button></div><button class="big" id="pkAdd" style="flex:1"></button></div></div></dialog>
@@ -90,15 +71,7 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 <div class="pay"><div><small>Alias</small><button class="sm opt" data-copy="pAlias">Copiar</button><b id="pAlias"></b></div><div><small>CBU</small><button class="sm opt" data-copy="pCbu">Copiar</button><b id="pCbu"></b></div></div>
 <p class="warn">Recordá que el pedido se confirma una vez que compartís el comprobante de pago por WhatsApp.</p>
 </div><div class="df"><a class="big wa" id="send" target="_blank" rel="noopener">Entendido, enviar pedido por WhatsApp</a></div></dialog>
-<dialog id="dPromo" class="pr"><button class="prx" id="prX" aria-label="Cerrar">✕</button>
-<div class="cinta" aria-hidden="true"><span id="prCinta"></span></div><div class="prb" tabindex="-1" autofocus>
-<span class="spark" style="left:22px;top:70px">✦</span><span class="spark" style="right:26px;top:120px;animation-delay:.5s">✦</span>
-<div class="sol">¡SOLO POR HOY!</div><div class="ico2" id="prIco"></div>
-<div class="prt" id="prTit"></div><p class="prd" id="prDes"></p>
-<div class="precio"><s id="prOld"></s><b id="prNew"></b></div><p class="prd" id="prEnv" hidden></p>
-<div class="cnt"><div><b id="prH">00</b><small>horas</small></div><div><b id="prM">00</b><small>min</small></div><div><b id="prS">00</b><small>seg</small></div></div>
-<p class="cl">Termina hoy a las 00:00 h</p>
-<button class="prgo" id="prGo">¡La quiero! 🍦</button><br><button class="prno" id="prNo">No, gracias</button></div></dialog>
+<dialog id="dPromo" class="pr" aria-labelledby="prTit"><button class="prx" id="prX" aria-label="Cerrar">✕</button><div class="p-af" id="prAf" tabindex="-1" autofocus></div></dialog>
 <dialog id="dTy" class="ty"><div class="tyf" id="tyF" aria-hidden="true"></div><div class="tyb" tabindex="-1" autofocus>
 <div class="tyi" id="tyI"></div><h3 id="tyT">¡Gracias!</h3>
 <p id="tyP"></p>
@@ -109,6 +82,7 @@ dialog.pr[open]{animation:prIn .6s cubic-bezier(.3,1.5,.5,1)}dialog.pr::backdrop
 <script src="/icons.js"></script>
 <script src="/config.js"></script>
 <script src="/carta.js"></script>
+<script src="/promo.js"></script>
 <script src="/show.js"></script>
 <script src="/copa.js"></script>
 <script>
@@ -228,11 +202,12 @@ const avisoCerrado=()=>{const a=cuandoAbre(Date.now());return"Ahora no estamos t
 let revisando=false,cambio="";
 function upd(){chequearEnvio();const now=Date.now(),cerrado=!abierto(now),tipo=ent=="Envío a domicilio"?"envio":"retiro";
  // Con el local cerrado, la web también: solo se ve cuándo abre
- cerr.hidden=!cerrado;chips.hidden=menu.hidden=cerrado;bar.hidden=cerrado||!cart.length;
+ cerr.hidden=!cerrado;chips.hidden=menu.hidden=cerrado;prBan.hidden=cerrado||!promo;bar.hidden=cerrado||!cart.length;
  if(cerrado){const a=cuandoAbre(now);cerr.innerHTML=`<h2>🌙 Estamos cerrados</h2><p>${a?"Abrimos "+a+".":"Volvé a probar más tarde."}</p><dl>${resumenHorario().map(([d,h])=>`<div><dt>${d}</dt><dd>${h}</dd></div>`).join("")}</dl>`}
  let w="";if(!cart.length)w="Agregá algo al pedido.";else if(cerrado)w=avisoCerrado();else if(!toma(now,tipo))w=tipo=="envio"?"Los envíos de hoy se tomaban hasta las "+horaAR(limite(now,tipo))+" h. Todavía podés pedir para retirar en el local.":"Ya no tomamos pedidos para retirar. Todavía podés pedir con envío a domicilio.";else if(cart.some(agotado))w="Sacá del pedido lo que figura agotado para seguir.";else if(!fN.value.trim())w="Poné tu nombre para enviar.";else if(!telOk())w="Poné tu WhatsApp para enviar.";else if(ent=="Retiro en el local"&&!retOk())w=retMal();else if(ent=="Envío a domicilio"&&!fD.value.trim())w="Falta la dirección de envío.";
  sendWarn.textContent=w||cambio;conf.disabled=!!w||revisando;conf.textContent=revisando?"Revisando…":"Confirmar pedido";send.href="https://wa.me/"+WA_NUMERO+"?text="+encodeURIComponent(msg());}
 pAlias.textContent=ALIAS||"(pendiente)";pCbu.textContent=CBU||"(pendiente)";
+let promo=null,prT=0;
 // Trae la carta de la base. Si algo cambió, redibuja precios y agotados.
 async function actualizarCarta(){let f;try{f=await traerCarta()}catch(e){return}
  if(aplicarCarta(f)){try{localStorage.setItem("vk_carta",JSON.stringify(f))}catch(e){}pintarMenu();secs=[...document.querySelectorAll("section.cat")];renderCart()}}
@@ -246,33 +221,26 @@ conf.onclick=async()=>{const antes=total();cambio="";revisando=true;upd();await 
 dPay.onclick=async e=>{if(e.target==dPay){dPay.close();return}const b=e.target.closest("[data-copy]");if(!b)return;const t=document.getElementById(b.dataset.copy).textContent;
  try{await navigator.clipboard.writeText(t);b.textContent="Copiado ✓"}catch(er){const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.copy));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent="Seleccionado"}setTimeout(()=>b.textContent="Copiar",2000)};
 // promoción del día
-const PICO={pote:"kg14",cono:"cd",palito:"pc",torta:"tfr",postre:"bsui"};
-let promo=null,prT=0;
-function cuenta(){const fin=new Date(hoyAR()+"T03:00:00Z").getTime()+864e5,r=Math.max(0,fin-Date.now());
- if(!r){dPromo.close();return}const z=n=>String(n).padStart(2,"0");
- prH.textContent=z(Math.floor(r/36e5));prM.textContent=z(Math.floor(r/6e4)%60);prS.textContent=z(Math.floor(r/1e3)%60)}
+function cuenta(){const t=PROMO.falta();if(!t.r){dPromo.close();return}prH.textContent=t.h;prM.textContent=t.m;prS.textContent=t.s}
+function verPromo(){cuenta();clearInterval(prT);prT=setInterval(cuenta,1000);dPromo.showModal();dPromo.scrollTop=0}
 async function cargarPromo(){if(!SUPABASE_URL||!SUPABASE_KEY)return;
  try{const r=await fetch(SUPABASE_URL+"/rest/v1/promos?select=id,title,descr,price,old_price,icon,items&active=eq.true&day=eq."+hoyAR()+"&order=created_at.desc&limit=1",{headers:{apikey:SUPABASE_KEY}});
-  if(!r.ok)return;const[p]=await r.json();if(!p)return;await cartaLista;const inc0=(Array.isArray(p.items)?p.items:[]).filter(x=>byId[x.id]);if(inc0.some(x=>CARTA.off.has("p|"+x.id)))return;promo=p;
-  const loc=inc0.some(x=>byId[x.id].loc)?1:0;
-  // {id:"envio",p} dentro de items es el precio con envío, no un producto
-  const pe=loc?0:+(p.items||[]).find(x=>x.id=="envio")?.p||0;
+  if(!r.ok)return;const[p]=await r.json();if(!p)return;await cartaLista;const{inc:inc0,loc,pe,estilo}=PROMO.leer(p,byId);if(inc0.some(x=>CARTA.off.has("p|"+x.id)))return;promo=p;
   const id="promo-"+p.id;byId[id]={id,n:"PROMO · "+p.title,p:+p.price||0,pe,loc,pr:{n:"PROMO · "+p.title,p:+p.price||0,pe,day:hoyAR(),loc,inc:inc0.map(x=>x.id)}};
-  prTit.textContent=p.title;const inc=inc0.map(x=>(+x.q||1)+" × "+byId[x.id].n).join(" + ");prDes.textContent=[p.descr||(inc?"Incluye "+inc:""),loc?"🏪 Se retira en el local.":""].filter(Boolean).join(" ");prDes.hidden=!prDes.textContent;
-  prOld.textContent=p.old_price?$m(p.old_price):"";prOld.hidden=!p.old_price;prNew.textContent=p.price?$m(p.price):"";prEnv.textContent=pe?"Con envío a domicilio: "+$m(pe):"";prEnv.hidden=!pe;
-  prIco.innerHTML=ICONO(PICO[p.icon]||"kg14");prCinta.textContent="★ SOLO POR HOY ★ PROMO VIKKO ".repeat(10);
+  prAf.className="p-af p-"+estilo;prAf.innerHTML=PROMO.html(p,byId,true);prNo.onclick=cerrarPromo;prGo.onclick=quiero;
+  prBan.className="p-"+estilo;prBan.innerHTML=PROMO.arte(inc0.slice(0,1).map(x=>({...x,q:1,g:0})),p.icon)+`<span><small>Promo de hoy</small><b>${esc(p.title)}</b><span class="price">${p.price?$m(p.price):"Ver"}</span></span>`;prBan.hidden=!abierto(Date.now());prBan.onclick=verPromo;
   promoChip(p);
-  if(abierto(Date.now())&&sessionStorage.getItem("vk_promo_visto")!=p.id){cuenta();clearInterval(prT);prT=setInterval(cuenta,1000);dPromo.showModal()}
+  if(abierto(Date.now())&&sessionStorage.getItem("vk_promo_visto")!=p.id){await Promise.race([Promise.all([...prAf.querySelectorAll("img")].map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,900))]);if(!document.querySelector("dialog[open]"))verPromo()}
  }catch(e){}}
 function promoChip(p){if(document.getElementById("prChip"))return;chips.insertAdjacentHTML("afterbegin",`<button class="chip prchip" id="prChip">🔥 Promo de hoy</button>`);
- prChip.onclick=e=>{e.stopPropagation();cuenta();clearInterval(prT);prT=setInterval(cuenta,1000);dPromo.showModal()}}
+ prChip.onclick=e=>{e.stopPropagation();verPromo()}}
 const cerrarPromo=()=>{if(promo)sessionStorage.setItem("vk_promo_visto",promo.id);clearInterval(prT);dPromo.close()};
-prX.onclick=prNo.onclick=cerrarPromo;
-prGo.onclick=()=>{cerrarPromo();const it=byId["promo-"+promo.id],inc=Array.isArray(promo.items)?promo.items:[];
+prX.onclick=cerrarPromo;
+function quiero(){cerrarPromo();const it=byId["promo-"+promo.id],inc=Array.isArray(promo.items)?promo.items:[];
  const steps=inc.flatMap(({id,q})=>byId[id]&&byId[id].t?Array(Math.min(+q||1,10)).fill(id):[]);
  const fijos=inc.filter(({id})=>byId[id]&&!byId[id].t).map(({id,q})=>(+q||1)+"x "+byId[id].n);
  if(!steps.length){addLine(it,fijos,1);return}
- pf={it,steps,i:0,picks:fijos};promoPaso()};
+ pf={it,steps,i:0,picks:fijos};promoPaso()}
 dPromo.addEventListener("cancel",()=>{if(promo)sessionStorage.setItem("vk_promo_visto",promo.id)});
 cargarPromo();
 // Gorrito del logo, como en Instagram: del 1 de diciembre al 6 de enero
