@@ -126,7 +126,7 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
  <label for="dia">Día</label><input type="date" id="dia">
  <div class="k" id="kpi"></div>
  <div class="bloq"><div class="card ancho"><h3>Ventas por hora</h3><div id="byHora"></div></div><div class="card"><h3>Por forma de pago</h3><div id="byPay"></div>
- </div><div class="card"><h3>Por origen</h3><div id="byOrig"></div></div>
+ </div><div class="card"><h3>Por origen</h3><div id="byOrig"></div></div><div class="card ancho" id="folC" hidden><h3>Lo que trajo el folleto</h3><p id="folN" style="margin:0"></p></div>
  <div class="card ancho"><h3>Productos vendidos</h3><div id="byProd"></div></div></div>
  <button class="big" id="copy" style="margin-top:16px">Copiar resumen del día</button><p class="note" id="copyMsg"></p>
  <button class="del" id="vaciar">Borrar todos los pedidos de este día</button>
@@ -169,7 +169,7 @@ async function traerAyer(){const a=new Date();a.setDate(a.getDate()-1);
 async function refrescar(){if(!logueado)return;
  if(today()!=hoy){if(dia.value==hoy)dia.value=today();hoy=today();hoyTxt.textContent=new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"numeric"}).replace(",","").replace("-","/")}
  recargarCarta();
- try{[todayDocs,ayerDocs]=await Promise.all([traer(today()),traerAyer()]);renderList();dayDocs=dia.value==today()?todayDocs:await traer(dia.value);renderCierre();note("")}
+ try{[todayDocs,ayerDocs]=await Promise.all([traer(today()),traerAyer()]);renderList();dayDocs=dia.value==today()?todayDocs:await traer(dia.value);renderCierre();traerFolleto();note("")}
  catch(e){note(/fetch|network/i.test(e.message)?"Sin conexión. Revisá internet.":"Error de la base: "+e.message)}}
 let rt=0;const pedir=()=>{clearTimeout(rt);rt=setTimeout(refrescar,250)};
 function setDay(d){dia.value=d;refrescar()}
@@ -213,7 +213,7 @@ salir.onclick=()=>sb.auth.signOut();
 // parse WhatsApp
 function parse(t){const o={items:[],origin:"WhatsApp"};
  for(let l of t.split(/\r?\n/)){l=l.replace(/^\[.*?\]\s*[^:]*:\s*/,"");let m;
-  if(m=l.match(/(VK-[A-Z0-9]+)/)){o.code=m[1];continue}
+  if(m=l.match(/(V[KF]-[A-Z0-9]+)/)){o.code=m[1];continue}
   if(/^\s*↳/.test(l)){const it=o.items[o.items.length-1];if(it){const d=l.replace(/^\s*↳\s*/,"").trim();it.d=it.d?d+" · "+it.d:d}continue}
   l=l.replace(/[*_]/g,"").replace(/^[^\p{L}\p{N}]+/u,"").trim();
   if(m=l.match(/^(\d+)\s*x\s+(.+?)\s*(?:=|—|·)\s*(?:\$\s*([\d.,]+)|a consultar)(.*)$/i)){let name=m[2],det="";const enc=/encargue/i.test(l);const p=name.match(/^(.*?)\s*\((.*)\)$/);if(p){name=p[1];det=p[2]}o.items.push({q:+m[1],n:name,d:det+(enc?(det?" · ":"")+"por encargue":""),sub:+(m[3]||"0").replace(/[.,]/g,"")})}
@@ -397,9 +397,14 @@ list.onclick=async e=>{const g=e.target.closest("[data-sig]");if(g){const o=todo
 // cierre
 const bars=(el,obj,cls="")=>{const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...e.map(x=>x[1]));el.innerHTML=e.length?e.map(([k,v])=>`<div class="row ${cls}"><span>${esc(k)}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><b>${$m(v)}</b></div>`).join(""):`<p class="note">Sin ventas.</p>`};
 let resumen="";
+// Pedidos que llegaron por el QR del folleto (código VF-), de todos los días
+const esFolleto=d=>/^VF-/.test(d.code||"");
+async function traerFolleto(){try{const{data,error}=await sb.from("orders").select("total,status,created_at").like("code","VF-%").order("created_at",{ascending:false});if(error||!data)return;
+ const ok=data.filter(d=>d.status!="Cancelado");folC.hidden=!ok.length;if(!ok.length)return;
+ folN.innerHTML=`<b>${ok.length} ${ok.length==1?"pedido":"pedidos"} · ${$m(ok.reduce((a,d)=>a+(+d.total||0),0))}</b><br><span class="note">Desde el ${new Date(ok[ok.length-1].created_at).toLocaleDateString("es-AR",{timeZone:"America/Argentina/Buenos_Aires",day:"numeric",month:"long"})}, sin contar cancelados.</span>`}catch(e){}}
 function renderCierre(){const ok=dayDocs.filter(d=>d.status!="Cancelado");const tot=ok.reduce((a,d)=>a+(+d.total||0),0);
  const cob=ok.filter(d=>d.paid).reduce((a,d)=>a+(+d.total||0),0);const pay={},org={},prod={},pq={};
- ok.forEach(d=>{pay[d.pay||"Efectivo"]=(pay[d.pay||"Efectivo"]||0)+(+d.total||0);org[d.origin]=(org[d.origin]||0)+(+d.total||0);(d.items||[]).forEach(i=>{prod[i.n]=(prod[i.n]||0)+(+i.sub||0);pq[i.n]=(pq[i.n]||0)+(+i.q||0)})});
+ ok.forEach(d=>{pay[d.pay||"Efectivo"]=(pay[d.pay||"Efectivo"]||0)+(+d.total||0);const og=esFolleto(d)?"Web (folleto)":d.origin;org[og]=(org[og]||0)+(+d.total||0);(d.items||[]).forEach(i=>{prod[i.n]=(prod[i.n]||0)+(+i.sub||0);pq[i.n]=(pq[i.n]||0)+(+i.q||0)})});
  kpi.innerHTML=`<div class="hero"><span>Total vendido</span><b>${$m(tot)}</b></div><div><span>Pedidos</span><b>${ok.length}</b></div><div><span>Cobrado</span><b>${$m(cob)}</b></div><div><span>Falta cobrar</span><b>${$m(tot-cob)}</b></div>`;
  byHora.innerHTML=TAB.horas(ok);bars(byPay,pay);bars(byOrig,org,"m");
  const pr={};Object.keys(prod).forEach(k=>pr[pq[k]+"x "+k]=prod[k]);bars(byProd,pr);
