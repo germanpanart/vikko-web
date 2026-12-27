@@ -43,3 +43,8 @@ input,select,textarea{border-radius:16px;min-height:50px}label{font-weight:600}
 @media(min-width:860px){#prF:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0 28px;align-items:start}.pvista{display:block;position:sticky;top:78px;grid-row:1/3;grid-column:2}.pbar{grid-column:1;margin:0;border-radius:26px;grid-template-columns:minmax(0,1fr)}#prVer{display:none}
  #prActiva:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:start}}
 @media(prefers-reduced-motion:reduce){.tira>button,.ptile,.estilos i{transition:none}}
+/* Las mismas fotos que ve el cliente, en el lugar del dibujo */
+.dib img{display:block;object-fit:contain}.dib img.pl{object-fit:cover;border-radius:12px}
+.tile .dib img{width:46px;height:46px;margin:0 -4px}.tile .dib img.pl{width:40px;height:40px;margin:0 -1px}
+.ptile .dib img{width:56px;height:56px;margin:-2px auto 2px}.ptile .dib img.pl{width:52px;height:52px;margin:0 auto 4px}
+.pli .dib img{width:44px;height:44px}

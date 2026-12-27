@@ -40,7 +40,7 @@ section.cat{scroll-margin-top:84px}section.cat:first-child h2{margin-top:22px}
 #sendWarn{font-weight:600}
 .warn{background:var(--rasp2);border-radius:14px;padding:12px 14px;font-weight:700}
 .muestra{position:fixed;margin:0;z-index:9;top:0;left:50%;transform:translateX(-50%);padding:calc(3px + env(safe-area-inset-top)) 14px 4px;border-radius:0 0 12px 12px;background:#fffdf4;color:#3f401f;font-weight:600;font-size:.78rem;white-space:nowrap;box-shadow:0 4px 14px #0004;pointer-events:none}</style>
-<link rel="stylesheet" href="/grain.css"><link rel="stylesheet" href="/show.css"><link rel="stylesheet" href="/promo.css"><link rel="stylesheet" href="/flujo.css">
+<link rel="stylesheet" href="/grain.css"><link rel="stylesheet" href="/show.css"><link rel="stylesheet" href="/promo.css"><link rel="stylesheet" href="/flujo.css"><link rel="stylesheet" href="/fotos.css">
 <link rel="icon" href="/img/icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/img/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#55562c"><meta name="color-scheme" content="light">
@@ -91,6 +91,7 @@ section.cat{scroll-margin-top:84px}section.cat:first-child h2{margin-top:22px}
 <script src="/show.js"></script>
 <script src="/copa.js"></script>
 <script src="/seguimiento.js"></script>
+<script src="/fotos.js"></script>
 <script>
 // Número de WhatsApp de la heladería, con código de país y sin "+" ni espacios. Ej: 5491123456789
 const WA_NUMERO="5491157648698";
@@ -120,7 +121,7 @@ chips.innerHTML=CATALOGO.map((c,i)=>`<button class="chip${i?"":" on"}" data-c="$
 const punto=(id,s)=>{const[a,b]=ARTE.tono(id,s);return `<i style="background:${b?`linear-gradient(180deg,${a} 50%,${b} 50%)`:a}"></i>`};
 const detalle=(i,c)=>i.t=="var"?`<small class="gst" aria-label="${i.v.length} gustos: ${esc(i.v.join(", "))}"><span class="pts" aria-hidden="true">${i.v.filter((_,k)=>i.v.length<6||k%2).map(s=>punto(i.id,s)).join("")}</span>${i.v.length} gustos</small>`:
  `<small>${i.enc?"Solo por encargue":i.t=="sab"?"Hasta "+i.max+" sabores":/\((.*)\)/.exec(c.cat)?.[1]||"Por unidad"}</small>`;
-const pintarMenu=()=>menu.innerHTML=CATALOGO.map((c,ci)=>`<section class="cat" id="${slug(c.cat)}" style="--tin:${TINTE[ci%TINTE.length]}"><h2>${esc(c.cat.replace(/ \(.*/,""))}</h2>${c.items.every(i=>i.ad)?`<p class="note catn">${UI("moto")}Con envío a domicilio, van junto con 1/4 kg o más, potes, postres o tortas.</p>`:""}<div class="grid">${c.items.map((i,k)=>`<div class="prod${CARTA.off.has("p|"+i.id)?" off":""}"><span class="ico" style="--fd:${-(k*0.9%3.6).toFixed(1)}s">${ICONO(i.id)}</span><div><b>${esc(i.n)}</b>${i.loc?`<span class="loc">${UI("local")}Solo en el local</span>`:""}${CARTA.off.has("p|"+i.id)?`<span class="loc ago">Agotado</span>`:""}${detalle(i,c)}<span class="price">${$p(i.p)}</span></div><button class="add" data-id="${i.id}" aria-label="Agregar ${esc(i.n)}"${CARTA.off.has("p|"+i.id)?" disabled":""}>+</button></div>`).join("")}</div></section>`).join("");pintarMenu();
+const pintarMenu=()=>menu.innerHTML=CATALOGO.map((c,ci)=>`<section class="cat" id="${slug(c.cat)}" style="--tin:${TINTE[ci%TINTE.length]}"><h2>${esc(c.cat.replace(/ \(.*/,""))}</h2>${FOTOS.tapa(ci)}${c.items.every(i=>i.ad)?`<p class="note catn">${UI("moto")}Con envío a domicilio, van junto con 1/4 kg o más, potes, postres o tortas.</p>`:""}<div class="grid">${c.items.map((i,k)=>`<div class="prod${CARTA.off.has("p|"+i.id)?" off":""}">${FOTOS.ico(i.id,esc(i.n),`--fd:${-(k*0.9%3.6).toFixed(1)}s`)}<div><b>${esc(i.n)}</b>${i.loc?`<span class="loc">${UI("local")}Solo en el local</span>`:""}${CARTA.off.has("p|"+i.id)?`<span class="loc ago">Agotado</span>`:""}${detalle(i,c)}<span class="price">${$p(i.p)}</span></div><button class="add" data-id="${i.id}" aria-label="Agregar ${esc(i.n)}"${CARTA.off.has("p|"+i.id)?" disabled":""}>+</button></div>`).join("")}</div></section>`).join("");pintarMenu();
 chips.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;document.getElementById(b.dataset.c).scrollIntoView({behavior:"smooth"});};
 let secs=[...document.querySelectorAll("section.cat")];
 // aparecer al hacer scroll
@@ -140,7 +141,7 @@ function openPick(id,enPromo){pk=byId[id];sel=[];qty=1;
  if(!pk.t){addLine(pk,[],1);return}
  qm.parentElement.style.display=enPromo?"none":"";
  pkT.textContent=enPromo?`Promo · ${pf.i+1} de ${pf.steps.length} · ${pk.n}`:pk.n+" · "+$m(pk.p);
- if(pk.t=="sab")pkB.innerHTML=VASO.html(pk)+`<div class="fams"><p class="note" id="pkC"></p><nav>${Object.keys(SABORES).map((f,i)=>`<button type="button" data-f="${i}"${i?"":' class="on"'}>${esc(f)}</button>`).join("")}</nav></div>`+Object.entries(SABORES).map(([f,l],i)=>`<div class="fam" id="fam${i}">${esc(f)}</div><div class="opts sab">${l.map(s=>{const[a,b]=colorDe(s);return`<button class="opt" data-s="${esc(s)}"><i style="--c:${a};--t:${b||a}"></i><span>${esc(s)}</span></button>`}).join("")}</div>`).join("");
+ if(pk.t=="sab")pkB.innerHTML=VASO.html(pk)+`<div class="fams"><p class="note" id="pkC"></p><nav>${Object.keys(SABORES).map((f,i)=>`<button type="button" data-f="${i}"${i?"":' class="on"'}>${esc(f)}</button>`).join("")}</nav></div>`+Object.entries(SABORES).map(([f,l],i)=>`<div class="fam ff" id="fam${i}">${FOTOS.familia(i)}<span>${esc(f)}</span></div><div class="opts sab">${l.map(s=>{const[a,b]=colorDe(s);return`<button class="opt" data-s="${esc(s)}"><i style="--c:${a};--t:${b||a}"></i><span>${esc(s)}</span></button>`}).join("")}</div>`).join("");
  else{const a=ARTE.tiene(id);pkB.innerHTML=(a?ARTE.html(pk):"")+`<p class="note"${a?' id="pkC"':""}>Elegí una opción</p><div class="opts${a?" gustos":""}">${pk.v.map(s=>`<button class="opt" data-s="${esc(s)}">${a?ARTE.mini(id,s):""}<span>${esc(s.replace(/([^ ])\//g,(m,l)=>l=="c"?m:l+" / "))}</span></button>`).join("")}</div>`}
  refreshPick();const abre=()=>{if(!dPick.open)dPick.showModal();pkB.scrollTop=0;dPick.style.setProperty("--dh",dPick.querySelector(".dh").offsetHeight-1+"px");dPick.scrollTop=0;const v=pkB.querySelector(".vaso");if(v)dPick.style.setProperty("--vh",v.offsetHeight+"px")};if(dPick.open||enPromo)abre();else crecer(id,abre)}
 function refreshPick(){
@@ -161,7 +162,7 @@ pkAdd.onclick=()=>{if(pf){pf.picks.push(pk.n+" ("+sel.join(", ")+")");pf.i++;if(
  addLine(pk,sel,qty);dPick.close()};
 dPick.addEventListener("close",()=>{pf=null});
 function addLine(it,s,q){const k=it.id+"|"+s.join(",");const l=cart.find(x=>x.k==k);if(l)l.q+=q;else cart.push(it.pr?{k,id:it.id,s,q,pr:it.pr}:{k,id:it.id,s,q});save();volar(it.id);renderCart();toast(it.n);const b=menu.querySelector(`.add[data-id="${it.id}"]`);if(b)anim(b,"pop");anim(openCart,"bump")}
-menu.onclick=e=>{const b=e.target.closest(".add");if(b)openPick(b.dataset.id)};
+menu.onclick=e=>{const f=e.target.closest(".fto");if(f){const id=f.dataset.foto;return FOTOS.ver(byId[id],CARTA.off.has("p|"+id),getComputedStyle(f).getPropertyValue("--tin"),openPick)}const b=e.target.closest(".add");if(b)openPick(b.dataset.id)};
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target==d)d.close()}));
 let flash="",fl=0;function toast(n){flash=n;fl=Date.now()+1300;renderCart();setTimeout(renderCart,1400)}
