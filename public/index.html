@@ -46,10 +46,10 @@ section.cat{scroll-margin-top:84px}section.cat:first-child h2{margin-top:22px}
 <meta name="theme-color" content="#55562c"><meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-title" content="Vikko"><meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="Pedí tu helado artesanal de Vikko: kilos, conos, palitos, potes, postres y tortas. Armá tu pedido y envialo por WhatsApp.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://heladeriavikko.com/"><link rel="canonical" href="https://heladeriavikko.com/"><meta property="og:site_name" content="Vikko Heladería">
+<meta property="og:type" content="website"><meta property="og:url" content="https://pedidos.heladeriavikko.workers.dev/"><link rel="canonical" href="https://pedidos.heladeriavikko.workers.dev/"><meta property="og:site_name" content="Vikko Heladería">
 <meta property="og:title" content="Vikko Heladería · Pedí tu helado online">
 <meta property="og:description" content="Helado artesanal, palitos, potes y tortas. Armá tu pedido en un minuto y envialo por WhatsApp.">
-<meta property="og:image" content="https://heladeriavikko.com/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image" content="https://pedidos.heladeriavikko.workers.dev/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_AR"><meta name="twitter:card" content="summary_large_image"></head><body>
 <header class="hero con3d" id="hero"><h1 class="logo" role="img" aria-label="Vikko Heladería" style="pointer-events:none"></h1><svg id="gota" aria-hidden="true"><path/></svg><div class="piso" aria-hidden="true"></div><canvas id="copa" aria-hidden="true"></canvas><div id="stk" aria-hidden="true"></div><p id="copaT" aria-hidden="true"></p></header>
 <main><section id="cerr" hidden></section><nav class="chips" id="chips"></nav><button id="prBan" hidden></button><div id="menu"></div></main>
@@ -205,12 +205,7 @@ seg(fR,v=>{ret=v;retOW.hidden=v!="otra";if(v=="otra"){fT.focus();try{fT.showPick
 fT.oninput=fT.onchange=pintarRet;
 try{fN.value=localStorage.getItem("vk_name")||"";fD.value=localStorage.getItem("vk_dir")||"";fP.value=localStorage.getItem("vk_tel")||""}catch(e){}
 [fN,fP,fD,fO].forEach(i=>i.oninput=()=>{try{localStorage.setItem("vk_name",fN.value);localStorage.setItem("vk_dir",fD.value);localStorage.setItem("vk_tel",fP.value)}catch(e){}upd()});
-// El QR del folleto lleva a /?f. Los pedidos de ese celular, durante 30 días, llevan código VF- en vez de VK-,
-// así la caja sabe cuántos trajo el folleto sin cambiar nada en la base.
-try{const q=new URLSearchParams(location.search);if(q.has("f")){localStorage.setItem("vk_folleto",Date.now());q.delete("f");history.replaceState(null,"",location.pathname+(q.size?"?"+q.toString().replace(/=(?=&|$)/g,""):"")+location.hash)}}catch(e){}
-const delFolleto=()=>{try{return Date.now()-(+localStorage.getItem("vk_folleto")||0)<30*DIA}catch(e){return false}};
-const nuevoCodigo=()=>(delFolleto()?"VF-":"VK-")+Math.random().toString(36).slice(2,6).toUpperCase();
-let code=nuevoCodigo();
+let code="VK-"+Math.random().toString(36).slice(2,6).toUpperCase();
 // En el celular el mensaje va con emojis. En la computadora van sin, porque WhatsApp Web los cambia por "�" al abrir el link.
 const CELU=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
 function msg(){const domi=ent=="Envío a domicilio";
@@ -316,7 +311,7 @@ async function enviarPend(){vence();if(MUESTRA||!pend||yendo)return;yendo=true;c
  if(!r.ok){mostrarFin("mal",p.o);return}
  pend=null;savePend();if(firma()==p.f)vaciarPedido();seguir(p.o);mostrarFin("ok",p.o)}
 const firma=()=>JSON.stringify(cart);
-function vaciarPedido(){cart=[];save();code=nuevoCodigo();fO.value="";ret="";fT.value="";retOW.hidden=true;fR.querySelectorAll(".opt").forEach(x=>x.classList.remove("on"));retH.textContent="";renderCart()}
+function vaciarPedido(){cart=[];save();code="VK-"+Math.random().toString(36).slice(2,6).toUpperCase();fO.value="";ret="";fT.value="";retOW.hidden=true;fR.querySelectorAll(".opt").forEach(x=>x.classList.remove("on"));retH.textContent="";renderCart()}
 function armarPedido(){
  const items=cart.map(l=>{const it=byId[l.id];return{q:l.q,n:it.n,d:l.s.join(", ")+(it.enc?(l.s.length?" · ":"")+"por encargue":""),sub:pz(it)*l.q}});
  const o={code,origin:"Web",name:fN.value.trim().slice(0,80),phone:fP.value.trim().slice(0,30),delivery:ent=="Retiro en el local"&&retOk()?ent+" · "+retTxt():ent,address:ent=="Envío a domicilio"?fD.value.trim().slice(0,200):null,note:fO.value.trim().slice(0,300)||null,pay,items,total:total()};

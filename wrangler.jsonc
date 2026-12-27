@@ -3,12 +3,6 @@
   // El nombre tiene que coincidir con el del proyecto en Cloudflare.
   "name": "pedidos",
   "compatibility_date": "2026-12-01",
-  // La dirección de los clientes. Cloudflare arma solo el DNS y el certificado al publicar;
-  // el dominio tiene que estar activo en la misma cuenta. La caja sigue en workers.dev/caja.
-  "routes": [
-    { "pattern": "heladeriavikko.com", "custom_domain": true },
-    { "pattern": "www.heladeriavikko.com", "custom_domain": true }
-  ],
   "workers_dev": true,
   "assets": { "directory": "./public" },
   // Vacío a propósito: sin este bloque, Cloudflare no arma las vistas previas de las ramas.
