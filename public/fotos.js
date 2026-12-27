@@ -1,4 +1,4 @@
-// Fotos reales como acompañamiento de los dibujos: un botoncito redondo en cada producto que abre la foto grande,
+// Fotos reales: en cada producto que tiene foto reemplaza al dibujo de la carta y al tocarla se ve grande;
 // una foto asomada en el título de cada sección y una franja por familia al elegir los sabores.
 // Las fotos van sin ninguna marca a la vista, ni la del proveedor ni la de Vikko (pedido de Germán, 27/12/2026).
 // Los archivos están en /img/fotos: <id>.webp (grande) e <id>-m.webp (miniatura). Para sumar una, agregar su id acá.
@@ -14,7 +14,8 @@ const FOTOS=(()=>{
  $(".x").onclick=()=>d.close();d.onclick=e=>{if(e.target==d)d.close()};
  $("#ftA").onclick=()=>{d.close();elegir(id)};
  return{
-  boton:(x,nombre)=>T.has(x)?`<button class="fto" data-foto="${x}" aria-label="Ver foto de ${nombre}"><img src="${src(x,1)}" width="48" height="48" loading="lazy" decoding="async" alt=""${PLENA.has(x)?' class="pl"':""}></button>`:"",
+  // Lo que tiene foto muestra la foto, que se toca para verla grande; lo que no, sigue con su dibujo animado
+  ico:(x,nombre,css)=>T.has(x)?`<button class="ico fto" style="${css}" data-foto="${x}" aria-label="Ver foto de ${nombre}"><img src="${src(x,1)}" width="96" height="96" loading="lazy" decoding="async" alt=""${PLENA.has(x)?' class="pl"':""}></button>`:`<span class="ico" style="${css}">${ICONO(x)}</span>`,
   tapa:n=>TAPA[n]?`<img class="tapa${PLENA.has(TAPA[n])?" pl":""}" src="${src(TAPA[n])}" loading="lazy" decoding="async" alt="">`:"",
   familia:n=>`<img src="/img/fotos/fam${n}.webp" width="756" height="280" loading="lazy" decoding="async" alt="">`,
   ver(it,no,tinte,alElegir){const x=id=it.id,im=$("#ftI");

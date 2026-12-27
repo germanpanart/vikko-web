@@ -86,7 +86,7 @@ pkB.addEventListener("click",e=>{const d=e.target.closest(".arte,.vaso>svg");if(
 
 // ---- Vuelo del producto hasta la barra del pedido ----
 function volar(id){if(QUIETO||!Element.prototype.animate)return;
- const vz=dPick.open&&document.getElementById("vz"),o=vz||menu.querySelector(`.add[data-id="${id}"]`)?.closest(".prod").querySelector(".ico svg");if(!o)return;
+ const vz=dPick.open&&document.getElementById("vz"),o=vz||menu.querySelector(`.add[data-id="${id}"]`)?.closest(".prod").querySelector(".ico :is(svg,img)");if(!o)return;
  const a=o.getBoundingClientRect();if(!a.width)return;const x1=innerWidth/2,y1=innerHeight-44,x0=a.left+a.width/2,y0=a.top+a.height/2;
  const d=document.createElement("div"),e=document.createElement("div");d.className="vuela vaso";d.style.cssText="position:fixed;margin:0;padding:0;background:none";e.className=vz?"":"ico";
  const c=o.cloneNode(true);c.removeAttribute("id");c.removeAttribute("class");e.style.cssText=`width:${a.width}px;height:${a.height}px;margin:${-a.height/2}px 0 0 ${-a.width/2}px;${vz?"":"background:none;overflow:visible"}`;c.style.cssText="width:100%;height:100%;animation:none";c.querySelectorAll(".cae").forEach(g=>g.classList.remove("cae"));
@@ -143,7 +143,7 @@ function volar(id){if(QUIETO||!Element.prototype.animate)return;
 })();
 
 // ---- El dibujo de la lista crece hasta convertirse en el de la ventana de elección ----
-function crecer(id,abre){const s=menu.querySelector(`.add[data-id="${id}"]`)?.closest(".prod").querySelector(".ico svg"),r=s?.getBoundingClientRect();
+function crecer(id,abre){const s=menu.querySelector(`.add[data-id="${id}"]`)?.closest(".prod").querySelector(".ico :is(svg,img)"),r=s?.getBoundingClientRect();
  if(QUIETO||!document.startViewTransition||!r?.width||r.bottom<0||r.top>innerHeight)return abre();
  s.style.viewTransitionName="prod";let hecho=0;const f=()=>{if(hecho++)return;s.style.viewTransitionName="";abre()};
  try{const t=document.startViewTransition(()=>{f();const v=document.getElementById("vz");if(v)v.style.viewTransitionName="prod"});
