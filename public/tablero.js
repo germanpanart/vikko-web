@@ -19,10 +19,10 @@ const TAB=(()=>{
  const nombre=(d,e)=>e==LISTO?(envio(d)?"en camino":"listo para retirar"):e.toLowerCase();
  // "Pistacchio, Limón" con el color de cada sabor. Si algo no es un sabor conocido, queda el texto tal cual.
  const gustos=(t,esc)=>{const l=t.split(", ");return l.every(x=>COLOR[x])?l.map(x=>`<span class="gu"><i style="background:${colorDe(x)[0]}"></i>${esc(x)}</span>`).join(""):esc(t)};
- // Ventas por hora, de la primera a la última con movimiento
+ // Ventas por hora. Siempre de 14 a 23, para que el gráfico ocupe todo el ancho y los días se comparen; se estira si hubo ventas antes
  function horas(l){if(!l.length)return`<p class="note">Sin ventas.</p>`;
   const h={};l.forEach(d=>{const k=Math.floor((d.createdAt-inicioDia(d.createdAt))/36e5);h[k]=(h[k]||0)+(+d.total||0)});
-  const ks=Object.keys(h).map(Number),a=Math.min(...ks),b=Math.max(...ks,a+5>23?a:a+5),mx=Math.max(...Object.values(h),1);let pico=ks.reduce((x,y)=>h[y]>h[x]?y:x),o="";
+  const ks=Object.keys(h).map(Number),a=Math.min(14,...ks),b=23,mx=Math.max(...Object.values(h),1);let pico=ks.reduce((x,y)=>h[y]>h[x]?y:x),o="";
   for(let i=a;i<=b;i++)o+=`<div class="${i==pico?"pico":""}" title="${i} h: ${$m(h[i]||0)}"><span>${i==pico?$m(h[i]):""}</span><i class="${h[i]?"":"cero"}" style="--h:${((h[i]||0)/mx).toFixed(3)}"></i><small>${i}</small></div>`;
   return`<div class="horas" role="img" aria-label="Hora con más ventas: ${pico} h, ${$m(h[pico])}">${o}</div>`}
  return{COLS,envio,fin,col,vence,tiempo,hora,sigue,boton,nombre,gustos,horas}})();
