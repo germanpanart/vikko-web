@@ -20,7 +20,7 @@ const DEMO=(()=>{if(!new URLSearchParams(location.search).has("muestra"))return 
  // Imita lo que la caja usa de la librería de Supabase
  function tabla(t){let op="select",val,una=0;const fs=[],p={
   select:()=>p,order:()=>p,limit:()=>p,insert:v=>(op="insert",val=v,p),update:v=>(op="update",val=v,p),upsert:v=>(op="upsert",val=v,p),delete:()=>(op="delete",p),
-  eq:(k,v)=>(fs.push(r=>r[k]===v),p),not:(k,_,v)=>(fs.push(r=>!v.includes(r[k])),p),
+  eq:(k,v)=>(fs.push(r=>r[k]===v),p),like:(k,v)=>(fs.push(r=>(r[k]||"").startsWith(v.slice(0,-1))),p),not:(k,_,v)=>(fs.push(r=>!v.includes(r[k])),p),
   then(f,g){lee();const l=d[t]=d[t]||[],si=r=>fs.every(x=>x(r));let data=null;
    if(op=="select")data=l.filter(si).sort((a,b)=>a.created_at<b.created_at?1:-1).map(r=>({...r}));
    else if(op=="insert")l.push({id:uid(),created_at:new Date().toISOString(),day:dia(Date.now()),...val});
