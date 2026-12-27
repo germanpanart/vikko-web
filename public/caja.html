@@ -143,6 +143,7 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
 <script src="/config.js"></script>
 <script src="/carta.js"></script>
 <script src="/icons.js"></script>
+<script src="/fotos.js"></script>
 <script src="/promo.js"></script>
 <script src="/tablero.js"></script>
 <script>
@@ -237,7 +238,7 @@ regWa.onclick=async()=>{if(!parsed)return;regWa.disabled=true;const o={...parsed
 // POS
 let pos=[],posPayV="Efectivo";
 const pos_el=document.getElementById("pos");
-const pintarPos=()=>pos_el.innerHTML=CATALOGO.map(c=>`<div class="fam">${esc(c.cat)}</div><div class="grid">${c.items.map(i=>`<button class="tile add" data-id="${i.id}"><span class="dib">${ICONO(i.id)}</span><b>${esc(i.n)}</b><span class="price">${$p(i.p)}</span></button>`).join("")}</div>`).join("");pintarPos();
+const pintarPos=()=>pos_el.innerHTML=CATALOGO.map(c=>`<div class="fam">${esc(c.cat)}</div><div class="grid">${c.items.map(i=>`<button class="tile add" data-id="${i.id}">${FOTOS.dib(i.id)}<b>${esc(i.n)}</b><span class="price">${$p(i.p)}</span></button>`).join("")}</div>`).join("");pintarPos();
 pos_el.onclick=e=>{const b=e.target.closest(".add");if(!b)return;addPos(byId[b.dataset.id]);b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")};
 libreF.onsubmit=e=>{e.preventDefault();const v=Math.round(+libre.value);if(v>0){pos.push({k:"libre"+Date.now(),n:"Importe suelto",p:v,q:1});renderPos()}libre.value="";libre.focus()};
 function addPos(it){const l=pos.find(x=>x.k==it.id);if(l)l.q++;else pos.push({k:it.id,id:it.id,n:it.n,p:it.p,q:1});renderPos()}
@@ -342,11 +343,11 @@ const filaPromo=()=>{const c=prCa.value.trim(),i0=prItems[0]&&CATALOGO.findIndex
  items:[...prItems.map(x=>x.g?{id:x.id,q:x.q,g:1}:{id:x.id,q:x.q}),...(+prEn.value&&!prEnW.hidden?[{id:"envio",p:Math.round(+prEn.value)}]:[]),{id:"estilo",v:prEst},...(c&&c!=PROMO.CARTEL?[{id:"cartel",t:c}]:[])],active:true}};
 function pintarVista(el,p){const c="p-af p-"+PROMO.leer(p,byId).estilo;if(el.className!=c)el.className=c;el.innerHTML=PROMO.html(p,byId)}
 function pintarGrid(){prCat.innerHTML=CATALOGO.map((c,i)=>`<button type="button" data-c="${i}" class="${i==prCatI?"on":""}">${esc(c.cat.replace(/ \(.*/,""))}</button>`).join("");
- prGrid.innerHTML=CATALOGO[prCatI].items.filter(i=>!i.enc).map(i=>{const n=prItems.filter(x=>x.id==i.id).reduce((a,x)=>a+x.q,0);return`<button type="button" class="ptile" data-id="${i.id}"${n?` data-n="${n}"`:""}><span class="dib">${ICONO(i.id)}</span><b>${esc(i.n)}</b><small>${$m(i.p)}</small></button>`}).join("")}
+ prGrid.innerHTML=CATALOGO[prCatI].items.filter(i=>!i.enc).map(i=>{const n=prItems.filter(x=>x.id==i.id).reduce((a,x)=>a+x.q,0);return`<button type="button" class="ptile" data-id="${i.id}"${n?` data-n="${n}"`:""}>${FOTOS.dib(i.id)}<b>${esc(i.n)}</b><small>${$m(i.p)}</small></button>`}).join("")}
 function pintarPromo(){prMsg.hidden=true;
  const nor=sumaPr(prItems),cobra=sumaPr(prItems.filter(x=>!x.g));
  if(!toc.pr)prPr.value=cobra||"";if(!toc.ti)prTi.value=tituloPr();if(!toc.ol)prOl.value=nor>+prPr.value&&+prPr.value?nor:"";
- prInc.innerHTML=prItems.map((x,i)=>`<div class="pli${x.g?" reg":""}"><span class="dib">${ICONO(x.id)}</span><b>${esc(byId[x.id].n)}</b><div class="step"><button type="button" data-m="${i}" aria-label="Menos ${esc(byId[x.id].n)}">−</button><span>${x.q}</span><button type="button" data-p="${i}" aria-label="Más ${esc(byId[x.id].n)}">+</button></div><button type="button" class="preg" data-g="${i}" aria-pressed="${!!x.g}">${UI("regalo")}${x.g?"Va de regalo":"Poner de regalo"}</button></div>`).join("");
+ prInc.innerHTML=prItems.map((x,i)=>`<div class="pli${x.g?" reg":""}">${FOTOS.dib(x.id)}<b>${esc(byId[x.id].n)}</b><div class="step"><button type="button" data-m="${i}" aria-label="Menos ${esc(byId[x.id].n)}">−</button><span>${x.q}</span><button type="button" data-p="${i}" aria-label="Más ${esc(byId[x.id].n)}">+</button></div><button type="button" class="preg" data-g="${i}" aria-pressed="${!!x.g}">${UI("regalo")}${x.g?"Va de regalo":"Poner de regalo"}</button></div>`).join("");
  pintarGrid();
  const loc=prItems.some(x=>byId[x.id].loc);prEnW.hidden=loc;
  const p=+prPr.value,o=+prOl.value;prAho.hidden=!(p&&o);prAho.classList.toggle("mal",o<=p);
