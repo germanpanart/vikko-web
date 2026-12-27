@@ -13,9 +13,6 @@ section.cat:has(.tapa) h2{min-height:104px;padding-right:148px;align-items:flex-
 .ff span{position:relative;z-index:1;text-shadow:0 1px 3px #2a2a14}
 /* Foto grande */
 .ftc{position:relative;margin:14px 16px;border-radius:26px;overflow:hidden;background:radial-gradient(circle at 50% 38%,#ffffffc0,transparent 62%),var(--tin,#e8e5cc);height:min(54svh,440px);display:grid;grid-template-rows:100%;place-items:center}
-#ftI{width:100%;height:100%;box-sizing:border-box;padding:56px 22px 22px;object-fit:contain;filter:drop-shadow(0 16px 12px #3f401f4d)}
-.mar #ftI{padding:22px}.pl #ftI{padding:0;object-fit:contain;filter:none;width:auto;max-width:100%;border-radius:18px}
-.ftl{position:absolute;top:0;left:18px;width:92px;height:74px;background:#55562c;clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%)}
-.ftl::after{content:"";position:absolute;inset:6px 10px 14px;background:url(/logo.png) center/contain no-repeat;filter:brightness(0) invert(.95) sepia(.2)}
-.mar .ftl{display:none}
+#ftI{width:100%;height:100%;box-sizing:border-box;padding:22px;object-fit:contain;filter:drop-shadow(0 16px 12px #3f401f4d)}
+.pl #ftI{padding:0;object-fit:cover;filter:none}
 .liviano :is(.tapa,#ftI){filter:none}
