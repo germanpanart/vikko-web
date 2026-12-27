@@ -205,6 +205,8 @@ fT.oninput=fT.onchange=pintarRet;
 try{fN.value=localStorage.getItem("vk_name")||"";fD.value=localStorage.getItem("vk_dir")||"";fP.value=localStorage.getItem("vk_tel")||""}catch(e){}
 [fN,fP,fD,fO].forEach(i=>i.oninput=()=>{try{localStorage.setItem("vk_name",fN.value);localStorage.setItem("vk_dir",fD.value);localStorage.setItem("vk_tel",fP.value)}catch(e){}upd()});
 let code="VK-"+Math.random().toString(36).slice(2,6).toUpperCase();
+// En el celular el mensaje va con emojis. En la computadora van sin, porque WhatsApp Web los cambia por "�" al abrir el link.
+const CELU=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
 function msg(){const domi=ent=="Envío a domicilio";
  const L=["🍦 *PEDIDO HELADERÍA VIKKO*","🔖 Código: "+code,"","🛒 *Detalle del pedido*"];
  cart.forEach(l=>{const it=byId[l.id];L.push(`▪️ ${l.q}x *${it.n}* — ${it.enc?"a consultar (por encargue)":$m(pz(it)*l.q)}`);if(l.s.length)L.push("     ↳ "+l.s.join(", "))});
@@ -214,7 +216,7 @@ function msg(){const domi=ent=="Envío a domicilio";
  if(domi)L.push("📍 *Dirección:* "+fD.value.trim());
  L.push("💳 *Pago:* "+pay);
  if(fO.value.trim())L.push("📝 *Nota:* "+fO.value.trim().replace(/\n/g," "));
- L.push("","📎 Te envío el comprobante de la transferencia.","¡Gracias! 🙌");return L.join("\n");}
+ L.push("","📎 Te envío el comprobante de la transferencia.","¡Gracias! 🙌");const t=L.join("\n");return CELU?t:t.replace(/▪️/g,"•").replace(/ ?(?:\p{Extended_Pictographic}\uFE0F?) ?/gu,"")}
 const telOk=()=>{const n=fP.value.replace(/\D/g,"").length;return n>=8&&n<=15};
 const avisoCerrado=()=>{const a=cuandoAbre(Date.now());return"Ahora no estamos tomando pedidos."+(a?" Abrimos "+a+".":" Volvé a probar más tarde.")};
 let revisando=false,cambio="";
