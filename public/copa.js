@@ -1,7 +1,10 @@
 // Copa Vikko en 3D de la portada. Se dibuja en la placa de video con un shader propio, sin librerías.
 // Es adorno: si el celular no puede con esto, la portada queda como antes, solo con los stickers.
 window.COPA=(()=>{
- const cv=document.getElementById("copa"),H=document.getElementById("hero"),ET=document.getElementById("copaT");if(!cv||!H)return null;
+ let cv=document.getElementById("copa");const H=document.getElementById("hero"),ET=document.getElementById("copaT");if(!cv||!H)return null;
+ // Modo liviano: la misma copa, en foto. Al tocarla cambia de sabores.
+ if(LIVIANO){const i=new Image(),n=[["Frutilla a la crema","Pistacchio","Dulce de leche granizado"],["Menta granizada","Crema del cielo","Chocolate"],["Frambuesa","Americana","Frutos del bosque"]];let k=0;i.id="copa";i.alt="";i.src="/img/copa1.webp";cv.replaceWith(i);
+  i.onclick=()=>{k=(k+1)%3;i.src=`/img/copa${k+1}.webp`;ET.textContent=n[k].join(" · ");ET.classList.remove("ver");void ET.offsetWidth;ET.classList.add("ver")};return null}
  const gl=cv.getContext("webgl",{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:"high-performance"});
  const chau=()=>{H.classList.remove("con3d");cv.remove();ET.remove();dispatchEvent(new Event("resize"));return null};if(!gl)return chau();
  // Tríos de sabores que van pasando: izquierda, derecha, arriba
@@ -94,7 +97,7 @@ void main(){
   dibuja();
   // Si el equipo no llega: primero la mitad de cuadros, sin perder nitidez; después un poco menos de resolución,
   // nunca menos que la de la pantalla; y si ni así, queda quieta pero dibujada en la mejor calidad
-  if(++cuenta>8){lento=lento*.9+c*.1;if(lento>(media?46:24)&&cuenta>30){cuenta=0;lento=0;if(!media)media=1;else if(esc>Math.min(1.5,NITIDA)+.01)esc=1.5;else if(esc>Math.min(dpr,1.5)+.01)esc=Math.min(dpr,1.5);else{ve=false;H.classList.add("calma");esc=NITIDA;dibuja();return}}}
+  if(++cuenta>8){lento=lento*.9+c*.1;if(lento>(media?46:24)&&cuenta>30){cuenta=0;lento=0;if(!media)media=1;else if(esc>Math.min(1.5,NITIDA)+.01)esc=1.5;else if(esc>Math.min(dpr,1.5)+.01)esc=Math.min(dpr,1.5);else{ve=false;H.classList.add("calma");try{localStorage.setItem("vk_liviano",Date.now())}catch(e){}esc=NITIDA;dibuja();return}}}
   if(ve&&!document.hidden&&!document.querySelector("dialog[open]"))raf=requestAnimationFrame(cuadro);else ult=0}
  const pide=()=>{if(QUIETO){yaw=-.12;dibuja();return}if(!raf&&ve)raf=requestAnimationFrame(cuadro)};
  function cambia(){trio=(trio+1)%TRIOS.length;meta=metaDe(TRIOS[trio]);vs-=3.4;

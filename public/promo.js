@@ -17,7 +17,7 @@ const PROMO=(()=>{
  const falta=()=>{const r=Math.max(0,new Date(new Date(Date.now()-108e5).toISOString().slice(0,10)+"T03:00:00Z").getTime()+864e5-Date.now()),z=n=>String(n).padStart(2,"0");return{r,h:z(Math.floor(r/36e5)),m:z(Math.floor(r/6e4)%60),s:z(Math.floor(r/1e3)%60)}};
  // vivo: el de los clientes, con ids y botones que andan. Sin vivo es una muestra.
  function html(p,byId,vivo){const x=leer(p,byId),id=n=>vivo?` id="${n}"`:"",t=falta(),off=p.old_price>p.price&&p.price?Math.round((1-p.price/p.old_price)*100):0,
-   des=[p.descr||(x.inc.length?"Incluye "+frase(x.inc,byId)+".":""),x.loc?"🏪 Se retira en el local.":""].filter(Boolean).join(" "),b=vivo?"button":"span";
+   des=[p.descr||(x.inc.length?"Incluye "+frase(x.inc,byId)+".":""),x.loc?"Se retira en el local.":""].filter(Boolean).join(" "),b=vivo?"button":"span";
   return `<div class="p-fx" aria-hidden="true"><i class="p-ray"></i>${Array.from({length:14},(_,i)=>`<i class="p-c" style="--x:${(i*37+6)%97}%;--d:${-(i*1.37%7).toFixed(2)}s;--v:${(6+i*1.7%4).toFixed(1)}s;--z:${6+i*5%7}px"></i>`).join("")}</div>
 <div class="p-car">${e(x.cartel)}</div><h3 class="p-tit"${id("prTit")}>${e((p.title||"Título de la promo").replace(/(\d) (?=kg|de regalo)/g,"$1\u00a0"))}</h3>
 <div class="p-esc">${arte(x.inc,p.icon)}${off>0?`<div class="p-sello" aria-label="${off}% menos"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${Array.from({length:24},(_,i)=>{const a=i*Math.PI/12,r=i%2?42:49;return(i?"L":"M")+(50+r*Math.cos(a)).toFixed(1)+" "+(50+r*Math.sin(a)).toFixed(1)}).join("")}Z"/></svg><b>${off}%</b><small>menos</small></div>`:""}</div>
