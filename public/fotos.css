@@ -1,0 +1,21 @@
+/* Botón con la foto real, apoyado sobre el dibujo */
+.prod .fto{position:absolute;left:54px;bottom:6px;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:#fffdf4;box-shadow:0 0 0 2.5px #fffdf4,0 0 0 3.5px #55562c40,0 6px 10px -4px #3f401f80;overflow:hidden;cursor:pointer;transition:transform .15s}
+.prod .fto:active{transform:scale(.9)}.fto img{display:block;width:46px;height:46px;object-fit:contain}.fto img.pl{object-fit:cover}
+.prod .fto:focus-visible{outline:3px solid #55562c;outline-offset:3px}
+.prod.off .fto{opacity:.5}
+/* Foto asomada en el título de la sección */
+section.cat:has(.tapa) h2{min-height:104px;padding-right:148px;align-items:flex-end}
+.tapa{position:absolute;top:-22px;right:0;width:136px;height:128px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 10px 8px #3f401f40);pointer-events:none}
+.tapa.pl{width:112px;height:128px;right:10px;object-fit:cover;object-position:60% 100%;border:5px solid #fffdf4;border-radius:14px;transform:rotate(4deg);box-sizing:border-box}
+/* Franja de cada familia de sabores */
+.fam.ff{position:relative;isolation:isolate;height:84px;border-radius:20px;overflow:hidden;display:flex;align-items:flex-end;padding:10px 16px;color:#fffdf4;font-size:21px;box-sizing:border-box;background:#55562c}
+.ff img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ff::after{content:"";position:absolute;inset:0;background:linear-gradient(#2a2a1400 20%,#2a2a14d9)}
+.ff span{position:relative;z-index:1;text-shadow:0 1px 3px #2a2a14}
+/* Foto grande */
+.ftc{position:relative;margin:14px 16px;border-radius:26px;overflow:hidden;background:radial-gradient(circle at 50% 38%,#ffffffc0,transparent 62%),var(--tin,#e8e5cc);height:min(54svh,440px);display:grid;grid-template-rows:100%;place-items:center}
+#ftI{width:100%;height:100%;box-sizing:border-box;padding:56px 22px 22px;object-fit:contain;filter:drop-shadow(0 16px 12px #3f401f4d)}
+.mar #ftI{padding:22px}.pl #ftI{padding:0;object-fit:contain;filter:none;width:auto;max-width:100%;border-radius:18px}
+.ftl{position:absolute;top:0;left:18px;width:92px;height:74px;background:#55562c;clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%)}
+.ftl::after{content:"";position:absolute;inset:6px 10px 14px;background:url(/logo.png) center/contain no-repeat;filter:brightness(0) invert(.95) sepia(.2)}
+.mar .ftl{display:none}
+.liviano :is(.tapa,#ftI){filter:none}
