@@ -50,31 +50,31 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .card h3{font-size:24px;margin-bottom:4px}
 </style>
-<link rel="stylesheet" href="/grain.css"><link rel="stylesheet" href="/promo.css"><link rel="stylesheet" href="/caja.css">
+<link rel="stylesheet" href="/grain.css"><link rel="stylesheet" href="/promo.css"><link rel="stylesheet" href="/caja.css"><link rel="stylesheet" href="/tablero.css">
 <link rel="icon" href="/img/icon-caja-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/img/icon-caja-180.png">
 <link rel="manifest" href="/caja.webmanifest">
 <meta name="theme-color" content="#f3f0dd"><meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-title" content="Caja Vikko"><meta name="mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex"></head><body>
-<header class="top"><div class="in"><div class="logo" role="img" aria-label="Vikko Heladería" style="width:min(150px,40vw)"></div><h1 style="margin-top:6px">Caja</h1><p id="hoyTxt"></p></div><button class="sm" id="salir" hidden>Salir</button></header>
+<header class="top"><div class="logo" role="img" aria-label="Vikko Heladería"></div><div class="tt"><h1>Caja</h1><p id="hoyTxt"></p></div><button id="webPill" hidden></button><button class="sm" id="salir" hidden>Salir</button></header>
 <main>
 <div id="dbMsg" class="status" hidden></div>
 <div id="aviso" class="status" hidden></div>
-<button class="big" id="avBtn" hidden style="margin:10px 0">🔔 Activar avisos de pedidos</button>
+<button class="big" id="avBtn" data-ui="campana" hidden>Activar avisos de pedidos</button>
 <section id="login" hidden><div class="card"><h3>Entrar</h3><p class="note">Solo para el personal de Vikko.</p>
 <form id="fLogin"><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="username" required>
 <label for="lPass">Contraseña</label><input id="lPass" type="password" autocomplete="current-password" required>
 <button class="big" id="lBtn" style="margin-top:14px">Entrar</button><p class="note" id="lMsg"></p></form></div></section>
 <div id="app" hidden>
-<nav class="tabs" id="tabs"><button class="chip on" data-t="cargar">Cargar</button><button class="chip" data-t="lista">Pedidos <span class="badge" id="nPend"></span></button><button class="chip" data-t="promo">Promo</button><button class="chip" data-t="carta">Carta</button><button class="chip" data-t="cierre">Cierre</button></nav>
+<nav class="tabs" id="tabs"><button class="chip on" data-ui="cargar" data-t="cargar">Cargar</button><button class="chip" data-ui="lista" data-t="lista">Pedidos <span class="badge" id="nPend"></span></button><button class="chip" data-ui="promo" data-t="promo">Promo</button><button class="chip" data-ui="carta" data-t="carta">Carta</button><button class="chip" data-ui="cierre" data-t="cierre">Cierre</button></nav>
 <section id="v-cargar">
- <div class="card"><h3>Venta en mostrador</h3><p class="note">Un toque por producto. Para un importe suelto, escribilo y tocá Sumar.</p>
+ <div class="card mos"><div><h3>Venta en mostrador</h3><p class="note">Un toque por producto. Para un importe suelto, escribilo y tocá Sumar.</p>
  <form id="libreF" class="libre"><input id="libre" type="number" inputmode="numeric" min="1" step="1" placeholder="Importe $" aria-label="Importe suelto"><button class="sm ok" id="libreB">Sumar</button></form>
  <div id="pos" class="pos"></div>
- <div id="posLines"></div>
+ </div><aside class="tk"><h3 class="tkt">Venta actual</h3><div id="posLines"></div>
  <div class="posfix" id="posFix"><div class="tot"><span>Total</span><span id="posTot">$0</span></div>
  <div class="seg" id="posPay"><button class="opt on" data-v="Efectivo">Efectivo</button><button class="opt" data-v="Transferencia">Transf.</button><button class="opt" data-v="Mercado Pago">M. Pago</button><button class="opt" data-v="Débito/Crédito">Tarjeta</button></div>
- <button class="big" id="regPos" style="margin-top:10px" disabled>Cobrar y registrar</button></div></div>
+ <button class="big" id="regPos" style="margin-top:10px" disabled>Cobrar y registrar</button></div></aside></div>
 
  <div class="card"><h3>Pedido que llegó solo por WhatsApp</h3>
  <p class="note">Los pedidos de la web aparecen solos en Pedidos. Si alguno no aparece, mantené apretado el mensaje en WhatsApp, tocá Copiar y pegalo acá.</p>
@@ -84,7 +84,8 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
 
 </section>
 
-<section id="v-lista" hidden><div id="list"></div></section>
+<section id="v-lista" hidden><nav class="cols" id="colN"></nav><div id="list"></div></section>
+<div id="desh" role="status" hidden></div>
 
 <section id="v-promo" hidden>
  <div id="prActiva" hidden></div>
@@ -124,9 +125,9 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
 <section id="v-cierre" hidden>
  <label for="dia">Día</label><input type="date" id="dia">
  <div class="k" id="kpi"></div>
- <h3 style="margin-top:18px">Por forma de pago</h3><div id="byPay"></div>
- <h3 style="margin-top:18px">Por origen</h3><div id="byOrig"></div>
- <h3 style="margin-top:18px">Productos vendidos</h3><div id="byProd"></div>
+ <div class="bloq"><div class="card"><h3>Ventas por hora</h3><div id="byHora"></div></div><div class="card"><h3>Por forma de pago</h3><div id="byPay"></div>
+ <h3 style="margin-top:22px">Por origen</h3><div id="byOrig"></div></div>
+ <div class="card"><h3>Productos vendidos</h3><div id="byProd"></div></div></div>
  <button class="big" id="copy" style="margin-top:16px">Copiar resumen del día</button><p class="note" id="copyMsg"></p>
  <button class="del" id="vaciar">Borrar todos los pedidos de este día</button>
  <p class="note">Los pedidos cancelados no suman. Los pendientes de cobro se muestran aparte.</p>
@@ -134,24 +135,29 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
 </div>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/ui.js"></script>
+<script src="/muestra.js"></script>
+<script>if(!DEMO)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>')</script>
 <script src="/catalog.js"></script>
+<script src="/colores.js"></script>
 <script src="/config.js"></script>
 <script src="/carta.js"></script>
 <script src="/icons.js"></script>
 <script src="/promo.js"></script>
+<script src="/tablero.js"></script>
 <script>
+if(DEMO){window.supabase={createClient:()=>DEMO.cliente};traerCarta=async()=>DEMO.ajustes();hoyTxt.classList.add("mu")}
 {
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const byId={};CATALOGO.forEach(c=>c.items.forEach(i=>byId[i.id]=i));
 const dayOf=d=>{const z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())};
-const hhmm=t=>new Date(t).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
+const hhmm=t=>horaAR(t);
 const today=()=>dayOf(new Date());
-hoyTxt.textContent=new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"});
+hoyTxt.textContent=new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"numeric"}).replace(",","").replace("-","/");
 const ESTADOS=["Pendiente","Preparando","Listo / En camino","Entregado","Cancelado"];
 const PAGOS=["Efectivo","Transferencia","Mercado Pago","Débito/Crédito"];
 // tabs
-tabs.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;tabs.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x==b));["cargar","lista","promo","carta","cierre"].forEach(t=>document.getElementById("v-"+t).hidden=t!=b.dataset.t)};
+tabs.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;tabs.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x==b));["cargar","lista","promo","carta","cierre"].forEach(t=>document.getElementById("v-"+t).hidden=t!=b.dataset.t);scrollTo(0,0)};
 // base de datos (Supabase)
 let sb=null,todayDocs=[],ayerDocs=[],dayDocs=[],ch=null,logueado,hoy=today();
 function note(t){dbMsg.hidden=!t;dbMsg.textContent=t||""}
@@ -161,7 +167,7 @@ async function traer(d){const{data,error}=await sb.from("orders").select("*").eq
 async function traerAyer(){const a=new Date();a.setDate(a.getDate()-1);
  const{data,error}=await sb.from("orders").select("*").eq("day",dayOf(a)).not("status","in","(Entregado,Cancelado)").order("created_at",{ascending:false});if(error)throw error;return data.map(fila)}
 async function refrescar(){if(!logueado)return;
- if(today()!=hoy){if(dia.value==hoy)dia.value=today();hoy=today();hoyTxt.textContent=new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})}
+ if(today()!=hoy){if(dia.value==hoy)dia.value=today();hoy=today();hoyTxt.textContent=new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"numeric"}).replace(",","").replace("-","/")}
  recargarCarta();
  try{[todayDocs,ayerDocs]=await Promise.all([traer(today()),traerAyer()]);renderList();dayDocs=dia.value==today()?todayDocs:await traer(dia.value);renderCierre();note("")}
  catch(e){note(/fetch|network/i.test(e.message)?"Sin conexión. Revisá internet.":"Error de la base: "+e.message)}}
@@ -184,7 +190,7 @@ avBtn.onclick=async()=>{audio();avisosOn=true;localStorage.setItem("vk_avisos","
  try{if("Notification" in window&&Notification.permission=="default")await Notification.requestPermission()}catch(e){}
  despierto();alarma();pintarAvisos();note("Avisos activados ✓ Mantené la caja abierta.");setTimeout(()=>note(""),3000)};
 addEventListener("pointerdown",()=>setTimeout(pintarAvisos,50));
-let avT=0;function avisar(r){const txt="Nuevo pedido web: "+(r.name||"sin nombre")+" · "+$m(r.total);aviso.textContent="🔔 "+txt;aviso.hidden=false;clearTimeout(avT);avT=setTimeout(()=>aviso.hidden=true,15000);
+let avT=0;function avisar(r){const txt="Nuevo pedido web: "+(r.name||"sin nombre")+" · "+$m(r.total);aviso.innerHTML=UI("campana")+esc(txt);aviso.hidden=false;clearTimeout(avT);avT=setTimeout(()=>aviso.hidden=true,15000);
  alarma();try{navigator.vibrate&&navigator.vibrate([300,120,300,120,500])}catch(e){}
  try{if("Notification" in window&&Notification.permission=="granted"){const op={body:txt,icon:"/img/icon-caja-192.png",badge:"/img/icon-caja-192.png",tag:"vk-"+(r.id||Date.now()),renotify:true,requireInteraction:true,vibrate:[300,120,300,120,500]};
   if(swReg)swReg.showNotification("🍦 Nuevo pedido Vikko",op);else new Notification("🍦 Nuevo pedido Vikko",op)}}catch(e){}}
@@ -194,7 +200,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){pedir();d
 setInterval(pedir,60000);
 // sesión
 async function entrar(ses){const u=ses&&ses.user?ses.user.email:null;if(u===logueado)return;logueado=u;
- login.hidden=!!u;app.hidden=!u;salir.hidden=!u;avBtn.hidden=true;
+ login.hidden=!!u;app.hidden=!u;webPill.hidden=!u;document.body.classList.toggle("dentro",!!u);salir.hidden=!u;avBtn.hidden=true;
  if(u){pintarAvisos();despierto();verPromo();const{data}=await sb.rpc("is_staff");if(data===false)note("El usuario "+u+" no tiene permiso de caja. Pedí que lo agreguen.");escuchar();setDay(today())}
  else{if(ch){sb.removeChannel(ch);ch=null}todayDocs=[];ayerDocs=[];dayDocs=[];list.innerHTML="";note("")}}
 if(!window.supabase||!SUPABASE_URL||!SUPABASE_KEY)note(window.supabase?"Falta configurar la conexión con la base (config.js).":"No se pudo cargar la conexión con la base. Revisá internet y recargá.");
@@ -249,18 +255,35 @@ function waNum(t){let d=String(t).replace(/\D/g,"").replace(/^(00)?54/,"").repla
  const m=d.length==12&&(d.match(/^(11)15(\d{8})$/)||d.match(/^(\d{3})15(\d{7})$/)||d.match(/^(\d{4})15(\d{6})$/));if(m)d=m[1]+m[2];
  if(d.length==10&&d.startsWith("15"))d="11"+d.slice(2);if(d.length==8)d="11"+d;return d.length==10?"549"+d:null}
 function telHtml(d){if(!d.phone)return"";const w=waNum(d.phone),n=(d.name||"").split(" ")[0];
- return `<div class="tel"><a class="sm" href="tel:${esc(d.phone.replace(/[^\d+]/g,""))}">📞 ${esc(d.phone)}</a>${w?`<a class="sm" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${encodeURIComponent("Hola"+(n?" "+n:"")+"! Te escribimos de Heladería Vikko por tu pedido"+(d.code?" "+d.code:"")+".")}">💬 WhatsApp</a>`:""}</div>`}
-function renderList(){const ds=[...todayDocs].sort((a,b)=>b.createdAt-a.createdAt);
- const pend=[...ds,...ayerDocs].filter(d=>d.status!="Entregado"&&d.status!="Cancelado").length;nPend.textContent=pend||"";
- if(document.activeElement&&list.contains(document.activeElement)&&document.activeElement.tagName=="SELECT")return;
- const tarj=d=>`<div class="card${d.status=="Cancelado"?" cancel":""}"><div class="oh"><b>${esc(d.name||(d.origin=="Mostrador"?"Mostrador":"Sin nombre"))} · ${$m(d.total)}</b><span class="note">${hhmm(d.createdAt)} · ${esc(d.origin)} ${d.code?"· "+esc(d.code):""}</span></div>
- <ul class="its">${(d.items||[]).map(i=>`<li><span><b>${+i.q}x ${esc(i.n)}</b>${i.d?`<small>${esc(i.d)}</small>`:""}</span><span>${$p(i.sub)}</span></li>`).join("")}</ul>
- ${d.delivery?`<small class="note">${esc(d.delivery)}${d.address?" · "+esc(d.address):""}</small>`:""}${d.note?`<p class="note">Nota: ${esc(d.note)}</p>`:""}${telHtml(d)}
- <div class="st"><select data-id="${esc(d.id)}" data-f="status" aria-label="Estado">${ESTADOS.map(s=>`<option${s==d.status?" selected":""}>${s}</option>`).join("")}</select>
- <select data-id="${esc(d.id)}" data-f="pay" aria-label="Pago">${[...new Set([...PAGOS,d.pay||"Efectivo"])].map(s=>`<option${s==(d.pay||"Efectivo")?" selected":""}>${esc(s)}</option>`).join("")}</select>
- <button class="sm${d.paid?" ok":""}" data-id="${esc(d.id)}" data-paid="${d.paid?1:0}">${d.paid?"Cobrado ✓":"Marcar cobrado"}</button></div><button class="del" data-del="${esc(d.id)}">Borrar pedido</button></div>`;
- list.innerHTML=(ayerDocs.length?`<h3 class="ayer">Pendientes de ayer</h3>${ayerDocs.map(tarj).join("")}<h3 class="ayer">Hoy</h3>`:"")+(ds.map(tarj).join("")||`<p class="note" style="margin-top:20px">Todavía no hay pedidos hoy.</p>`)}
-list.onchange=async e=>{const s=e.target.closest("select");if(!s)return;const up={[s.dataset.f]:s.value};if(s.value=="Entregado")up.paid=true;s.blur();await actualizar(s.dataset.id,up)};
+ return `<div class="tel"><a class="sm" href="tel:${esc(d.phone.replace(/[^\d+]/g,""))}">${UI("tel")}${esc(d.phone)}</a>${w?`<a class="sm" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${encodeURIComponent("Hola"+(n?" "+n:"")+"! Te escribimos de Heladería Vikko por tu pedido"+(d.code?" "+d.code:"")+".")}">${UI("chat")}WhatsApp</a>`:""}</div>`}
+// Tablero: una columna por estado, lo más urgente arriba. En el celular se ve una columna a la vez.
+let colV="Pendiente",abiertos=new Set();
+const todos=()=>[...todayDocs,...ayerDocs];
+function renderList(){const act=todos().filter(d=>!TAB.fin(d));nPend.textContent=act.length||"";
+ const f=document.activeElement;if(f&&list.contains(f)&&f.tagName=="SELECT")return;
+ const ahora=Date.now(),ayer=new Set(ayerDocs.map(d=>d.id));
+ const mas=d=>`<details data-id="${esc(d.id)}"${abiertos.has(d.id)?" open":""}><summary>Más opciones</summary><div class="st"><label>Estado<select data-id="${esc(d.id)}" data-f="status">${ESTADOS.map(s=>`<option${s==d.status?" selected":""}>${s}</option>`).join("")}</select></label>
+ <label>Pago<select data-id="${esc(d.id)}" data-f="pay">${[...new Set([...PAGOS,d.pay||"Efectivo"])].map(s=>`<option${s==(d.pay||"Efectivo")?" selected":""}>${esc(s)}</option>`).join("")}</select></label></div><button class="del" data-del="${esc(d.id)}">Borrar pedido</button></details>`;
+ const cobro=d=>`<button class="cob${d.paid?" ok":""}" data-id="${esc(d.id)}" data-paid="${d.paid?1:0}">${d.paid?UI("si")+"Cobrado":"Marcar cobrado"}</button>`;
+ const tarj=d=>{const t=TAB.tiempo(d,ahora),env=TAB.envio(d);return`<article class="ped ${t.c}"><header><div><b>${esc(d.name||"Sin nombre")}</b><small>${ayer.has(d.id)?"Ayer ":""}${hhmm(d.createdAt)}${d.code?" · "+esc(d.code):""}${d.origin!="Web"?" · "+esc(d.origin):""}</small></div><span class="tmp">${UI("reloj")}${t.t}</span></header>
+ <p class="ent">${UI(env?"moto":"local")}<span>${env?`<b>Envío</b> ${esc(d.address||"sin dirección")}`:`<b>Retira</b> ${esc(TAB.hora(d))}`}</span></p>
+ <ul class="pit">${(d.items||[]).map(i=>`<li><b><i>${+i.q}</i>${esc(i.n)}</b>${i.d?`<div>${TAB.gustos(i.d,esc)}</div>`:""}</li>`).join("")}</ul>
+ ${d.note?`<p class="not">${UI("nota")}<span>${esc(d.note)}</span></p>`:""}<div class="plata"><b>${$m(d.total)}</b><small>${esc(d.pay||"Efectivo")}</small>${cobro(d)}</div>
+ <button class="big" data-sig="${esc(d.id)}">${TAB.boton(d)}</button>${telHtml(d)}${mas(d)}</article>`};
+ colN.innerHTML=TAB.COLS.map(([e,n])=>`<button data-c="${e}" class="${e==colV?"on":""}"><b>${act.filter(d=>TAB.col(d)==e).length}</b>${n}</button>`).join("");
+ const fin=todos().filter(TAB.fin).sort((a,b)=>b.createdAt-a.createdAt);
+ list.innerHTML=`<div class="tabl" data-v="${colV}">${TAB.COLS.map(([e,n,v])=>{const l=act.filter(d=>TAB.col(d)==e).sort((a,b)=>TAB.vence(a)-TAB.vence(b));return`<section data-c="${e}"><h3>${n}<span>${l.length}</span></h3>${l.map(tarj).join("")||`<p class="vacio">${v}</p>`}</section>`}).join("")}</div>
+ <section class="hechos"><h3>Terminados hoy<span>${fin.length}</span></h3>${fin.map(d=>`<div class="hec${d.status=="Cancelado"?" cancel":""}"><span>${hhmm(d.createdAt)}</span><div><b>${esc(d.name||d.origin)}</b><small>${(d.items||[]).map(i=>`${+i.q} × ${esc(i.n)}`).join(", ")}</small></div><b class="price">${$m(d.total)}</b>${cobro(d)}${mas(d)}</div>`).join("")||`<p class="vacio">Acá quedan los pedidos entregados y las ventas de mostrador.</p>`}</section>`}
+colN.onclick=e=>{const b=e.target.closest("[data-c]");if(b){colV=b.dataset.c;renderList()}};
+list.addEventListener("toggle",e=>{const d=e.target;if(d.dataset?.id)abiertos[d.open?"add":"delete"](d.dataset.id)},true);
+// Los minutos corren aunque no llegue nada nuevo
+setInterval(()=>{if(!document.hidden&&logueado&&!list.querySelector(".arm"))renderList()},30000);
+// El cambio se ve al instante; si la base falla, actualizar() avisa y vuelve a leer
+async function pasar(id,up,txt){const d=todos().find(x=>x.id==id);if(!d)return;const antes={status:d.status,paid:d.paid};Object.assign(d,up);renderList();
+ if(txt){desh.innerHTML=`<span>${esc(txt)}</span><button>Deshacer</button>`;desh.hidden=false;clearTimeout(pasar.t);pasar.t=setTimeout(()=>desh.hidden=true,6000);
+  desh.querySelector("button").onclick=()=>{desh.hidden=true;pasar(id,antes)}}
+ await actualizar(id,up)}
+list.onchange=async e=>{const s=e.target.closest("select");if(!s)return;const up={[s.dataset.f]:s.value};if(s.value=="Entregado")up.paid=true;s.blur();await pasar(s.dataset.id,up)};
 // carta: precios, agotados, horario
 let precios={},hor=null,horSucio=false,cartaMal=true;
 const guardarAj=async(filas,ok)=>{const{error}=await sb.from("ajustes").upsert(filas.map(([key,value])=>({key,value})));return finAj(error,ok)};
@@ -270,8 +293,10 @@ async function finAj(error,ok){if(error){note(/ajustes/.test(error.message)&&/ex
 async function recargarCarta(){let f;try{f=await traerCarta()}catch(e){cartaMal=true;pintarWeb();return}
  cartaMal=false;if(aplicarCarta(f)){pintarPos();renderPos();pintarCarta()}pintarWeb()}
 function pintarWeb(){const a=Date.now(),si=abierto(a),cu=cuandoAbre(a);webBtn.hidden=cartaMal||(!si&&!enPausa(a));
- webEst.textContent=cartaMal?"No se pudo leer la carta de la base. Revisá internet.":si?(!toma(a,"envio")?"🟢 Recibiendo pedidos solo para retirar.":!toma(a,"retiro")?"🟢 Recibiendo pedidos solo con envío.":"🟢 Recibiendo pedidos."):(enPausa(a)?"🔴 Cerrado por hoy.":"🌙 Cerrado por horario.")+(cu?" Abre "+cu+".":enPausa(a)?" Vuelve solo a las "+horaAR(CARTA.pausa)+" h.":"");
- webBtn.textContent=si?"Cerrar pedidos por hoy":"Volver a recibir pedidos"}
+ webEst.textContent=cartaMal?"No se pudo leer la carta de la base. Revisá internet.":si?(!toma(a,"envio")?"Recibiendo pedidos solo para retirar.":!toma(a,"retiro")?"Recibiendo pedidos solo con envío.":"Recibiendo pedidos."):(enPausa(a)?"Cerrado por hoy.":"Cerrado por horario.")+(cu?" Abre "+cu+".":enPausa(a)?" Vuelve solo a las "+horaAR(CARTA.pausa)+" h.":"");
+ webBtn.textContent=si?"Cerrar pedidos por hoy":"Volver a recibir pedidos";
+ webPill.className=cartaMal?"":si?"si":"no";webPill.innerHTML=`<i></i>Web ${cartaMal?"sin conexión":si?"abierta":"cerrada"}`}
+webPill.onclick=()=>tabs.querySelector("[data-t=carta]").click();
 // "Por hoy" termina a las 6 de la mañana, así no reabre a medianoche en plena noche
 webBtn.onclick=async()=>{const a=Date.now();webBtn.disabled=true;
  if(enPausa(a))await quitarAj("pausa","La web vuelve a recibir pedidos ✓");
@@ -321,7 +346,7 @@ function pintarGrid(){prCat.innerHTML=CATALOGO.map((c,i)=>`<button type="button"
 function pintarPromo(){prMsg.hidden=true;
  const nor=sumaPr(prItems),cobra=sumaPr(prItems.filter(x=>!x.g));
  if(!toc.pr)prPr.value=cobra||"";if(!toc.ti)prTi.value=tituloPr();if(!toc.ol)prOl.value=nor>+prPr.value&&+prPr.value?nor:"";
- prInc.innerHTML=prItems.map((x,i)=>`<div class="pli${x.g?" reg":""}"><span class="dib">${ICONO(x.id)}</span><b>${esc(byId[x.id].n)}</b><div class="step"><button type="button" data-m="${i}" aria-label="Menos ${esc(byId[x.id].n)}">−</button><span>${x.q}</span><button type="button" data-p="${i}" aria-label="Más ${esc(byId[x.id].n)}">+</button></div><button type="button" class="preg" data-g="${i}" aria-pressed="${!!x.g}">🎁 ${x.g?"Va de regalo":"Poner de regalo"}</button></div>`).join("");
+ prInc.innerHTML=prItems.map((x,i)=>`<div class="pli${x.g?" reg":""}"><span class="dib">${ICONO(x.id)}</span><b>${esc(byId[x.id].n)}</b><div class="step"><button type="button" data-m="${i}" aria-label="Menos ${esc(byId[x.id].n)}">−</button><span>${x.q}</span><button type="button" data-p="${i}" aria-label="Más ${esc(byId[x.id].n)}">+</button></div><button type="button" class="preg" data-g="${i}" aria-pressed="${!!x.g}">${UI("regalo")}${x.g?"Va de regalo":"Poner de regalo"}</button></div>`).join("");
  pintarGrid();
  const loc=prItems.some(x=>byId[x.id].loc);prEnW.hidden=loc;
  const p=+prPr.value,o=+prOl.value;prAho.hidden=!(p&&o);prAho.classList.toggle("mal",o<=p);
@@ -366,8 +391,9 @@ pintarPromo();
 // borrar con doble toque (sin ventanas emergentes)
 function armar(b,txt,f){if(!b.classList.contains("arm")){const t0=b.textContent;b.classList.add("arm");b.textContent=txt;setTimeout(()=>{b.classList.remove("arm");b.textContent=t0},4000);return}b.disabled=true;f()}
 async function borrar(q){const{error}=await q;if(error)note("No se pudo borrar ("+error.message+")");pedir()}
-list.onclick=async e=>{const d=e.target.closest("button[data-del]");if(d){armar(d,"¿Seguro? Tocá de nuevo para borrar",()=>borrar(sb.from("orders").delete().eq("id",d.dataset.del)));return}
- const b=e.target.closest("button[data-paid]");if(!b)return;b.disabled=true;await actualizar(b.dataset.id,{paid:b.dataset.paid!="1"})};
+list.onclick=async e=>{const g=e.target.closest("[data-sig]");if(g){const o=todos().find(x=>x.id==g.dataset.sig);if(o){const n=TAB.sigue(o);pasar(o.id,{status:n,...(n=="Entregado"?{paid:true}:{})},`${o.name||"Pedido"}: ${TAB.nombre(o,n)}`)}return}
+ const d=e.target.closest("button[data-del]");if(d){armar(d,"¿Seguro? Tocá de nuevo para borrar",()=>borrar(sb.from("orders").delete().eq("id",d.dataset.del)));return}
+ const b=e.target.closest("button[data-paid]");if(!b)return;await pasar(b.dataset.id,{paid:b.dataset.paid!="1"})};
 // cierre
 const bars=(el,obj,cls="")=>{const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...e.map(x=>x[1]));el.innerHTML=e.length?e.map(([k,v])=>`<div class="row ${cls}"><span>${esc(k)}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><b>${$m(v)}</b></div>`).join(""):`<p class="note">Sin ventas.</p>`};
 let resumen="";
@@ -375,7 +401,7 @@ function renderCierre(){const ok=dayDocs.filter(d=>d.status!="Cancelado");const 
  const cob=ok.filter(d=>d.paid).reduce((a,d)=>a+(+d.total||0),0);const pay={},org={},prod={},pq={};
  ok.forEach(d=>{pay[d.pay||"Efectivo"]=(pay[d.pay||"Efectivo"]||0)+(+d.total||0);org[d.origin]=(org[d.origin]||0)+(+d.total||0);(d.items||[]).forEach(i=>{prod[i.n]=(prod[i.n]||0)+(+i.sub||0);pq[i.n]=(pq[i.n]||0)+(+i.q||0)})});
  kpi.innerHTML=`<div class="hero"><span>Total vendido</span><b>${$m(tot)}</b></div><div><span>Pedidos</span><b>${ok.length}</b></div><div><span>Cobrado</span><b>${$m(cob)}</b></div><div><span>Falta cobrar</span><b>${$m(tot-cob)}</b></div>`;
- bars(byPay,pay);bars(byOrig,org,"m");
+ byHora.innerHTML=TAB.horas(ok);bars(byPay,pay);bars(byOrig,org,"m");
  const pr={};Object.keys(prod).forEach(k=>pr[pq[k]+"x "+k]=prod[k]);bars(byProd,pr);
  resumen=[`Cierre Heladería Vikko · ${dia.value}`,`Total vendido: ${$m(tot)} (${ok.length} pedidos)`,`Cobrado: ${$m(cob)} · Falta cobrar: ${$m(tot-cob)}`,"",...Object.entries(pay).map(([k,v])=>`${k}: ${$m(v)}`),"",...Object.entries(pr).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k}: ${$m(v)}`)].join("\n");}
 vaciar.onclick=()=>armar(vaciar,"¿Seguro? Se borran todos los pedidos de "+dia.value.split("-").reverse().join("/")+". Tocá de nuevo",()=>borrar(sb.from("orders").delete().eq("day",dia.value)).then(()=>{vaciar.disabled=false;vaciar.classList.remove("arm");vaciar.textContent="Borrar todos los pedidos de este día"}));
