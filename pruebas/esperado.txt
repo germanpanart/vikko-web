@@ -475,3 +475,47 @@ y en vez de banana split poneme coco split
 » 1 kg chocolate, vainilla, Kinder
    1 x 1 kg: Chocolate, Vainilla
    {"sobra":["Kinder"]}
+
+» 1 kg de ddl con bombones, chocolate con bombones y limon a Salta 200
+   1 x 1 kg: Dulce de leche con bombones, Chocolate con bombones, Limón
+   {"envio":true,"address":"Salta 200"}
+
+» medio de chocolate con bonbones y dulce de leche con bombon retiro
+   1 x 1/2 kg: Chocolate con bombones, Dulce de leche con bombones
+   {"envio":false}
+
+» 1/4 de choco kirschen y ddl kirschen
+   1 x 1/4 kg: Chocolate con bombones, Dulce de leche con bombones
+   {}
+
+» 1 kg chocolate y limon y 2 bombones suizos a Salta 200
+   1 x 1 kg: Chocolate, Limón
+   2 x Bombón suizo: -
+   {"envio":true,"address":"Salta 200"}
+
+» 1/4 de chocolate con 2 bombones escoceses
+   1 x 1/4 kg: Chocolate
+   2 x Bombón escocés: -
+   {}
+
+» 1 kg dulce de leche, chocolate, 3 bombones de dulce de leche
+   1 x 1 kg: Dulce de leche, Chocolate
+   3 x Bombón: Dulce de leche
+   {}
+
+» 1 kilo de kirschen y oreo
+   1 x 1 kg: ¿Dulce de leche con bombones o Chocolate con bombones?, Oreo
+   {}
+
+» 1 kg vainilla con bombones
+   1 x 1 kg: Vainilla
+   1 x ¿Bombón o Bombón crocante o Bombón escocés o Bombón suizo?: -
+   {}
+
+» bombones de chocolate 4
+   4 x ¿Bombón o Bombón crocante o Bombón escocés o Bombón suizo?: -
+   {}
+
+» 1kg: dulce de leche bombones, chocolate bombones, americana
+   1 x 1 kg: Dulce de leche con bombones, Chocolate con bombones, Americana
+   {}
