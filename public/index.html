@@ -284,7 +284,7 @@ cargarPromo();
 // pantalla final: solo dice que el pedido llegó cuando la base lo confirmó
 function mostrarFin(est,o){const nom=(o.name||"").split(" ")[0],cod=`<b>${esc(o.code)}</b>`,mal=est=="mal",sg=est=="ok"&&SEG.s&&SEG.s.id==o.id,x=sg&&SEG.textos();
  tyT.textContent=mal?"Falta un paso":x?x[0]:"¡Gracias"+(nom?", "+nom:"")+"!";
- tyP.innerHTML=mal?`No pudimos registrar tu pedido ${cod} por un problema de conexión. No se perdió: sigue guardado en este celular.`:est!="ok"?`Estamos registrando tu pedido ${cod}…`:x?`${esc(x[1])}<br><small>Pedido ${cod}</small>`:`Tu pedido ${cod} ya llegó a la heladería.`;
+ tyP.innerHTML=mal?`No pudimos registrar tu pedido ${cod} en este momento. No se perdió: sigue guardado en este celular.`:est!="ok"?`Estamos registrando tu pedido ${cod}…`:x?`${esc(x[1])}<br><small>Pedido ${cod}</small>`:`Tu pedido ${cod} ya llegó a la heladería.`;
  tyW.textContent=mal?"Mandanos el mensaje por WhatsApp y lo tomamos por ahí, o volvé a intentar.":"Acordate de mandar el comprobante de la transferencia por WhatsApp para confirmarlo.";
  tyW.hidden=!!sg&&(SEG.s.paid||SEG.fin());tyIg.hidden=tyIgA.hidden=!!sg&&SEG.s.vivo&&SEG.s.st!="Entregado";tyDemo.hidden=!(MUESTRA&&sg&&!SEG.fin());
  tyWa.hidden=tyRe.hidden=!mal;tyOk.hidden=est=="yendo";tyI.innerHTML=sg?SEG.html():`<span class="ico">${ICONO("cu")}</span>`;
