@@ -50,7 +50,7 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .card h3{font-size:24px;margin-bottom:4px}
 </style>
-<link rel="stylesheet" href="/grain.css"><link rel="stylesheet" href="/promo.css"><link rel="stylesheet" href="/caja.css"><link rel="stylesheet" href="/tablero.css">
+<link rel="stylesheet" href="/grain.css"><link rel="stylesheet" href="/promo.css"><link rel="stylesheet" href="/caja.css"><link rel="stylesheet" href="/tablero.css"><link rel="stylesheet" href="/clientela.css">
 <link rel="icon" href="/img/icon-caja-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/img/icon-caja-180.png">
 <link rel="manifest" href="/caja.webmanifest">
 <meta name="theme-color" content="#f3f0dd"><meta name="color-scheme" content="light">
@@ -88,6 +88,9 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
 <div id="desh" role="status" hidden></div>
 
 <section id="v-promo" hidden>
+<nav id="prSub" hidden><button class="on" data-s="dia">Promo</button><button data-s="cup">Cupones</button><button data-s="tar">Tarjetas</button><button data-s="vol">No volvieron</button></nav>
+<div id="sp-cup" hidden></div><div id="sp-tar" hidden></div><div id="sp-vol" hidden></div>
+<div id="sp-dia">
  <div id="prActiva" hidden></div>
  <form id="prF" novalidate><div class="pform">
   <p class="note pint" id="prInt">Los clientes la ven al entrar, con cuenta regresiva. A las 00 h se quita sola.</p>
@@ -108,7 +111,7 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
  <aside class="pvista" id="prLado" aria-label="Así lo ven los clientes"><p class="note">Así lo ven los clientes</p><div class="p-af" id="prVista"></div></aside>
  <div class="pbar"><p id="prMsg" role="alert" hidden></p><button type="button" class="big sec" id="prVer">Ver anuncio</button><button class="big" id="prPub">Publicar promo</button><button type="button" class="del" id="prCan" hidden>Cancelar cambios</button></div></form>
  <dialog id="dVer" aria-label="Vista previa del anuncio"><button type="button" class="prx" id="verX" aria-label="Cerrar">✕</button><div class="p-af" id="prVista2" tabindex="-1" autofocus></div></dialog>
-</section>
+</div></section>
 
 <section id="v-carta" hidden>
  <div class="card"><h3>Pedidos de la web</h3><p class="status" id="webEst"></p><button class="big" id="webBtn"></button></div>
@@ -146,6 +149,8 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
 <script src="/fotos.js"></script>
 <script src="/promo.js"></script>
 <script src="/tablero.js"></script>
+<script src="/clientela.js"></script>
+<script src="/clientela-caja.js"></script>
 <script>
 if(DEMO){window.supabase={createClient:()=>DEMO.cliente};traerCarta=async()=>DEMO.ajustes();hoyTxt.classList.add("mu")}
 {
@@ -400,13 +405,14 @@ const bars=(el,obj,cls="")=>{const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]);
 let resumen="";
 function renderCierre(){const ok=dayDocs.filter(d=>d.status!="Cancelado");const tot=ok.reduce((a,d)=>a+(+d.total||0),0);
  const cob=ok.filter(d=>d.paid).reduce((a,d)=>a+(+d.total||0),0);const pay={},org={},prod={},pq={};
- ok.forEach(d=>{pay[d.pay||"Efectivo"]=(pay[d.pay||"Efectivo"]||0)+(+d.total||0);org[d.origin]=(org[d.origin]||0)+(+d.total||0);(d.items||[]).forEach(i=>{prod[i.n]=(prod[i.n]||0)+(+i.sub||0);pq[i.n]=(pq[i.n]||0)+(+i.q||0)})});
+ ok.forEach(d=>{pay[d.pay||"Efectivo"]=(pay[d.pay||"Efectivo"]||0)+(+d.total||0);org[d.origin]=(org[d.origin]||0)+(+d.total||0);(d.items||[]).filter(i=>!/^Cupón /.test(i.n)).forEach(i=>{prod[i.n]=(prod[i.n]||0)+(+i.sub||0);pq[i.n]=(pq[i.n]||0)+(+i.q||0)})});
  kpi.innerHTML=`<div class="hero"><span>Total vendido</span><b>${$m(tot)}</b></div><div><span>Pedidos</span><b>${ok.length}</b></div><div><span>Cobrado</span><b>${$m(cob)}</b></div><div><span>Falta cobrar</span><b>${$m(tot-cob)}</b></div>`;
  byHora.innerHTML=TAB.horas(ok);bars(byPay,pay);bars(byOrig,org,"m");
  const pr={};Object.keys(prod).forEach(k=>pr[pq[k]+"x "+k]=prod[k]);bars(byProd,pr);
  resumen=[`Cierre Heladería Vikko · ${dia.value}`,`Total vendido: ${$m(tot)} (${ok.length} pedidos)`,`Cobrado: ${$m(cob)} · Falta cobrar: ${$m(tot-cob)}`,"",...Object.entries(pay).map(([k,v])=>`${k}: ${$m(v)}`),"",...Object.entries(pr).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k}: ${$m(v)}`)].join("\n");}
 vaciar.onclick=()=>armar(vaciar,"¿Seguro? Se borran todos los pedidos de "+dia.value.split("-").reverse().join("/")+". Tocá de nuevo",()=>borrar(sb.from("orders").delete().eq("day",dia.value)).then(()=>{vaciar.disabled=false;vaciar.classList.remove("arm");vaciar.textContent="Borrar todos los pedidos de este día"}));
 copy.onclick=async()=>{try{await navigator.clipboard.writeText(resumen);copyMsg.textContent="Copiado. Pegalo donde quieras."}catch(e){copyMsg.textContent="No se pudo copiar automáticamente."}};
+if(DEMO)CLICAJA(sb,esc,waNum,armar);
 renderPos();
 }
 </script></body></html>
