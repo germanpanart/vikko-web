@@ -77,8 +77,8 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
  <button class="big" id="regPos" style="margin-top:10px" disabled>Cobrar y registrar</button></div></aside></div>
 
  <div class="card"><h3>Pedido que llegó solo por WhatsApp</h3>
- <p class="note">Los pedidos de la web aparecen solos en Pedidos. Si alguno no aparece, mantené apretado el mensaje en WhatsApp, tocá Copiar y pegalo acá.</p>
- <textarea id="paste" rows="5" placeholder="*Pedido Heladería Vikko* (VK-…)"></textarea>
+ <p class="note">Los pedidos de la web aparecen solos en Pedidos. Si alguien te lo escribió a mano, mantené apretado el mensaje en WhatsApp, tocá Copiar y pegalo acá, aunque esté desordenado o mal escrito. La caja lo arma y vos lo revisás.</p>
+ <textarea id="paste" rows="5" placeholder="Ej: holaa quería 1 kg de choco, limón y ddl para Mitre 1234"></textarea>
  <div id="prev"></div>
  <button class="big" id="regWa" disabled>Registrar pedido</button></div>
 
@@ -152,6 +152,8 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
 <script src="/tablero.js"></script>
 <script src="/clientela.js"></script>
 <script src="/clientela-caja.js"></script>
+<script src="/leer.js"></script>
+<script src="/borrador.js"></script>
 <script>
 if(DEMO){window.supabase={createClient:()=>DEMO.cliente};traerCarta=async()=>DEMO.ajustes();hoyTxt.classList.add("mu")}
 {
@@ -235,14 +237,14 @@ function parse(t){const o={items:[],origin:"WhatsApp"};
   else if(m=l.match(/^Pago:\s*(.*)/i))o.pay=m[1].replace(/\s*\(.*\)\s*$/,"");
   else if(m=l.match(/^Nota:\s*(.*)/i))o.note=m[1];}
  o.total=o.items.reduce((a,i)=>a+i.sub,0);return o}
-let parsed=null;
-paste.oninput=()=>{parsed=paste.value.trim()?parse(paste.value):null;const ok=parsed&&parsed.items.length;regWa.disabled=!ok;regWa.textContent="Registrar pedido";
+let parsed=null;const BORRADOR=BORRADOR0({esc,PAGOS,prev,regWa});
+paste.oninput=()=>{BORRADOR.fin();parsed=paste.value.trim()?parse(paste.value):null;const ok=parsed&&parsed.items.length;regWa.disabled=!ok;regWa.textContent="Registrar pedido";
  if(!parsed){prev.innerHTML="";return}
- if(!ok){prev.innerHTML=`<p class="status">No encontré productos en el texto. ¿Copiaste el mensaje completo?</p>`;return}
+ if(!ok){parsed=null;BORRADOR.abrir(paste.value);return}
  const dup=parsed.code&&[...todayDocs,...ayerDocs].some(d=>d.code==parsed.code);
  prev.innerHTML=`<div class="card"><div class="oh"><b>${esc(parsed.name||"Sin nombre")}</b><span class="tag">${esc(parsed.code||"")}</span></div><ul class="its">${parsed.items.map(i=>`<li><span><b>${i.q}x ${esc(i.n)}</b>${i.d?`<small>${esc(i.d)}</small>`:""}</span><span>${i.b=="premio"?"De regalo":i.sub<0?"−"+$m(-i.sub):$p(i.sub)}</span></li>`).join("")}</ul><div class="tot"><span>Total</span><span>${$m(parsed.total)}</span></div><small class="note">${esc(parsed.delivery||"")}${parsed.address?" · "+esc(parsed.address):""} · ${esc(parsed.pay||"")}</small>${parsed.declared&&parsed.declared!=parsed.total?`<p class="status">Ojo: el total del mensaje dice ${$m(parsed.declared)}.</p>`:""}${dup?`<p class="status">Este pedido ya está registrado. Registralo de nuevo solo si es otro pedido.</p>`:""}</div>`;if(dup)regWa.textContent="Registrar igual";};
-regWa.onclick=async()=>{if(!parsed)return;regWa.disabled=true;const o={...parsed,createdAt:Date.now(),day:today(),status:"Pendiente",paid:false};delete o.declared;
- if(await saveOrder(o)){paste.value="";parsed=null;prev.innerHTML=`<p class="status">Pedido registrado ✓</p>`;setTimeout(()=>prev.innerHTML="",2500)}else regWa.disabled=false};
+regWa.onclick=async()=>{const p=parsed||BORRADOR.pedido();if(!p)return;regWa.disabled=true;const o={...p,createdAt:Date.now(),day:today(),status:"Pendiente",paid:false};delete o.declared;
+ if(await saveOrder(o)){paste.value="";parsed=null;BORRADOR.fin();prev.innerHTML=`<p class="status">Pedido registrado ✓</p>`;setTimeout(()=>prev.innerHTML="",2500)}else regWa.disabled=false};
 // POS
 let pos=[],posPayV="Efectivo";
 const pos_el=document.getElementById("pos");

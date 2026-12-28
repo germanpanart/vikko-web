@@ -48,3 +48,12 @@ input,select,textarea{border-radius:16px;min-height:50px}label{font-weight:600}
 .tile .dib img{width:46px;height:46px;margin:0 -4px}.tile .dib img.pl{width:40px;height:40px;margin:0 -1px}
 .ptile .dib img{width:56px;height:56px;margin:-2px auto 2px}.ptile .dib img.pl{width:52px;height:52px;margin:0 auto 4px}
 .pli .dib img{width:44px;height:44px}
+/* Borrador de un pedido escrito a mano */
+.borr{margin:14px 0}.borr>h3{margin:0 0 4px}.borr label{display:block;margin-top:12px}.borr label input,.borr label select{margin-top:4px;font-weight:400}
+.bi{padding:12px 0;border-bottom:1px solid var(--line)}.bih{display:flex;align-items:center;gap:10px}.bih b{flex:1;min-width:0;font-size:17px}
+.borr>.bi+select{margin:12px 0}.borr .seg{margin-top:12px;grid-template-columns:1fr 1fr}
+.gus{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gx{border:0;border-radius:999px;background:var(--rasp2);color:var(--ink);padding:6px 8px 6px 14px;min-height:44px;font-weight:600;text-align:left}.gx i{font-style:normal;font-size:19px;padding:0 6px;color:var(--mut)}
+.gus select{width:auto;min-height:44px;padding:6px 12px;border-radius:999px;font-weight:600}
+.duda{margin-top:8px;padding:10px 12px;border-radius:16px;background:#f8e9c4;color:#4a3508}.duda p{margin:0 0 8px;font-weight:600}.duda .opt{min-height:44px;background:#fffdf4;color:#3f401f;border-color:#d9bf80}
+.ojo{margin:8px 0 0;padding:8px 12px;border-radius:14px;background:#f8e9c4;color:#4a3508;font-size:15px;overflow-wrap:anywhere}
+.borr .opt.on{animation:none}
