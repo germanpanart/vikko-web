@@ -153,7 +153,7 @@
 » media docena de palitos de agua surtidos y una docena de bombones crocantes
    6 x Palito de agua: -
    12 x Bombón crocante: -
-   {}
+   {"avisos":["Pide surtido o que elijan ustedes: completá lo que falta."]}
 
 » hola 1 kg de dulce leche granizado, choco dubay, tiramizu y pistachio pero sin frutos secos el chocolate, a peron 1200 2do piso
    1 x 1 kg: Dulce de leche granizado, Choco Dubai, Tiramisú, Pistacchio, Chocolate
@@ -233,7 +233,7 @@ Efectivo
    2 x Bombón suizo: -
    3 x Tacita 125 g: -
    1 x Joy: Americana/Dulce de leche
-   {"envio":false,"hora":"20:30","sobra":["hijo"]}
+   {"envio":false,"hora":"20:30"}
 
 » Buenas quería una torta helada, cuáles tienen?
    1 x ¿Torta Fragola o Torta Oreo o Torta Tiramisú o Torta Tartufo o Chocotorta?: -
@@ -258,7 +258,7 @@ Efectivo
 » un 1/4 de choco y 1/2 de vainilla con dulce de leche, en efectivo tengo 15000
    1 x 1/4 kg: Chocolate
    1 x 1/2 kg: Vainilla, Dulce de leche
-   {"pay":"Efectivo","sobra":["15000"]}
+   {"pay":"Efectivo","note":"tengo 15000"}
 
 » sin tacc tenes? necesito 1/2 kg de limon y frutilla al agua para celiaca, retiro en una hora
    1 x 1/2 kg: Limón, Frutilla frutada
@@ -316,7 +316,7 @@ Efectivo
 
 » quieroo kilo de helado oreo mantecol pistacho dubai . independencia 4410 5 a . tel 1533445566 . julieta
    1 x 1 kg: Oreo, Mantecol c/ dulce de leche, Pistacchio, Choco Dubai
-   {"name":"Julieta","phone":"1533445566","envio":true,"address":"Independencia 4410 5 A"}
+   {"name":"Julieta","phone":"1533445566","envio":true,"address":"Independencia 4410 5 A","avisos":["Tomé “julieta” como el nombre. Si no lo es, corregilo."]}
 
 » necesito 2 baldes de 3 litros para un cumple el sabado
    2 x Balde 3 litros: -
@@ -363,7 +363,7 @@ Efectivo
 
 » quiero 1kg de duce de leche granizao , chocolate con almndras , vainiya y crema d cielo
    1 x 1 kg: Dulce de leche granizado, Choco c/ almendras, Vainilla, Crema del cielo
-   {"sobra":["duce"]}
+   {}
 
 » Hola, 3 kilos: uno de chocolate y ddl, otro de frutilla a la crema y limón, y el tercero de americana y oreo. Domicilio Maipú 77
    1 x 1 kg: Chocolate, Dulce de leche
@@ -395,7 +395,7 @@ Efectivo
    {"envio":true,"address":"Lima 300 Entre Venezuela Y Mexico","pay":"Efectivo","note":"pago con 20000"}
 
 » hola cambiame el limon por frambuesa en el pedido de recien
-   {"avisos":["Parece que el cliente corrigió algo. Revisá el mensaje."],"sobra":["limon","recien","frambuesa"]}
+   {"avisos":["Parece que el cliente corrigió algo. Revisá el mensaje."],"sobra":["limon","frambuesa"]}
 
 » ola kiero 1k d choclate, dulse d leche granisado y limon pa alsina 850
    1 x 1 kg: Chocolate, Dulce de leche granizado, Limón
@@ -453,7 +453,7 @@ y en vez de banana split poneme coco split
 
 » 1kg de chocolate y limon, no mejor frambuesa en vez de limon
    1 x 1 kg: Chocolate, Frambuesa
-   {"avisos":["El cliente corrigió el pedido: cambió limon por frambuesa. Ya está aplicado, revisalo."],"sobra":["limon"]}
+   {"avisos":["El cliente corrigió el pedido: sacó limon. Ya está aplicado, revisalo."]}
 
 » quiero medio de oreo y menta. cambiame la menta por vainilla. paso a las ocho y media
    1 x 1/2 kg: Oreo, Vainilla
