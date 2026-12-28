@@ -8,13 +8,14 @@
 //   sabor|<nombre>             -> sabor agregado (valor: familia)
 //   horario                    -> 7 días desde domingo, cada uno con turnos [desde, hasta] en minutos
 //   margen                     -> {envio, retiro}: minutos antes del cierre en que se deja de tomar cada tipo de pedido
+//   cli|<nombre>               -> primera, vuelve, tarjeta y repetir: {on, ...condiciones} (clientela.js)
 //   pausa                      -> {hasta}: no se toman pedidos web hasta ese momento
 const SAB_BASE=JSON.parse(JSON.stringify(SABORES));
 CATALOGO.forEach(c=>c.items.forEach(i=>i.base=i.p));
 // Horario y márgenes de la dueña (22/12/2026). Rigen hasta que se guarden otros desde la caja.
 const HORARIO0=[[[840,0]],[[840,1410]],[[840,1410]],[[840,1410]],[[840,1410]],[[840,0]],[[840,0]]];
 const MARGEN0={envio:15,retiro:5};
-const CARTA={off:new Set(),horario:HORARIO0,margen:MARGEN0,pausa:0,nuevos:[]};
+const CARTA={off:new Set(),horario:HORARIO0,margen:MARGEN0,pausa:0,nuevos:[],cli:{}};
 let cartaTxt="";
 // Devuelve true si algo cambió.
 function aplicarCarta(filas){
@@ -25,6 +26,7 @@ function aplicarCarta(filas){
  for(const f in SAB_BASE)SABORES[f]=[...SAB_BASE[f]];
  CARTA.nuevos=[];
  for(const k in v)if(k.startsWith("sabor|")){const n=k.slice(6),f=v[k];if(SABORES[f]&&!SABORES[f].includes(n)){SABORES[f].push(n);CARTA.nuevos.push(n)}}
+ CARTA.cli=Object.fromEntries(Object.keys(v).filter(k=>k.startsWith("cli|")).map(k=>[k.slice(4),v[k]]));
  CARTA.horario=Array.isArray(v.horario)&&v.horario.length==7?v.horario:HORARIO0;
  CARTA.margen={...MARGEN0,...v.margen};
  CARTA.pausa=v.pausa&&Date.parse(v.pausa.hasta)||0;

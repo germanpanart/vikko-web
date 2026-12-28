@@ -14,6 +14,8 @@ const UI=(()=>{const D={
  cargar:'<path d="M5 11h14l2 9H3zM8 11V4h8v7M10 7h4M8 15h.01M12 15h.01M16 15h.01"/>',
  lista:'<path d="M6 4h12v17H6zM9 2.5h6V6H9zM9.5 11h5M9.5 15h5"/>',
  carta:'<path d="M7 11a5 5 0 1 1 10 0M6 11h12l-6 10z"/>',
+ gente:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5M15.5 4.8a3.5 3.5 0 0 1 0 6.400M18 14.5c2.200.9 3.5 2.900 3.5 5.5"/>',
+ repetir:'<path d="M4 11a8 8 0 0 1 14-4.5L20 9M20 4v5h-5M20 13a8 8 0 0 1-14 4.5L4 15M4 20v-5h5"/>',
  cierre:'<path d="M4 20h16M6.5 20v-6M12 20V5M17.5 20v-9"/>',
  atras:'<path d="M15 5l-7 7 7 7"/>',va:'<path d="M9 5l7 7-7 7"/>',si:'<path d="M5 12.5l5 5 9-11"/>',
  ojo:'<path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0z"/><circle cx="12" cy="12" r="3"/>'};
