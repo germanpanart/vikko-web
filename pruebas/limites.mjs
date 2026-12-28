@@ -1,0 +1,20 @@
+// Prueba de supabase/limites.sql en un Postgres en memoria. Uso, desde la raíz del repo: npm i --no-save @electric-sql/pglite && node pruebas/limites.mjs
+import {PGlite} from '@electric-sql/pglite';import fs from 'fs';
+const db=new PGlite();let n=0,mal=0,k=0;const eq=(t,a,b)=>{n++;if(a!==b){mal++;console.log('MAL',t,a,'esperado',b)}};
+await db.exec(`create role anon;create role authenticated;create schema auth;create function auth.jwt() returns jsonb language sql stable as $$select '{"email":"TU_EMAIL@ejemplo.com"}'::jsonb$$;grant usage on schema auth,public to anon,authenticated;create publication supabase_realtime;`);
+for(const f of['schema','carta','promos','seguimiento','clientela','limites','limites'])await db.exec(fs.readFileSync('supabase/'+f+'.sql','utf8'));
+const id=()=>`00000000-0000-4000-8000-${String(++k).padStart(12,'0')}`,tel=()=>'11'+String(40000000+ ++k);
+const manda=async(o={},rol='anon')=>{const v={id:id(),origin:'Web',phone:tel(),items:[{q:1,n:'1 kg',d:'Limón',sub:18000}],total:18000,delivery:'Retiro en el local',...o};await db.exec('set role '+rol);
+ try{await db.query('insert into public.orders(id,origin,phone,items,total,delivery) values($1,$2,$3,$4,$5,$6)',[v.id,v.origin,v.phone,JSON.stringify(v.items),v.total,v.delivery]);return'ok'}catch(e){return e.code}finally{await db.exec('reset role')}};
+const atras=m=>db.exec(`update public.orders set created_at=created_at-interval '${m} minutes'`),limpia=()=>db.exec('delete from public.orders');
+const uno=id();eq('entra',await manda({id:uno,phone:'11 5555-0101'}),'ok');
+for(const t of['+54 9 11 5555 0101','1155550101','011 15 5555 0101','5555-0101'])eq('mismo teléfono',await manda({phone:t}),'ok');
+eq('sexto',await manda({phone:'1155550101'}),'PT429');eq('reintento del primero',await manda({id:uno,phone:'1155550101'}),'23505');eq('otro teléfono',await manda(),'ok');
+await atras(31);eq('más tarde',await manda({phone:'1155550101'}),'ok');
+await limpia();for(let i=0;i<30;i++)eq('rato '+i,await manda(),'ok');eq('31',await manda(),'PT429');
+eq('la caja no se frena',await manda({origin:'Mostrador'},'authenticated'),'ok');await atras(11);eq('pasó el rato',await manda(),'ok');
+await limpia();await db.exec(`alter table public.orders disable trigger a_orders_limite;insert into public.orders(items,total) select '[{"q":1}]',1 from generate_series(1,500);alter table public.orders enable trigger a_orders_limite`);await atras(60);
+await db.exec(`update public.orders set day=(now() at time zone 'America/Argentina/Buenos_Aires')::date`);eq('día',await manda(),'PT429');
+await limpia();eq('gigante',await manda({items:[{q:1,n:'x',d:'x'.repeat(30000),sub:1}],total:1}),'23514');eq('entrega larga',await manda({delivery:'x'.repeat(201)}),'23514');
+eq('pedido enorme pero real',await manda({items:Array(60).fill({q:9,n:'1/2 kg',d:'Alfajor blanco c/ dulce de leche, Mascarpone c/ frutos del bosque, Dulce de leche con bombones',sub:90000}),total:5400000}),'ok');
+console.log(`${n-mal} de ${n} bien`);process.exit(mal?1:0);

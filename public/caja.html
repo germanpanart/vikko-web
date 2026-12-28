@@ -59,6 +59,7 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
 <header class="top"><div class="logo" role="img" aria-label="Vikko Heladería"></div><div class="tt"><h1>Caja</h1><p id="hoyTxt"></p></div><button id="webPill" hidden></button><button class="sm" id="salir" hidden>Salir</button></header>
 <main>
 <div id="dbMsg" class="status" hidden></div>
+<div id="colaMsg" class="status" hidden></div>
 <div id="aviso" class="status" hidden></div>
 <button class="big" id="avBtn" data-ui="campana" hidden>Activar avisos de pedidos</button>
 <section id="login" hidden><div class="card"><h3>Entrar</h3><p class="note">Solo para el personal de Vikko.</p>
@@ -152,6 +153,7 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
 <script src="/tablero.js"></script>
 <script src="/clientela.js"></script>
 <script src="/clientela-caja.js"></script>
+<script src="/precios.js"></script>
 <script src="/leer.js"></script>
 <script src="/borrador.js"></script>
 <script>
@@ -169,17 +171,20 @@ const PAGOS=["Efectivo","Transferencia","Mercado Pago","Débito/Crédito"];
 tabs.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;tabs.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x==b));["cargar","lista","promo","clientes","carta","cierre"].forEach(t=>document.getElementById("v-"+t).hidden=t!=b.dataset.t);CC?.abrir(b.dataset.t);scrollTo(0,0)};
 let CC=null;// promos y clientes (clientela-caja.js)
 // base de datos (Supabase)
-let sb=null,todayDocs=[],ayerDocs=[],dayDocs=[],ch=null,logueado,hoy=today();
+let sb=null,todayDocs=[],ayerDocs=[],dayDocs=[],promosDia=null,ch=null,logueado,hoy=today();
 function note(t){dbMsg.hidden=!t;dbMsg.textContent=t||""}
 const fila=r=>({...r,createdAt:Date.parse(r.created_at)});
 async function traer(d){const{data,error}=await sb.from("orders").select("*").eq("day",d).order("created_at",{ascending:false});if(error)throw error;return data.map(fila)}
 // Pedidos de ayer sin entregar: siguen a la vista después de las 00 h
 async function traerAyer(){const a=new Date();a.setDate(a.getDate()-1);
  const{data,error}=await sb.from("orders").select("*").eq("day",dayOf(a)).not("status","in","(Entregado,Cancelado)").order("created_at",{ascending:false});if(error)throw error;return data.map(fila)}
+// Las promos de cada día, solo si hace falta para revisar el precio de un pedido
+async function traerPromosDia(){const ds=[...new Set(todos().filter(d=>!TAB.fin(d)&&PRECIOS.conPromo(d)).map(d=>d.day))];if(!ds.length){promosDia={};return}
+ try{const rs=await Promise.all(ds.map(d=>sb.from("promos").select("*").eq("day",d)));promosDia=Object.fromEntries(ds.map((d,i)=>[d,rs[i].error?null:rs[i].data]))}catch(e){promosDia=null}}
 async function refrescar(){if(!logueado)return;
  if(today()!=hoy){if(dia.value==hoy)dia.value=today();hoy=today();hoyTxt.textContent=new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"numeric"}).replace(",","").replace("-","/")}
- recargarCarta();
- try{[todayDocs,ayerDocs]=await Promise.all([traer(today()),traerAyer()]);renderList();dayDocs=dia.value==today()?todayDocs:await traer(dia.value);renderCierre();note("")}
+ recargarCarta();subir();
+ try{[todayDocs,ayerDocs]=await Promise.all([traer(today()),traerAyer()]);await traerPromosDia();renderList();dayDocs=dia.value==today()?todayDocs:await traer(dia.value);renderCierre();note("")}
  catch(e){note(/fetch|network/i.test(e.message)?"Sin conexión. Revisá internet.":"Error de la base: "+e.message)}}
 let rt=0;const pedir=()=>{clearTimeout(rt);rt=setTimeout(refrescar,250)};
 function setDay(d){dia.value=d;refrescar()}
@@ -246,20 +251,39 @@ paste.oninput=()=>{BORRADOR.fin();parsed=paste.value.trim()?parse(paste.value):n
 regWa.onclick=async()=>{const p=parsed||BORRADOR.pedido();if(!p)return;regWa.disabled=true;const o={...p,createdAt:Date.now(),day:today(),status:"Pendiente",paid:false};delete o.declared;
  if(await saveOrder(o)){paste.value="";parsed=null;BORRADOR.fin();prev.innerHTML=`<p class="status">Pedido registrado ✓</p>`;setTimeout(()=>prev.innerHTML="",2500)}else regWa.disabled=false};
 // POS
-let pos=[],posPayV="Efectivo";
+// La venta en curso queda en este equipo: si la página se recarga, vuelve como estaba (hasta 6 horas)
+let pos=[],posPayV="Efectivo";const K_POS=DEMO?"vk_pos_demo":"vk_pos",K_COLA=DEMO?"vk_cola_demo":"vk_cola";
+const guardarPos=()=>{try{pos.length?localStorage.setItem(K_POS,JSON.stringify({t:Date.now(),l:pos,pay:posPayV})):localStorage.removeItem(K_POS)}catch(e){}};
+try{const g=JSON.parse(localStorage.getItem(K_POS)||"null");if(g&&Date.now()-g.t<216e5){pos=g.l;posPayV=g.pay;posPay.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x.dataset.v==posPayV))}}catch(e){}
+// Ventas cobradas que la base todavía no confirmó. Se suben solas; el id evita que una se registre dos veces.
+const nuevoId=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
+let colaMem=[],colaRam=false,subiendo=false,colaErr="";
+const cola=()=>{if(colaRam)return colaMem;try{return JSON.parse(localStorage.getItem(K_COLA)||"[]")}catch(e){return colaMem}};
+const guardarCola=l=>{colaMem=l;try{localStorage.setItem(K_COLA,JSON.stringify(l));colaRam=false}catch(e){colaRam=true}};
+function pintarCola(){const l=cola();colaMsg.hidden=!l.length;if(!l.length)return;const n=l.length,uno=n==1;
+ colaMsg.textContent=`${uno?"1 venta cobrada quedó guardada":n+" ventas cobradas quedaron guardadas"} en este equipo (${$m(l.reduce((a,v)=>a+v.total,0))}). `+(colaErr?`La base no ${uno?"la":"las"} aceptó: ${colaErr}`:`Se ${uno?"sube sola":"suben solas"} cuando vuelva internet y ahí ${uno?"suma":"suman"} al cierre.`)}
+async function subir(){if(subiendo||!logueado)return false;subiendo=true;let n=0;
+ try{for(let v;v=cola()[0];){
+  const r=await Promise.race([sb.from("orders").insert(v),new Promise(f=>setTimeout(()=>f({error:{message:"",code:""}}),12000))]).catch(()=>({error:{message:"",code:""}}));
+  if(r.error&&r.error.code!="23505"){colaErr=r.error.code?r.error.message:"";break}// 23505: ya había entrado
+  colaErr="";guardarCola(cola().filter(x=>x.id!=v.id));n++}}
+ finally{subiendo=false;pintarCola()}
+ if(n)pedir();return!cola().length}
+addEventListener("online",()=>pedir());pintarCola();
 const pos_el=document.getElementById("pos");
 const pintarPos=()=>pos_el.innerHTML=CATALOGO.map(c=>`<div class="fam">${esc(c.cat)}</div><div class="grid">${c.items.map(i=>`<button class="tile add" data-id="${i.id}">${FOTOS.dib(i.id)}<b>${esc(i.n)}</b><span class="price">${$p(i.p)}</span></button>`).join("")}</div>`).join("");pintarPos();
 pos_el.onclick=e=>{const b=e.target.closest(".add");if(!b)return;addPos(byId[b.dataset.id]);b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")};
 libreF.onsubmit=e=>{e.preventDefault();const v=Math.round(+libre.value);if(v>0){pos.push({k:"libre"+Date.now(),n:"Importe suelto",p:v,q:1});renderPos()}libre.value="";libre.focus()};
 function addPos(it){const l=pos.find(x=>x.k==it.id);if(l)l.q++;else pos.push({k:it.id,id:it.id,n:it.n,p:it.p,q:1});renderPos()}
-function renderPos(){posLines.innerHTML=pos.map((l,i)=>`<div class="ln"><div><b>${esc(l.n)}</b><span class="price">${$m(l.p*l.q)}</span></div><div class="step"><button data-m="${i}" aria-label="Menos">−</button><span>${l.q}</span><button data-p="${i}" aria-label="Más">+</button></div></div>`).join("");
+function renderPos(){guardarPos();posLines.innerHTML=pos.map((l,i)=>`<div class="ln"><div><b>${esc(l.n)}</b><span class="price">${$m(l.p*l.q)}</span></div><div class="step"><button data-m="${i}" aria-label="Menos">−</button><span>${l.q}</span><button data-p="${i}" aria-label="Más">+</button></div></div>`).join("");
  posTot.textContent=$m(pos.reduce((a,l)=>a+l.p*l.q,0));regPos.disabled=!pos.length;posFix.classList.toggle("on",!!pos.length);
  pos_el.querySelectorAll(".add").forEach(b=>{const l=pos.find(x=>x.k==b.dataset.id);if(l)b.dataset.n=l.q;else delete b.dataset.n})}
 posLines.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.p)pos[b.dataset.p].q++;else{const i=+b.dataset.m;if(--pos[i].q<1)pos.splice(i,1)}renderPos()};
-posPay.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;posPay.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x==b));posPayV=b.dataset.v};
-regPos.onclick=async()=>{regPos.disabled=true;const items=pos.map(l=>({q:l.q,n:l.n,d:"",sub:l.p*l.q}));
- const o={origin:"Mostrador",items,total:items.reduce((a,i)=>a+i.sub,0),pay:posPayV,name:"",createdAt:Date.now(),day:today(),status:"Entregado",paid:true};
- if(await saveOrder(o)){pos=[];renderPos();note("Venta registrada ✓");setTimeout(()=>note(""),2000)}else regPos.disabled=false};
+posPay.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;posPay.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x==b));posPayV=b.dataset.v;guardarPos()};
+regPos.onclick=async()=>{if(!logueado){note("Sin sesión: no se guardó.");return}
+ const items=pos.map(l=>({q:l.q,n:l.n,d:"",sub:l.p*l.q}));
+ guardarCola([...cola(),{id:nuevoId(),origin:"Mostrador",items,total:items.reduce((a,i)=>a+i.sub,0),pay:posPayV,status:"Entregado",paid:true}]);
+ pos=[];renderPos();if(await subir()){note("Venta registrada ✓");setTimeout(()=>note(""),2000)}};
 // list
 // Número para wa.me: 549 + característica + número (sin 0 ni 15). null si no se reconoce.
 function waNum(t){let d=String(t).replace(/\D/g,"").replace(/^(00)?54/,"").replace(/^0/,"");if(d.length==11&&d[0]=="9")d=d.slice(1);
@@ -276,9 +300,9 @@ function renderList(){const act=todos().filter(d=>!TAB.fin(d));nPend.textContent
  const mas=d=>`<details data-id="${esc(d.id)}"${abiertos.has(d.id)?" open":""}><summary>Más opciones</summary><div class="st"><label>Estado<select data-id="${esc(d.id)}" data-f="status">${ESTADOS.map(s=>`<option${s==d.status?" selected":""}>${s}</option>`).join("")}</select></label>
  <label>Pago<select data-id="${esc(d.id)}" data-f="pay">${[...new Set([...PAGOS,d.pay||"Efectivo"])].map(s=>`<option${s==(d.pay||"Efectivo")?" selected":""}>${esc(s)}</option>`).join("")}</select></label></div><button class="del" data-del="${esc(d.id)}">Borrar pedido</button></details>`;
  const cobro=d=>`<button class="cob${d.paid?" ok":""}" data-id="${esc(d.id)}" data-paid="${d.paid?1:0}">${d.paid?UI("si")+"Cobrado":"Marcar cobrado"}</button>`;
- const tarj=d=>{const t=TAB.tiempo(d,ahora),env=TAB.envio(d);return`<article class="ped ${t.c}"><header><div><b>${esc(d.name||"Sin nombre")}</b><small>${ayer.has(d.id)?"Ayer ":""}${hhmm(d.createdAt)}${d.code?" · "+esc(d.code):""}${d.origin!="Web"?" · "+esc(d.origin):""}</small></div><span class="tmp">${UI("reloj")}${t.t}</span></header>
+ const tarj=d=>{const t=TAB.tiempo(d,ahora),env=TAB.envio(d),rev=[d.aviso,cartaMal?"":PRECIOS.revisar(d,promosDia?.[d.day])].filter(Boolean).join(" ");return`<article class="ped ${t.c}"><header><div><b>${esc(d.name||"Sin nombre")}</b><small>${ayer.has(d.id)?"Ayer ":""}${hhmm(d.createdAt)}${d.code?" · "+esc(d.code):""}${d.origin!="Web"?" · "+esc(d.origin):""}</small></div><span class="tmp">${UI("reloj")}${t.t}</span></header>
  <p class="ent">${UI(env?"moto":"local")}<span>${env?`<b>Envío</b> ${esc(d.address||"sin dirección")}`:`<b>Retira</b> ${esc(TAB.hora(d))}`}</span></p>
- ${d.aviso?`<p class="not rev">${UI("ojo")}<span><b>Revisar:</b> ${esc(d.aviso)}</span></p>`:""}<ul class="pit">${(d.items||[]).map(i=>`<li><b><i>${+i.q}</i>${esc(i.n)}</b>${i.d?`<div>${TAB.gustos(i.d,esc)}</div>`:""}</li>`).join("")}</ul>
+ ${rev?`<p class="not rev">${UI("ojo")}<span><b>Revisar:</b> ${esc(rev)}</span></p>`:""}<ul class="pit">${(d.items||[]).map(i=>`<li><b><i>${+i.q}</i>${esc(i.n)}</b>${i.d?`<div>${TAB.gustos(i.d,esc)}</div>`:""}</li>`).join("")}</ul>
  ${d.note?`<p class="not">${UI("nota")}<span>${esc(d.note)}</span></p>`:""}<div class="plata"><b>${$m(d.total)}</b><small>${esc(d.pay||"Efectivo")}</small>${cobro(d)}</div>
  <button class="big" data-sig="${esc(d.id)}">${TAB.boton(d)}</button>${telHtml(d)}${mas(d)}</article>`};
  colN.innerHTML=TAB.COLS.map(([e,n])=>`<button data-c="${e}" class="${e==colV?"on":""}"><b>${act.filter(d=>TAB.col(d)==e).length}</b>${n}</button>`).join("");
@@ -302,7 +326,7 @@ const quitarAj=async(key,ok)=>{const{error}=await sb.from("ajustes").delete().eq
 async function finAj(error,ok){if(error){note(/ajustes/.test(error.message)&&/exist|schema|find/i.test(error.message)?"Falta crear la tabla de la carta en Supabase (carta.sql).":"No se pudo guardar ("+error.message+"). Probá de nuevo.");return false}
  if(ok){note(ok);setTimeout(()=>note(""),2500)}await recargarCarta();return true}
 async function recargarCarta(){let f;try{f=await traerCarta()}catch(e){cartaMal=true;pintarWeb();return}
- cartaMal=false;if(aplicarCarta(f)){pintarPos();renderPos();pintarCarta();CC?.tablero()}pintarWeb()}
+ cartaMal=false;if(aplicarCarta(f)){pintarPos();renderPos();pintarCarta();CC?.tablero()}renderList();pintarWeb()}
 function pintarWeb(){const a=Date.now(),si=abierto(a),cu=cuandoAbre(a);webBtn.hidden=cartaMal||(!si&&!enPausa(a));
  webEst.textContent=cartaMal?"No se pudo leer la carta de la base. Revisá internet.":si?(!toma(a,"envio")?"Recibiendo pedidos solo para retirar.":!toma(a,"retiro")?"Recibiendo pedidos solo con envío.":"Recibiendo pedidos."):(enPausa(a)?"Cerrado por hoy.":"Cerrado por horario.")+(cu?" Abre "+cu+".":enPausa(a)?" Vuelve solo a las "+horaAR(CARTA.pausa)+" h.":"");
  webBtn.textContent=si?"Cerrar pedidos por hoy":"Volver a recibir pedidos";
