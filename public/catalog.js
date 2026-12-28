@@ -1,6 +1,6 @@
 const SABORES={
-"Dulces de leche":["Dulce de leche","Dulce de leche c/ nueces","Dulce de leche granizado","Dulce de leche Kirschen","Súper dulce de leche","Dulce de leche c/ merengue"],
-"Chocolates":["Chocolate","Choco amargo","Choco c/ almendras","Choco blanco dulce","Choco Dubai","Choco Ferrero Rocher","Choco suizo","Chocolate blanco c/ tofi","Chocolate marroc","Chocolate Kirschen"],
+"Dulces de leche":["Dulce de leche","Dulce de leche c/ nueces","Dulce de leche granizado","Dulce de leche con bombones","Súper dulce de leche","Dulce de leche c/ merengue"],
+"Chocolates":["Chocolate","Choco amargo","Choco c/ almendras","Choco blanco dulce","Choco Dubai","Choco Ferrero Rocher","Choco suizo","Chocolate blanco c/ tofi","Chocolate marroc","Chocolate con bombones"],
 "Cremas":["Americana","Americana Reyna","Alfajor blanco c/ dulce de leche","Alfajor rastafari","Cheesecake c/ maracuyá","Chocotorta","Crema de almendras","Crema del cielo","Crema arco iris","Crema Oreo c/ dulce de leche","Oreo","Flan c/ dulce de leche","Frutos del bosque","Granizado","Mantecol c/ dulce de leche","Mascarpone c/ frutos del bosque","Menta granizada","Pistacchio","Tiramisú","Tramontana","Sambayón","Vainilla"],
 "Frutales a la crema":["Banana split","Coco split","Frutilla a la crema","Cereza a la crema","Banana","Capuchino","Quinotos al whisky","Crema rusa"],
 "Naturales al agua":["Ananá frutado","Durazno frutado","Frutilla frutada","Frambuesa","Limón","Limón patagónico"]
