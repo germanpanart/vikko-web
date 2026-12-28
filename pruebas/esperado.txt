@@ -1,0 +1,398 @@
+» holaa, quería pedir 1kg con éstos gustos: chocolate, dulce de leche, frutilla a la crema y limón. puede ser para la dirección Mitre 1234?
+   1 x 1 kg: Chocolate, Dulce de leche, Frutilla a la crema, Limón
+   {"envio":true,"address":"Mitre 1234"}
+
+» buenas!! medio kilo d dulce d leche granisado y xocolate amargo x fa, paso a buscar en 20 min
+   1 x 1/2 kg: Dulce de leche granizado, Choco amargo
+   {"envio":false,"min":20}
+
+» Hola me mandas un cuarto de pistacho y sambayon a san martin 450 depto 2 b, pago con transferencia
+   1 x 1/4 kg: Pistacchio, Sambayón
+   {"envio":true,"address":"San Martin 450 Depto 2 B","pay":"Transferencia"}
+
+» hola queria 2 kilos uno de choco, limon y vainiya y otro de ddl con nueses, americana, tramontana y menta
+   1 x 1 kg: Chocolate, Limón, Vainilla
+   1 x 1 kg: Dulce de leche c/ nueces, Americana, Tramontana, Menta granizada
+   {}
+
+» 1/2 kg frutos del boske mascarpone y flan + 1/4 de anana y durazno. soy Caro, retiro tipo 9
+   1 x 1/2 kg: Frutos del bosque, Mascarpone c/ frutos del bosque, Flan c/ dulce de leche
+   1 x 1/4 kg: Ananá frutado, Durazno frutado
+   {"name":"Caro","envio":false,"hora":"21:00"}
+
+» Hola buenas noches! 1 kilo: ddl, chocolate, frutilla, banana split. Envio a Av. Rivadavia 5520 piso 3 dto A entre Moreno y Belgrano. Abono en efectivo, pago con 20 mil. Gracias!
+   1 x 1 kg: Dulce de leche, Chocolate, ¿Frutilla a la crema o Frutilla frutada?, Banana split
+   {"envio":true,"address":"Av. Rivadavia 5520 Piso 3 Dto A Entre Moreno Y Belgrano","pay":"Efectivo","note":"pago con 20 mil"}
+
+» kiero 3 palitos de agua 2 de limon y 1 de uba y un bombon suiso, los busco a las 21:30
+   2 x Palito de agua: Limón
+   1 x Palito de agua: Uva
+   1 x Bombón suizo: -
+   {"envio":false,"hora":"21:30"}
+
+» buenas tenes pistacho? si hay mandame medio kilo de pistacho y chocolate a belgrano 77
+   1 x 1/2 kg: Pistacchio, Chocolate
+   {"envio":true,"address":"Belgrano 77"}
+
+» hola una torta oreo y una chocotorta para retirar mañana
+   1 x Torta Oreo: -
+   1 x Chocotorta: -
+   {"envio":false,"note":"Para mañana","avisos":["Es para mañana, no para hoy."]}
+
+» Hola quisiera un kilo y medio de dulce de leche, chocolate suizo, tiramisu y granizado, lavalle 890
+   1 x 1 kg: Dulce de leche, Choco suizo, Tiramisú, Granizado
+   1 x 1/2 kg: -
+   {"envio":true,"address":"Lavalle 890","avisos":["Kilo y medio: lo separé en dos envases. Revisá cómo van los gustos."]}
+
+» un kg de helado chocolate limon dulce de leche americana 25 de mayo 340 timbre 2 a nombre de juan perez
+   1 x 1 kg: Chocolate, Limón, Dulce de leche, Americana
+   {"name":"Juan Perez","envio":true,"address":"25 De Mayo 340 Timbre 2"}
+
+» [21:15, 28/12/2026] Marta Gómez: Holaa
+[21:15, 28/12/2026] Marta Gómez: 1 kg chocotorta, oreo, ferrero y dubai
+[21:16, 28/12/2026] Heladería Vikko: Hola! con envío? 2 palitos de regalo
+[21:17, 28/12/2026] Marta Gómez: si porfa a Las Heras 2210
+   1 x 1 kg: Chocotorta, Oreo, Choco Ferrero Rocher, Choco Dubai
+   {"name":"Marta Gómez","envio":true,"address":"Las Heras 2210"}
+
+» pote 750 de tramontana y un balde de 3 litros, delivery a italia 1500
+   1 x Pote 750 premium: Tramontana
+   1 x Balde 3 litros: -
+   {"envio":true,"address":"Italia 1500"}
+
+» dulcedeleche tira misu y choco blanco en medio kilo y un cuarto de limon
+   1 x 1/2 kg: Dulce de leche, Tiramisú, ¿Choco blanco dulce o Chocolate blanco c/ tofi?
+   1 x 1/4 kg: Limón
+   {}
+
+» Buenass, 2 cuartos, uno de frutilla y otro de menta granizada. En media hora paso
+   1 x 1/4 kg: ¿Frutilla a la crema o Frutilla frutada?
+   1 x 1/4 kg: Menta granizada
+   {"envio":false,"min":30}
+
+» 1kg kinder, chocolate, crema del sielo y crema rusa. si no hay crema rusa poné vainilla. sin cucharitas
+   1 x 1 kg: Chocolate, Crema del cielo, Crema rusa
+   {"note":"sin cucharitas. si no hay crema rusa poné vainilla","sobra":["kinder"]}
+
+» 500 gramos de mantecol con dulce de leche y alfajor, me pasas el alias?
+   1 x 1/2 kg: Mantecol c/ dulce de leche, ¿Alfajor blanco c/ dulce de leche o Alfajor rastafari?
+   {"pay":"Transferencia","avisos":["Pide el alias para transferir."]}
+
+» me das 2 1/4 de chocolate con almendras y coco. 11 5555 4444
+   2 x 1/4 kg: Choco c/ almendras, Coco split
+   {"phone":"11 5555 4444"}
+
+» 6 palitos de crema de frutilla y 4 bombones de dulce de leche, enviar a calle 50 nro 1234
+   6 x Palito crema: Americana/Frutilla
+   4 x Bombón: Dulce de leche
+   {"envio":true,"address":"Calle 50 Nro 1234"}
+
+» hola! quiero 1k d elado de vainila, chocolte, frutila ala crema y samballon mi direccion es sarmiento 88 pb
+   1 x 1 kg: Vainilla, Chocolate, Frutilla a la crema, Sambayón
+   {"envio":true,"address":"Sarmiento 88 Pb"}
+
+» Buenas tardes, para encargar: 1 kilo (chocolate - americana - ddl - frutilla frutada) y medio kilo (limon y menta). Enviar a Juan B Justo 3021, dpto 4C. Pago con mercado pago
+   1 x 1 kg: Chocolate, Americana, Dulce de leche, Frutilla frutada
+   1 x 1/2 kg: Limón, Menta granizada
+   {"envio":true,"address":"Juan B Justo 3021, Dpto 4C","pay":"Mercado Pago"}
+
+» HOLA QUIERO MEDIO DE CHOCOTORTA Y TRAMONTANA PARA MORENO 456
+   1 x 1/2 kg: Chocotorta, Tramontana
+   {"envio":true,"address":"MORENO 456"}
+
+» hola como va? me guardas 1 kg para las 20.30? los gustos son dulce d leche con merengue, choc blanco, sambayon y crema oreo
+   1 x 1 kg: Dulce de leche c/ merengue, ¿Choco blanco dulce o Chocolate blanco c/ tofi?, Sambayón, Crema Oreo c/ dulce de leche
+   {"hora":"20:30"}
+
+» hola, un kilo, chocolate amargo cereza y banana , pasa el alias asi te transfiero, vivo en los andes 1220 casa 3
+   1 x 1 kg: Choco amargo, Cereza a la crema, Banana
+   {"envio":true,"address":"Los Andes 1220 Casa 3","pay":"Transferencia","avisos":["Pide el alias para transferir."],"sobra":["vivo"]}
+
+» Quiero 1/4 limon 1/4 frutilla ala crema y 1/2 kg de super dulce de leche con granisado
+   1 x 1/4 kg: Limón
+   1 x 1/4 kg: Frutilla a la crema
+   1 x 1/2 kg: Súper dulce de leche, Granizado
+   {}
+
+» buenas quisiera 2 potes de 750, uno de chocolate y otro de limon y 3 cuore negro. Retiro yo soy Pablo
+   1 x Pote 750 clásico: Chocolate
+   1 x Pote 750 clásico: Limón
+   3 x Cuore: Negro
+   {"name":"Pablo","envio":false}
+
+» 4 palitos: 2 americana frutilla, 1 de uva y 1 granizado
+   2 x Palito crema: Americana/Frutilla
+   1 x Palito de agua: Uva
+   1 x Palito granizado: -
+   {}
+
+» hola quiero un almendrado, dos tricolor y un bombon escoces para lavalle 22 entre peru y chile
+   1 x Almendrado: -
+   2 x Tricolor: -
+   1 x Bombón escocés: -
+   {"envio":true,"address":"Lavalle 22 Entre Peru Y Chile"}
+
+» dos kilos. el primero de choco, ddl y limon. el segundo vainilla y oreo
+   1 x 1 kg: Chocolate, Dulce de leche, Limón
+   1 x 1 kg: Vainilla, Oreo
+   {}
+
+» me mandas helado? 1kg: pistacho pistacho y pistacho jaja. mi cel es 1144556677
+   1 x 1 kg: Pistacchio
+   {"phone":"1144556677","envio":true}
+
+» hola buenas noches te hago un pedido porfa 1kilo de helado gustos: durasno,anana,limon patagonico y franbuesa. direcc: alberdi 1010, timbre 2, gracias
+   1 x 1 kg: Durazno frutado, Ananá frutado, Limón patagónico, Frambuesa
+   {"envio":true,"address":"Alberdi 1010, Timbre 2"}
+
+» Quería un cono doble de choco suizo y dulce de leche y un vasito chico de limon, voy en 15
+   1 x Cono doble: Choco suizo, Dulce de leche
+   1 x Vaso chico: Limón
+   {"envio":false,"min":15}
+
+» media docena de palitos de agua surtidos y una docena de bombones crocantes
+   6 x Palito de agua: -
+   12 x Bombón crocante: -
+   {}
+
+» hola 1 kg de dulce leche granizado, choco dubay, tiramizu y pistachio pero sin frutos secos el chocolate, a peron 1200 2do piso
+   1 x 1 kg: Dulce de leche granizado, Choco Dubai, Tiramisú, Pistacchio, Chocolate
+   {"envio":true,"address":"Peron 1200 2do Piso","note":"sin frutos secos","avisos":["Atención: sin frutos secos. Confirmalo con el cliente."]}
+
+» hola quiero 1kg y 1/2 kg. en el kilo poneme choco, ddl, frutilla a la crema y coco. en el medio americana y limon
+   1 x 1 kg: Chocolate, Dulce de leche, Frutilla a la crema, Coco split
+   1 x 1/2 kg: Americana, Limón
+   {}
+
+» [1:00, 1/1/2027] Ana: Buenass!! Quiero hacer un pedido
+1 kg
+Chocolate
+Dulce de leche
+Granizado
+Limón
+Dirección: Urquiza 345
+Efectivo
+   1 x 1 kg: Chocolate, Dulce de leche, Granizado, Limón
+   {"name":"Ana","envio":true,"address":"Urquiza 345","pay":"Efectivo"}
+
+» hola quiero lo de siempre
+   {"sobra":["siempre"]}
+
+» cuánto sale el kilo?
+   {"avisos":["Pregunta: cuánto sale el kilo?"]}
+
+» un balde de 5 y torta fragola para el sabado, soy lucia 1566778899
+   1 x Balde 5 litros: -
+   1 x Torta Fragola: -
+   {"name":"Lucia","phone":"1566778899","note":"Para sabado","avisos":["Es para sabado, no para hoy."]}
+
+» 1kg de choco con almendra, alfajor rastafari, mascarpone y crema arcoiris porfis al 25 de mayo 1100 piso 1
+   1 x 1 kg: Choco c/ almendras, Alfajor rastafari, Mascarpone c/ frutos del bosque, Crema arco iris
+   {"envio":true,"address":"25 De Mayo 1100 Piso 1"}
+
+» hola, una pregunta hacen envios a villa luro? si es asi quiero 1/2 de menta y americana
+   1 x 1/2 kg: Menta granizada, Americana
+   {"avisos":["Pregunta: una pregunta hacen envios a villa luro?"]}
+
+» un kilo de vainilla no perdon de americana, chocolate y limon a rioja 600
+   1 x 1 kg: Vainilla, Americana, Chocolate, Limón
+   {"envio":true,"address":"Rioja 600","avisos":["Parece que el cliente corrigió algo. Revisá el mensaje."]}
+
+» max de frutos rojos 2, joy de vainilla 1 y 3 cono flow chocolate
+   2 x Max: Frutos rojos
+   1 x Joy: Choco/Vainilla
+   3 x Cono Flow: Chocolate
+   {}
+
+» tres cuartos de limon frutilla y anana
+   3 x 1/4 kg: Limón, ¿Frutilla a la crema o Frutilla frutada?, Ananá frutado
+   {"avisos":["\"Tres cuartos\": lo tomé como 3 de 1/4 kg. Si era 3/4 kg, corregilo."]}
+
+» hola buenas! 1kg porfa: menta, choco suizo, frutila al agua, tramonatna. es para entregar en Cordoba 1550 4to B, tel 1166554433
+   1 x 1 kg: Menta granizada, Choco suizo, Frutilla frutada, Tramontana
+   {"phone":"1166554433","envio":true,"address":"Cordoba 1550 4to B"}
+
+» hla kiero medio d chocolate y dulse de lexe, p/ retirar 22hs, Fede
+   1 x 1/2 kg: Chocolate, Dulce de leche
+   {"envio":false,"hora":"22:00","sobra":["Fede"]}
+
+» Hola, cómo están? Les pido dos cuartos: uno americana y frambuesa y el otro solo de limón. Cerrito 230. Gracias
+   1 x 1/4 kg: Americana, Frambuesa
+   1 x 1/4 kg: Limón
+   {"envio":true,"address":"Cerrito 230"}
+
+» 1 kilo de helado pa mi casa jaja, mitre y belgrano al fondo. gustos los de siempre no mentira, vainilla y chocolate
+   1 x 1 kg: Vainilla, Chocolate
+   {"sobra":["pa","mitre","belgrano","fondo","siempre","mentira"]}
+
+» Me das 1 kg, 2 gustos de chocolate, flan y crema rusa
+   1 x 1 kg: Chocolate, Flan c/ dulce de leche, Crema rusa
+   {}
+
+» bombon suizo x2, tacita x3 y 1 joy americana dulce de leche. Mando a mi hijo a buscarlo tipo 8 y media
+   2 x Bombón suizo: -
+   3 x Tacita 125 g: -
+   1 x Joy: Americana/Dulce de leche
+   {"envio":false,"hora":"20:30","sobra":["hijo"]}
+
+» Buenas quería una torta helada, cuáles tienen?
+   1 x ¿Torta Fragola o Torta Oreo o Torta Tiramisú o Torta Tartufo o Chocotorta?: -
+   {}
+
+» quiero 1kg (chocolate, limon) + 1kg (frutilla a la crema, vainilla, oreo) para Alsina 1200 esquina Peru
+   1 x 1 kg: Chocolate, Limón
+   1 x 1 kg: Frutilla a la crema, Vainilla, Oreo
+   {"envio":true,"address":"Alsina 1200 Esquina Peru"}
+
+» hola te pido un pote de 1 kilo con quinoto, mascarpone, choco amargo y sambayon
+   1 x 1 kg: Quinotos al whisky, Mascarpone c/ frutos del bosque, Choco amargo, Sambayón
+   {}
+
+» 3 bochas de chocolate y limon
+   {"sobra":["bochas","chocolate","limon"]}
+
+» Hola soy Marcela de la calle Güemes 455, me mandás medio kilo de cheesecake y pistacchio? abono con débito
+   1 x 1/2 kg: Cheesecake c/ maracuyá, Pistacchio
+   {"name":"Marcela","envio":true,"address":"Güemes 455","pay":"Débito/Crédito"}
+
+» un 1/4 de choco y 1/2 de vainilla con dulce de leche, en efectivo tengo 15000
+   1 x 1/4 kg: Chocolate
+   1 x 1/2 kg: Vainilla, Dulce de leche
+   {"pay":"Efectivo","sobra":["15000"]}
+
+» sin tacc tenes? necesito 1/2 kg de limon y frutilla al agua para celiaca, retiro en una hora
+   1 x 1/2 kg: Limón, Frutilla frutada
+   {"envio":false,"min":60,"note":"sin tacc. para celiaca","avisos":["Atención: sin tacc. Confirmalo con el cliente.","Atención: para celiaca. Confirmalo con el cliente."]}
+
+» mandame 2 kg. 1 de chocolate, ddl, menta, limon. 1 de americana, frutilla crema, oreo y coco. direccion Pasaje El Ceibo 23
+   1 x 1 kg: Chocolate, Dulce de leche, Menta granizada, Limón
+   1 x 1 kg: Americana, Frutilla a la crema, Oreo, Coco split
+   {"envio":true,"address":"Pasaje El Ceibo 23"}
+
+» hola quisiera saber si hacen envios a olivos y cuanto sale el medio kilo
+   1 x 1/2 kg: -
+   {"envio":true,"sobra":["olivos"]}
+
+» qiero un kilo de chocolate xon almendras, dulce d leshe granizdo, vaynilla y frutiya, saavedra 1902 pb c
+   1 x 1 kg: Choco c/ almendras, Dulce de leche granizado, Vainilla, ¿Frutilla a la crema o Frutilla frutada?
+   {"envio":true,"address":"Saavedra 1902 Pb C"}
+
+» que tal, 1 palito de limón, 1 de naranja, 2 de choco vainilla. y un cucurucho de ddl y sambayon paso ahora
+   1 x Palito de agua: Limón
+   1 x Palito de agua: Naranja
+   2 x Palito crema: Choco/Vainilla
+   1 x Cucurucho: Dulce de leche, Sambayón
+   {"envio":false}
+
+» 2 kilos de helado y medio de limon para san juan 3300. los kilos de americana, oreo, chocolate y banana split
+   2 x 1 kg: Limón
+   1 x 1/2 kg: -
+   1 x 1 kg: Americana, Oreo, Chocolate, Banana split
+   {"envio":true,"address":"San Juan 3300","avisos":["Kilo y medio: lo separé en dos envases. Revisá cómo van los gustos."]}
+
+» Holaaa buen dia! me podrias mandar 1/2 de americana, tramontana y dulce de leche granizado a Belgrano 1870 timbre 3? te paso transf
+   1 x 1/2 kg: Americana, Tramontana, Dulce de leche granizado
+   {"envio":true,"address":"Belgrano 1870 Timbre 3","pay":"Transferencia"}
+
+» hola vikko, 2 kg uno todo chocolate y el otro mitad vainilla mitad frutilla a la crema. retiro 19:45
+   1 x 1 kg: Chocolate
+   1 x 1 kg: Vainilla, Frutilla a la crema
+   {"envio":false,"hora":"19:45"}
+
+» buenas, 1kg de sambayon, crema de almendras, banan split y dulce de leche con nuez; dirección: Bolívar 98 PB, entre Chile y Mexico. abona mi marido en efectivo
+   1 x 1 kg: Sambayón, Crema de almendras, Banana split, Dulce de leche c/ nueces
+   {"envio":true,"address":"Bolívar 98 PB, Entre Chile Y Mexico","pay":"Efectivo","sobra":["marido"]}
+
+» me anotas 3 cucuruchos y 2 vasos medianos de chocolate y menta granizada? pasamos en 40 minutos
+   3 x Cucurucho: -
+   2 x Vaso mediano: Chocolate, Menta granizada
+   {"envio":false,"min":40}
+
+» Hola! 5 palitos crema: 3 choco dulce de leche y 2 choco vainilla. También un kilo de limon patagonico, anana y frutos del bosque. Envío a San Lorenzo 712
+   3 x Palito crema: Choco/Dulce de leche
+   2 x Palito crema: Choco/Vainilla
+   1 x 1 kg: Limón patagónico, Ananá frutado, Frutos del bosque
+   {"envio":true,"address":"San Lorenzo 712"}
+
+» quieroo kilo de helado oreo mantecol pistacho dubai . independencia 4410 5 a . tel 1533445566 . julieta
+   1 x 1 kg: Oreo, Mantecol c/ dulce de leche, Pistacchio, Choco Dubai
+   {"phone":"1533445566","envio":true,"address":"Independencia 4410 5 A","sobra":["julieta"]}
+
+» necesito 2 baldes de 3 litros para un cumple el sabado
+   2 x Balde 3 litros: -
+   {"note":"Para sabado","avisos":["Es para sabado, no para hoy."],"sobra":["cumple"]}
+
+» 1/4 dulce de leche y nada mas, corrientes 3200
+   1 x 1/4 kg: Dulce de leche
+   {"envio":true,"address":"Corrientes 3200"}
+
+» Hola te encargo pote premium de cookies y 2 potes clasicos de frutilla
+   1 x Pote 750 premium: Crema cookies
+   2 x Pote 750 clásico: Frutilla
+   {}
+
+» HOLA. UN KILO. CHOCOLATE MARROC. AMERICANA REINA. TOFI. RASTAFARI. AV SAN MARTIN 6001
+   1 x 1 kg: Chocolate marroc, Americana Reyna, Chocolate blanco c/ tofi, Alfajor rastafari
+   {"envio":true,"address":"AV SAN MARTIN 6001"}
+
+» buen dia, un cuarto kilo capuchino y crema del cielo x favor pagaria con tarjeta, lo paso a buscar 21 y 15
+   1 x 1/4 kg: Capuchino, Crema del cielo
+   {"envio":false,"pay":"Débito/Crédito"}
+
+» hola 1 kg y 1/4: el kg de durazno y frambuesa, el cuarto de quinotos
+   1 x 1 kg: Durazno frutado, Frambuesa
+   1 x 1/4 kg: Quinotos al whisky
+   {"avisos":["Kilo y 1/4: lo separé en dos envases. Revisá cómo van los gustos."]}
+
+» bombones: 2 de americana y 3 suizos
+   2 x Bombón: Americana
+   3 x Bombón suizo: -
+   {}
+
+» 4 potes de 1/4 de vainilla
+   4 x 1/4 kg: Vainilla
+   {}
+
+» buenass, me mandan 1 kilo a Paraná 654 6to F porfis, sabores choco amargo, frambuesa, tramontana y sambayón, pago x transferencia, soy Nico
+   1 x 1 kg: Choco amargo, Frambuesa, Tramontana, Sambayón
+   {"name":"Nico","envio":true,"address":"Paraná 654 6to F","pay":"Transferencia"}
+
+» Holis 1/2kg menta granisada + limon, lo retiro en 45 min
+   1 x 1/2 kg: Menta granizada, Limón
+   {"envio":false,"min":45}
+
+» quiero 1kg de duce de leche granizao , chocolate con almndras , vainiya y crema d cielo
+   1 x 1 kg: Dulce de leche granizado, Choco c/ almendras, Vainilla, Crema del cielo
+   {"sobra":["duce"]}
+
+» Hola, 3 kilos: uno de chocolate y ddl, otro de frutilla a la crema y limón, y el tercero de americana y oreo. Domicilio Maipú 77
+   1 x 1 kg: Chocolate, Dulce de leche
+   1 x 1 kg: Frutilla a la crema, Limón
+   1 x 1 kg: Americana, Oreo
+   {"envio":true,"address":"Maipú 77"}
+
+» necesitaria medio kg solo de pistachio y un bombon escosés. calle Tucuman 2345 dto 3
+   1 x 1/2 kg: Pistacchio
+   1 x Bombón escocés: -
+   {"envio":true,"address":"Tucuman 2345 Dto 3"}
+
+» bnas noches 2 conos flow americana y 1 max dulce de leche + 1/4 kg chocolate, para las 10 de la noche en Chacabuco 510
+   2 x Cono Flow: Americana
+   1 x Max: Dulce de leche
+   1 x 1/4 kg: Chocolate
+   {"envio":true,"address":"Chacabuco 510","hora":"22:00"}
+
+» Hola! Querría una torta tiramisú para el viernes. Gracias, Silvia
+   1 x Torta Tiramisú: -
+   {"note":"Para viernes","avisos":["Es para viernes, no para hoy."],"sobra":["Silvia"]}
+
+» hola tienen delivery? quiero un kilo de chocolate, limon
+   1 x 1 kg: Chocolate, Limón
+   {"avisos":["Pregunta: hola tienen delivery?"]}
+
+» 1 k tramontana cereza choco dubai banana split. lima 300 entre venezuela y mexico. efectivo pago con 20000
+   1 x 1 kg: Tramontana, Cereza a la crema, Choco Dubai, Banana split
+   {"envio":true,"address":"Lima 300 Entre Venezuela Y Mexico","pay":"Efectivo","note":"pago con 20000"}
+
+» hola cambiame el limon por frambuesa en el pedido de recien
+   {"avisos":["Parece que el cliente corrigió algo. Revisá el mensaje."],"sobra":["cambiame","recien","limon","frambuesa"]}
