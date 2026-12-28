@@ -15,7 +15,7 @@
 ["1 kg flan mascarpone tramontana y uno mas que elijan ustedes, Jufre 700",{"i":"1 kg1=Flan c/ dulce de leche|Mascarpone c/ frutos del bosque|Tramontana","e":1,"a":"Jufre 700"}],
 ["qué tal, un pote de medio con chocolate marroc y un cucurucho de limon. ya estoy yendo",{"i":"1 kg12=Chocolate marroc;1 cu=Limón","e":0}],
 ["Soy celiaca, necesito 1/4 de limon y frambuesa sin contaminacion. Retiro. Ines",{"i":"1 kg14=Limón|Frambuesa","e":0,"n":"Ines"}],
-["pedido para Rodrigo: 1kg dulce de leche kirschen, choco kirschen y sambayon. Aguero 1400. MP",{"i":"1 kg1=Dulce de leche Kirschen|Chocolate Kirschen|Sambayón","e":1,"a":"Aguero 1400","p":"Mercado Pago","n":"Rodrigo"}],
+["pedido para Rodrigo: 1kg dulce de leche kirschen, choco kirschen y sambayon. Aguero 1400. MP",{"i":"1 kg1=Dulce de leche con bombones|Chocolate con bombones|Sambayón","e":1,"a":"Aguero 1400","p":"Mercado Pago","n":"Rodrigo"}],
 ["un kilo de los de siempre, vos ya sabes jaja. Emilio Mitre 120",{"i":"1 kg1=","e":1,"a":"Emilio Mitre 120"}],
 ["tortas: 1 oreo 1 tartufo. para el sabado a la tarde, retiro",{"i":"1 tor=;1 tta=","e":0}],
 ["1/4 kg de ddl ganizado y 1/4 kg de dulce de lche con meregue , Araoz 85",{"i":"1 kg14=Dulce de leche granizado;1 kg14=Dulce de leche c/ merengue","e":1,"a":"Araoz 85"}],
