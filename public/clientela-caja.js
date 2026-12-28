@@ -1,34 +1,85 @@
-// Caja: cupones, tarjetas de kilos y clientes que no volvieron, dentro de la pestaña Promo.
-// MUESTRA: solo se llama con ?muestra. Lee y escribe en los datos de ejemplo de muestra.js.
-function CLICAJA(sb,esc,waNum,armar){
- const $=i=>document.getElementById(i),hoy=()=>new Date(Date.now()-108e5).toISOString().slice(0,10),hace=d=>Math.round((Date.parse(hoy())-Date.parse(d))/864e5);
- let sec="dia",dias=30,abre=null;
- prSub.hidden=false;prSub.onclick=e=>{const b=e.target.closest("[data-s]");if(b)ver(b.dataset.s)};
- function ver(s){sec=s;prSub.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.s==s));["dia","cup","tar","vol"].forEach(x=>$("sp-"+x).hidden=x!=s);pintar()}
- const pintar=()=>({cup:cupones,tar:tarjetas,vol:volver})[sec]?.();
- const leer=async t=>(await sb.from(t).select("*")).data;
- const cambia=async(t,id,v)=>{await sb.from(t).update(v).eq("id",id);pintar()};
- const QUIEN={PRIMERA:"Aparece en la página para quien nunca compró y se aplica con un toque.",VUELVE:"No aparece en la página. Entra solo con el link del mensaje que mandás desde No volvieron."};
- let edita=null;
- async function cupones(){const l=(await leer("cupones")).sort((a,b)=>a.code<b.code?-1:1);
-  $("sp-cup").innerHTML=`<div class="card"><h3>Descuentos</h3><p class="note">Se aplican solos: el cliente no escribe ningún código.</p>${l.map(c=>{const fin=c.vence<hoy()?"Terminó el "+CLI.fecha(c.vence):c.usos>=c.tope?"Llegó al límite de usos":"";return`<div class="cu${c.activo&&!fin?"":" fue"}"><b>${esc(c.nombre)}</b><button class="sw" role="switch" aria-checked="${c.activo}" data-sw="${c.id}" aria-label="${esc(c.nombre)}"><span>${c.activo?"Prendido":"Apagado"}</span><i></i></button><p>${esc(CLI.beneficio(c))}${c.min?" desde "+$m(c.min):""}</p><small>${QUIEN[c.code]}</small><div class="uso"><i style="width:${Math.min(100,c.usos/c.tope*100)}%"></i></div><small>Usado ${c.usos} de ${c.tope} veces · ${fin||"hasta el "+CLI.fecha(c.vence)}</small>${edita==c.id?`<form id="cuF" novalidate><div class="dos"><div><label for="cuV">Descuento (%)</label><input id="cuV" type="number" inputmode="numeric" value="${c.valor}"></div><div><label for="cuM">Pedido mínimo $</label><input id="cuM" type="number" inputmode="numeric" value="${c.min||""}" placeholder="Sin mínimo"></div><div><label for="cuD">Hasta el</label><input id="cuD" type="date" min="${hoy()}" value="${c.vence}"></div><div><label for="cuU">Máximo de usos</label><input id="cuU" type="number" inputmode="numeric" value="${c.tope}"></div></div><p class="avi" id="cuR" role="alert" hidden></p><button class="big">Guardar</button></form>`:`<div class="acc"><button class="sm" data-edita="${c.id}">Cambiar</button></div>`}</div>`}).join("")}</div>`;
-  if(edita)cuF.onsubmit=async e=>{e.preventDefault();const n=i=>Math.round(+i.value)||0,v={valor:n(cuV),min:n(cuM),vence:cuD.value,tope:n(cuU)},mal=v.valor<1||v.valor>50?"El descuento va de 1 a 50%.":v.min<0?"El mínimo no puede ser negativo.":!v.vence||v.vence<hoy()?"Elegí hasta qué día vale.":v.tope<1?"Poné cuántas veces se puede usar.":"";
-   if(mal){cuR.hidden=false;cuR.textContent=mal;return}const id=edita;edita=null;cambia("cupones",id,v)}}
- $("sp-cup").onclick=async e=>{const w=e.target.closest("[data-sw]"),x=e.target.closest("[data-edita]");if(w)cambia("cupones",w.dataset.sw,{activo:w.getAttribute("aria-checked")!="true"});else if(x){edita=x.dataset.edita;cupones()}};
- function tarjetas(){const l=DEMO.clientes().map(c=>({...c,e:CLI.estado(c)})).sort((a,b)=>b.e.listo-a.e.listo||b.e.lleva-a.e.lleva);
-  $("sp-tar").innerHTML=`<div class="card"><h3>Tarjetas de kilos</h3><p class="note">Cada ${REGLA.meta} kilos, ${REGLA.premio} de regalo. Suman los pedidos entregados y cobrados.</p>${l.map(c=>`<div class="fic${c.e.listo?" gano":""}"><header><b>${esc(c.name)}</b><span>${c.e.listo?"Tiene un regalo":`${CLI.kg(c.e.lleva)} de ${REGLA.meta} kg`}</span></header><small>${esc(c.phone)}</small>${CLI.sellos(c.e.lleva,c.e.listo)}${c.e.listo?`<button class="sm ok" data-premio="${c.id}">Entregué el regalo</button>`:""}</div>`).join("")}</div>
-  <div class="card"><h3>Compró en el mostrador</h3><p class="note">Para que también sume quien compra en el local. Es opcional y no frena el cobro.</p><label for="taP">WhatsApp del cliente</label><input id="taP" type="tel" inputmode="tel" placeholder="Ej: 11 5555 0104"><div class="k3"><button class="sm" data-suma=".25">1/4 kg</button><button class="sm" data-suma=".5">1/2 kg</button><button class="sm" data-suma="1">1 kg</button></div><p class="avi" id="taM" role="status" hidden></p></div>`}
- $("sp-tar").onclick=async e=>{const p=e.target.closest("[data-premio]"),s=e.target.closest("[data-suma]");
-  if(p){const c=DEMO.clientes().find(c=>c.id==p.dataset.premio);armar(p,"¿Ya se lo diste? Tocá de nuevo",()=>cambia("clientes",c.id,{premios:c.premios+1}))}
-  if(s){const n=waNum(taP.value),k=+s.dataset.suma,t=taP.value.trim();let c=n&&DEMO.clientes().find(c=>waNum(c.phone)==n);if(!n){taM.hidden=false;taM.textContent="Escribí el teléfono completo.";return}
-   if(c)await sb.from("clientes").update({kg:c.kg+k}).eq("id",c.id);else await sb.from("clientes").insert({name:"Cliente del local",phone:t,kg:k,premios:0,ultimo:hoy(),pedidos:1,suele:"",gusto:"",acepta:false,escrito:null});
-   c=DEMO.clientes().find(c=>waNum(c.phone)==n);tarjetas();const x=CLI.estado(c);taM.hidden=false;taM.textContent=x.listo?`${c.name} llegó a los ${REGLA.meta} kilos y tiene ${REGLA.premio} de regalo.`:`${c.name} ahora lleva ${CLI.kg(x.lleva)} de ${REGLA.meta} kg.`}};
- const texto=(c,cu)=>`Hola ${c.name}! Te escribimos de Heladería Vikko. ¿Te guardamos ${c.suele} con ${c.gusto}, como te gusta?${cu?` Tenés ${CLI.beneficio(cu)} hasta el ${CLI.fecha(cu.vence)}.`:""}\n${cu?"Entrá por acá y se descuenta solo: pedidos.heladeriavikko.workers.dev/?vuelvo":"Pedí acá: pedidos.heladeriavikko.workers.dev"}\n\nSi no querés recibir más promos, respondé BAJA.`;
- async function volver(){const t=await leer("clientes"),cu=(await leer("cupones")).find(c=>c.code=="VUELVE"&&c.activo&&c.vence>=hoy()&&c.usos<c.tope),l=t.filter(c=>hace(c.ultimo)>=dias).sort((a,b)=>b.pedidos-a.pedidos),si=l.filter(c=>c.acepta),no=l.length-si.length,van=t.filter(c=>c.escrito==hoy()).length,lleno=van>=REGLA.porDia;
-  $("sp-vol").innerHTML=`<div class="card"><h3>Clientes que no volvieron</h3><p class="note">Sin pedidos desde hace más de:</p><div class="seg" id="voD">${[30,45,60].map(n=>`<button class="opt${n==dias?" on":""}" data-v="${n}">${n} días</button>`).join("")}</div><p class="avi">Hoy le escribiste a ${van} de ${REGLA.porDia}. Conviene ir de a pocos para que WhatsApp no lo tome como spam.</p>
-  ${si.map(c=>{const ab=abre==c.id&&!c.escrito;return`<div class="fic"><header><b>${esc(c.name)}</b><span>Hace ${hace(c.ultimo)} días</span></header><p>${c.pedidos} ${c.pedidos==1?"pedido":"pedidos"}. Suele llevar ${esc(c.suele)}, con ${esc(c.gusto)}.</p>${c.escrito?`<span class="hoyv">${UI("si")}${c.escrito==hoy()?"Le escribiste hoy":"Le escribiste el "+CLI.fecha(c.escrito)}</span>`:ab?`<textarea rows="8" id="voT" aria-label="Mensaje para ${esc(c.name)}">${esc(texto(c,cu))}</textarea><div class="acc"><a class="big wa" data-manda="${c.id}" target="_blank" rel="noopener" href="https://wa.me/${waNum(c.phone)}">Abrir en WhatsApp</a><button class="del" data-baja="${c.id}">Pidió no recibir más promos</button></div>`:`<button class="sm" data-arma="${c.id}"${lleno?" disabled":""}>Preparar mensaje</button>`}</div>`}).join("")||`<p class="avi">Nadie por ahora. Buena señal.</p>`}
-  ${no?`<p class="avi">Hay ${no} más que no ${no==1?"aceptó":"aceptaron"} recibir promos, por eso no aparece${no==1?"":"n"}.</p>`:""}</div>`}
- $("sp-vol").onclick=async e=>{const d=e.target.closest("[data-v]"),a=e.target.closest("[data-arma]"),m=e.target.closest("[data-manda]"),b=e.target.closest("[data-baja]");
-  if(d)dias=+d.dataset.v;else if(a)abre=a.dataset.arma;else if(m){m.href=m.href.split("?")[0]+"?text="+encodeURIComponent($("voT").value);await sb.from("clientes").update({escrito:hoy()}).eq("id",m.dataset.manda)}else if(b){armar(b,"¿Seguro? Tocá de nuevo",()=>cambia("clientes",b.dataset.baja,{acepta:false}));return}else return;volver()};
- CLICAJA.ver=s=>{tabs.querySelector("[data-t=promo]").click();ver(s)};
- addEventListener("storage",()=>{if(!document.activeElement?.closest("#v-promo"))pintar()})}
+// Caja, pestañas Promos y Clientes. En Promos, cada cosa se arma con su vista previa y recién aparece en la página al tocar Publicar.
+function CLICAJA({sb,esc,waNum,armar,note,guardarAj,verPromo,byId}){
+ const $=i=>document.getElementById(i),T=[["dia","Promo del día","promo"],["primera","Primer pedido","regalo"],["tarjeta","Tarjeta de kilos","carta"],["repetir","Repetir pedido","repetir"],["vuelve","Para que vuelvan","chat"]];
+ const QUE={primera:"Un descuento para quien compra por primera vez en la página. Lo usa con un toque, sin escribir códigos.",tarjeta:"Cada kilo entregado y cobrado llena un pote. Al completarla, el cliente elige su regalo en el pedido siguiente. Cuenta desde el día en que la publicás.",repetir:"Quien ya compró desde su celular ve su último pedido y lo repite con un toque.",vuelve:"Suma en el pedido una casilla para aceptar promos. A quienes la marcan les podés escribir desde Clientes, con este descuento."};
+ let promoHoy=null,sec=null,dr=null,res=null,falta=false,vista="sin",dias=CLI.DIAS_SIN,abre=null,busca="";
+ const listo=t=>{note(t);setTimeout(()=>note(""),3000)};
+ async function traer(){const{data,error}=await sb.rpc("clientes_resumen");falta=!!error;if(!error)res=data;else if(!/clientes_resumen/.test(error.message||""))note("No se pudieron leer los clientes ("+error.message+").")}
+ // ---- tablero de promos ----
+ const corto=(k,c)=>({primera:()=>`${c.valor}% menos`,tarjeta:()=>`${c.premio} cada ${c.meta} kg`,repetir:()=>"Con un toque",vuelve:()=>`${c.valor}% por mensaje`})[k]();
+ function tablero(){const va=k=>k=="dia"?!!promoHoy:CLI.on(k);
+  $("prTab").innerHTML=`<h2 class="tith">Promos</h2><p class="note">Nada aparece en la página hasta que lo publicás.</p><div class="fichas">${T.map(([k,n,i])=>`<button type="button" class="ficha${va(k)?" va":""}" data-k="${k}"><span class="fi">${UI(i)}</span><b>${n}</b><small>${k=="dia"?promoHoy?esc(promoHoy.title):"Vence sola a las 00 h":corto(k,CLI.cfg(k))}</small><span class="est"><i></i>${va(k)?"En la página":"Sin publicar"}</span></button>`).join("")}</div>`;
+  if(sec&&sec!="dia"&&!sucio())dr=CLI.cfg(sec),pinta()}
+ $("prTab").onclick=e=>{const b=e.target.closest("[data-k]");if(b)ir(b.dataset.k)};
+ $("v-promo").addEventListener("click",e=>{if(e.target.closest("[data-volver]"))ir(null)});
+ function ir(k){sec=k;dr=k&&k!="dia"?CLI.cfg(k):null;$("prTab").hidden=!!k;$("prDia").hidden=k!="dia";$("prSec").hidden=!k||k=="dia";if(k=="dia")verPromo();else if(k){pinta();if(!res)traer().then(()=>sec==k&&pinta())}scrollTo(0,0)}
+ const limpio=c=>{const{on,desde,...x}=c;return JSON.stringify(Object.fromEntries(Object.entries(x).sort()))};
+ const sucio=()=>dr&&limpio(dr)!=limpio(CLI.cfg(sec));
+ const num=(k,t,x="")=>`<div><label for="cf_${k}">${t}</label><input id="cf_${k}" data-c="${k}" type="number" inputmode="numeric" value="${dr[k]||""}" ${x}></div>`;
+ const elige=(k,t,l)=>`<label>${t}</label><div class="seg cf">${l.map(v=>`<button type="button" class="opt${v==dr[k]?" on":""}" data-e="${k}" data-v="${v}">${k=="meta"?v+" kilos":v}</button>`).join("")}</div>`;
+ const FORM={
+  primera:()=>`<div class="dos">${num("valor","Descuento (%)")}${num("min","Pedido mínimo $",'placeholder="Sin mínimo"')}<div><label for="cf_hasta">Hasta el</label><input id="cf_hasta" data-c="hasta" type="date" min="${CLI.hoy()}" value="${dr.hasta}"></div>${num("tope","Máximo de usos")}</div>`,
+  tarjeta:()=>elige("meta","Se completa con",[3,5,8,10])+elige("premio","Regalo",["1/4 kg","1/2 kg"]),
+  repetir:()=>"",
+  vuelve:()=>`<div class="dos">${num("valor","Descuento (%)")}${num("dias","Días para usarlo")}</div>`};
+ // Cuánto cuesta, a precio de carta
+ const CUENTA={
+  primera:()=>{const b=Math.max(18000,dr.min||0);return`En un pedido de ${$m(b)}, el cliente paga ${$m(b-Math.round(b*dr.valor/100))}. No se suma a la promo del día y vale una vez por teléfono.`},
+  tarjeta:()=>{const r=Object.values(byId).find(i=>i.n==dr.premio)?.p||0;return`Es como devolver hasta ${Math.round(r/(dr.meta*byId.kg1.p)*1000)/10}% de lo que compró, a precio de carta: ${$m(r)} cada ${$m(dr.meta*byId.kg1.p)}.`.replace(/(\d)\.(\d%)/,"$1,$2")},
+  repetir:()=>"No hay nada que configurar. El pedido se guarda en el celular de cada cliente, así nadie ve el de otro.",
+  vuelve:()=>"Entra solo con el link del mensaje, una vez, y únicamente en el teléfono al que le escribiste."};
+ const VISTA={
+  primera:()=>[["Al entrar",CLI.primera(dr)],["Después de tocar",CLI.primera(dr,{usado:true})]],
+  tarjeta:()=>[["En camino",CLI.tarjeta(dr,{kg:Math.max(1,dr.meta-1.5),libres:0})],["Cuando la completa",CLI.tarjeta(dr,{kg:dr.meta,libres:1})]],
+  repetir:()=>[["Al volver a entrar",CLI.repetir({dia:CLI.fecha(CLI.mas(-6)),total:byId.kg1.p+byId.cuo.p*2,l:[{id:"kg1",q:1,n:"1 kg",gustos:"Pistacchio, Frambuesa, Tramontana"},{id:"cuo",q:2,n:"Cuore",gustos:"Negro"}]},esc)]],
+  vuelve:()=>[["En el pedido, debajo del teléfono",CLI.casilla("disabled")],["El mensaje que mandás",`<p class="globo">${esc(CLI.mensaje({nombre:"Paula",suele:"1/2 kg",gusto:"Sambayón"},dr)).replace(/\n/g,"<br>")}</p>`],["Al entrar por el link",CLI.vuelve(dr)]]};
+ const malo=()=>{const v=dr.valor;if("valor"in dr&&!(v>=1&&v<=50))return"El descuento va de 1 a 50%.";
+  if(sec=="primera"){if(!dr.hasta||dr.hasta<CLI.hoy())return"Elegí hasta qué día vale.";if(!(dr.tope>=1))return"Poné cuántas veces se puede usar en total."}
+  if(sec=="vuelve"&&!(dr.dias>=1&&dr.dias<=60))return"Los días para usarlo van de 1 a 60.";return""};
+ function pinta(){const k=sec,va=CLI.on(k),n=T.find(x=>x[0]==k)[1],c=CLI.cfg(k);
+  $("prSec").innerHTML=`<button type="button" class="volv" data-volver>${UI("atras")}Promos</button><div class="sect"><h2 class="tith">${n}</h2><span class="est${va?" va":""}"><i></i>${va?"En la página":"Sin publicar"}</span></div><p class="note">${QUE[k]}</p>
+  ${falta&&k!="repetir"?`<p class="status">Para publicar esto falta correr clientela.sql en Supabase.</p>`:""}
+  <div class="arma"><div class="vp" id="vpB" inert></div><div>${FORM[k]()?`<div class="card" id="cfF">${FORM[k]()}</div>`:""}<p class="avi" id="cfN"></p>${va&&k=="primera"&&res?`<p class="note">Usado ${res.usos.primera} de ${c.tope} veces.</p>`:""}</div></div>
+  <div class="pbar uno"><p id="cfM" role="alert" hidden></p><button type="button" class="big" id="cfP"></button>${va?`<button type="button" class="del" id="cfQ">Quitar de la página</button>`:""}</div>`;
+  $("cfP").onclick=publicar;if(va)$("cfQ").onclick=()=>armar($("cfQ"),"¿Seguro? Tocá de nuevo para quitarlo",()=>guardar({...CARTA.cli[k],on:false},"Ya no aparece en la página ✓"));vivo()}
+ function vivo(){const va=CLI.on(sec),m=malo();$("vpB").innerHTML=`<h3>Así lo ven los clientes</h3>`+VISTA[sec]().map(([t,h])=>`<small>${t}</small>${h}`).join("");
+  $("cfN").textContent=m||CUENTA[sec]();$("cfP").textContent=va?"Guardar cambios":"Publicar en la página";$("cfP").disabled=!!m||falta&&sec!="repetir"||va&&!sucio()}
+ $("prSec").oninput=e=>{const i=e.target.closest("[data-c]");if(!i)return;dr[i.dataset.c]=i.type=="date"?i.value:Math.round(+i.value)||0;vivo()};
+ $("prSec").addEventListener("click",e=>{const b=e.target.closest("[data-e]");if(!b)return;dr[b.dataset.e]=+b.dataset.v||b.dataset.v;if(b.dataset.e=="premio")dr.premio=b.dataset.v;b.parentElement.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x==b));vivo()});
+ async function publicar(){const k=sec,ya=CARTA.cli[k],va=CLI.on(k);
+  // El descuento cuenta sus usos desde cada publicación; la tarjeta, sus kilos desde la primera
+  const desde=va||k=="tarjeta"&&ya?.desde?ya.desde:new Date().toISOString();$("cfP").disabled=true;await guardar({...dr,on:true,desde},va?"Cambios guardados ✓":"Publicado ✓ Ya lo ven los clientes.")}
+ async function guardar(v,ok){const k=sec;if(await guardarAj([["cli|"+k,v]],ok)){dr=CLI.cfg(k);await traer();tablero();if(sec==k){pinta();scrollTo(0,0)}}else vivo()}
+ // ---- clientes ----
+ const hace=d=>Math.round((Date.parse(CLI.hoy())-Date.parse(d))/864e5),cli=t=>res.clientes.find(c=>c.tel==t);
+ const nom=c=>c.nombre||"Sin nombre",dia=n=>n==0?"Hoy":n==1?"Ayer":`Hace ${n} días`;
+ async function cambia(tel,v,ok){const{error}=await sb.from("clientes").upsert({tel,...v},{onConflict:"tel"});if(error){note("No se pudo guardar ("+error.message+"). Probá de nuevo.");return false}await traer();clientes();if(ok)listo(ok);return true}
+ function clientes(){const v=$("v-clientes"),b=$("clB");if(!v.innerHTML||!$("clL"))v.innerHTML=`<h2 class="tith">Clientes</h2><nav class="seg dosv" id="clV"><button class="opt" data-vista="sin">Sin pedir</button><button class="opt" data-vista="todos">Todos</button></nav><div id="clH"></div><div id="clL"></div>`;
+  $("clV").querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x.dataset.vista==vista));
+  if(falta){$("clH").innerHTML="";$("clL").innerHTML=`<p class="status">Para ver los clientes falta correr clientela.sql en Supabase.</p>`;return}
+  if(!res){$("clL").innerHTML=`<p class="note">Cargando…</p>`;return}
+  vista=="sin"?sin():todos()}
+ function sin(){const des=CLI.on("vuelve")?CLI.cfg("vuelve"):null,l=res.clientes.filter(c=>c.ultimo&&hace(c.ultimo)>dias).sort((a,b)=>b.pedidos-a.pedidos||(a.ultimo<b.ultimo?1:-1)),si=l.filter(c=>c.acepta),no=l.filter(c=>!c.acepta),van=res.clientes.filter(c=>c.escrito==CLI.hoy()).length;
+  $("clH").innerHTML=`<div class="card"><p class="note" style="margin:0">No piden hace más de:</p><div class="seg tres">${[10,20,30].map(n=>`<button class="opt${n==dias?" on":""}" data-dias="${n}">${n} días</button>`).join("")}</div>
+   ${des?`<p class="avi">Hoy le escribiste a ${van} de ${CLI.POR_DIA}. Conviene ir de a pocos para que WhatsApp no lo tome como spam.</p>`:`<div class="avi">La casilla para aceptar promos todavía no está en la página, así que nadie nuevo puede sumarse.<button type="button" class="sm" data-ir="vuelve">Ver “Para que vuelvan”</button></div>`}</div>`;
+  const fic=c=>{const h=c.escrito?hace(c.escrito):99,ab=abre==c.tel&&h>=30;return`<div class="card fic"><header><b>${esc(nom(c))}</b><span>${dia(hace(c.ultimo))}</span></header><p>${c.pedidos} ${c.pedidos==1?"pedido":"pedidos"}.${c.suele?` Suele llevar ${esc(c.suele)}${c.gusto?", con "+esc(c.gusto):""}.`:""}</p>${h<30?`<span class="hoyv">${UI("si")}${h?`Le escribiste el ${CLI.fecha(c.escrito)}`:"Le escribiste hoy"}</span>`:ab?`<textarea rows="8" id="voT" aria-label="Mensaje para ${esc(nom(c))}">${esc(CLI.mensaje(c,des))}</textarea><a class="big wa" data-manda="${c.tel}" target="_blank" rel="noopener" href="https://wa.me/549${c.tel}">Abrir en WhatsApp</a><button class="del" data-baja="${c.tel}">Pidió no recibir más promos</button>`:`<button class="sm" data-arma="${c.tel}"${van>=CLI.POR_DIA?" disabled":""}>Preparar mensaje</button>`}</div>`};
+  $("clL").innerHTML=(si.map(fic).join("")||`<p class="vacio">${l.length?"Ninguno de ellos aceptó recibir promos todavía.":`Nadie lleva más de ${dias} días sin pedir.`}</p>`)
+   +(no.length?`<details class="card noa"><summary>${no.length} más sin permiso para escribirles</summary><p class="note">No marcaron la casilla de promos. Si alguno te lo pide, anotalo en Todos.</p>${no.map(c=>`<div class="row"><span>${esc(nom(c))}</span><b>${dia(hace(c.ultimo))}</b></div>`).join("")}</details>`:"")}
+ function todos(){const tj=CLI.on("tarjeta"),c0=CLI.cfg("tarjeta");
+  $("clH").innerHTML=(tj?`<details class="card noa"><summary>Sumar kilos del mostrador</summary><p class="note">Para que también junte quien compra en el local. Es opcional y no frena el cobro.</p><label for="taP">WhatsApp del cliente</label><input id="taP" type="tel" inputmode="tel" placeholder="Ej: 11 2345 6789"><div class="k3"><button class="sm" data-suma=".25">1/4 kg</button><button class="sm" data-suma=".5">1/2 kg</button><button class="sm" data-suma="1">1 kg</button></div><p class="avi" id="taM" role="status" hidden></p></details>`:"")+`<input id="clS" type="search" placeholder="Buscar por nombre o teléfono" aria-label="Buscar cliente">`;
+  $("clS").value=busca;$("clS").oninput=()=>{busca=$("clS").value;lista()};
+  const lista=()=>{const q=busca.toLowerCase().trim(),qn=q.replace(/\D/g,""),l=res.clientes.filter(c=>!q||nom(c).toLowerCase().includes(q)||qn&&c.tel.includes(qn)).sort((a,b)=>(tj?!!b.tarjeta?.libres-!!a.tarjeta?.libres:0)||b.pedidos-a.pedidos);
+   $("clL").innerHTML=l.slice(0,60).map(c=>{const g=tj&&c.tarjeta?.libres>0;return`<div class="card fic${g?" gano":""}"><header><b>${esc(nom(c))}</b><span>${tj&&c.tarjeta?g?"Tiene un regalo":`${CLI.kg(CLI.lleva(c.tarjeta,c0))} de ${c0.meta} kg`:c.pedidos+(c.pedidos==1?" pedido":" pedidos")}</span></header><p>${esc(c.phone)}${c.ultimo?" · Último: "+dia(hace(c.ultimo)).toLowerCase():""}</p>${tj&&c.tarjeta?CLI.sellos(c.tarjeta,c0):""}<div class="acc">${g?`<button class="sm ok" data-premio="${c.tel}">Le di el regalo</button>`:""}<button class="sm perm${c.acepta?" si":""}" data-perm="${c.tel}">${c.acepta?UI("si")+"Acepta promos":"Pidió recibir promos"}</button></div></div>`}).join("")||`<p class="vacio">${q?"Nadie con ese nombre o teléfono.":"Todavía no hay clientes con teléfono."}</p>`;
+   if(l.length>60)$("clL").insertAdjacentHTML("beforeend",`<p class="note">Se muestran 60 de ${l.length}. Buscá por nombre o teléfono para ver otro.</p>`)};lista()}
+ $("v-clientes").onclick=async e=>{const t=k=>e.target.closest(`[data-${k}]`);let b;
+  if(b=t("vista")){vista=b.dataset.vista;clientes()}else if(b=t("dias")){dias=+b.dataset.dias;clientes()}else if(b=t("ir")){tabs.querySelector("[data-t=promo]").click();ir(b.dataset.ir)}
+  else if(b=t("arma")){abre=b.dataset.arma;clientes()}
+  else if(b=t("manda")){b.href=b.href.split("?")[0]+"?text="+encodeURIComponent($("voT").value);const tel=b.dataset.manda;setTimeout(()=>cambia(tel,{escrito:CLI.hoy()}),50)}
+  else if(b=t("baja"))armar(b,"¿Seguro? Tocá de nuevo",()=>cambia(b.dataset.baja,{acepta:false},"Anotado: no se le escribe más ✓"));
+  else if(b=t("perm")){const c=cli(b.dataset.perm);armar(b,c.acepta?"¿No quiere más promos?":"¿Te lo pidió? Tocá de nuevo",()=>cambia(c.tel,c.acepta?{acepta:false}:{nombre:c.nombre,acepta:true,acepta_en:new Date().toISOString()}))}
+  else if(b=t("premio")){const c=cli(b.dataset.premio);armar(b,"¿Ya se lo diste?",()=>cambia(c.tel,{premios:c.premios+1},"Regalo entregado ✓"))}
+  else if(b=t("suma")){const w=waNum($("taP").value),k=+b.dataset.suma,di=x=>{$("taM").hidden=false;$("taM").textContent=x};if(!w)return di("Escribí el teléfono completo.");const tel=w.slice(3),val=$("taP").value;b.disabled=true;
+   await traer();if(await cambia(tel,{kg_extra:(+cli(tel)?.kg_extra||0)+k})){const c=cli(tel),c0=CLI.cfg("tarjeta");$("clH").querySelector("details").open=true;$("taP").value=val;di(c.tarjeta.libres>0?`${c.nombre||"Ese cliente"} tiene ${c0.premio} de regalo.`:`${c.nombre||"Ese cliente"} lleva ${CLI.kg(CLI.lleva(c.tarjeta,c0))} de ${c0.meta} kg.`)}else b.disabled=false}};
+ $("prDia").querySelector("[data-volver]").insertAdjacentHTML("afterbegin",UI("atras"));
+ tablero();
+ return{tablero,ir,dia(p){promoHoy=p;if(!sec)tablero()},abrir(t){if(t=="clientes"){abre=null;clientes();traer().then(clientes)}if(t=="promo"&&sec=="dia")verPromo()},ver(v){vista=v;clientes()}}}
