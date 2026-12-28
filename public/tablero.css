@@ -43,7 +43,12 @@ details summary{cursor:pointer;list-style:none;text-align:center;color:var(--mut
  #avBtn{width:auto;padding:0 26px}
  #v-cargar{display:grid;gap:16px}.mos{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start;margin:0}.pos .grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
  .tk{display:block;position:sticky;top:calc(var(--top) + 16px);max-height:calc(100dvh - var(--top) - 32px);overflow:auto;background:#f3efdb;border-radius:22px;padding:18px 16px 0}.tkt{display:block}#posLines:empty::before{content:"Tocá un producto para empezar.";display:block;color:var(--mut);padding:14px 0 26px}.posfix,.posfix.on{margin:12px -16px 0;bottom:0;background:#f3efdb;border-radius:0}
- #v-carta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}#v-carta[hidden],#v-cargar[hidden]{display:none!important}#v-carta .card{margin:0}#v-carta .card:first-child{grid-column:1/-1;display:flex;align-items:center;gap:18px}#v-carta .card:first-child h3{margin:0}#webEst{flex:1;margin:0}#webBtn{width:auto;padding:0 26px}}
+ #v-carta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}#v-carta[hidden],#v-cargar[hidden]{display:none!important}#v-carta .card{margin:0}#v-carta .card:first-child{grid-column:1/-1;display:flex;align-items:center;gap:18px}#v-carta .card:first-child h3{margin:0}#webEst{flex:1;margin:0}#webBtn{width:auto;padding:0 26px}
+ /* Carta: Sabores y Horario miden parecido y van a la par; Precios es el triple de largo, va abajo a todo el ancho y en dos columnas */
+ #v-carta .card:nth-child(3){grid-area:3/1/auto/-1}#ppL{columns:2;column-gap:36px}#ppL .pp{break-inside:avoid}#ppL .fam{break-after:avoid}#v-carta .fijo .big{display:block;max-width:420px;margin-inline:auto}
+ #v-carta .fijo:has(:disabled){position:static} /* la barra de guardar acompaña recién cuando hay un precio cambiado */
+ #v-carta .card:nth-child(4){display:flex;flex-direction:column}#horL{flex:1;display:flex;flex-direction:column;justify-content:space-between}}
+@media(min-width:1000px) and (max-width:1199px){#v-carta{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
 .posfix,.fijo,.pbar{background-image:none}
 .ped header small{display:block}.plata{flex-wrap:wrap}.plata .cob{white-space:nowrap}.tel a{flex:1 1 128px;padding:8px 10px}
 @media(min-width:720px) and (max-width:1199px){.tabl{gap:10px}.tabl>section{padding:14px 8px 2px;border-radius:26px}.tabl h3{font-size:19px}.ped{padding:14px 12px}.ped header{flex-wrap:wrap}.plata small{flex:1 1 40%}.plata .cob{flex:1 1 100%;justify-content:center}}
