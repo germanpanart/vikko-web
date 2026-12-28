@@ -88,7 +88,7 @@ header.top{position:relative}#salir{position:absolute;top:12px;right:12px;min-he
 <div id="desh" role="status" hidden></div>
 
 <section id="v-promo" hidden>
-<nav id="prSub" hidden><button class="on" data-s="dia">Promo</button><button data-s="cup">Cupones</button><button data-s="tar">Tarjetas</button><button data-s="vol">No volvieron</button></nav>
+<nav id="prSub" hidden><button class="on" data-s="dia">Promo</button><button data-s="cup">Descuentos</button><button data-s="tar">Tarjetas</button><button data-s="vol">No volvieron</button></nav>
 <div id="sp-cup" hidden></div><div id="sp-tar" hidden></div><div id="sp-vol" hidden></div>
 <div id="sp-dia">
  <div id="prActiva" hidden></div>
@@ -405,7 +405,7 @@ const bars=(el,obj,cls="")=>{const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]);
 let resumen="";
 function renderCierre(){const ok=dayDocs.filter(d=>d.status!="Cancelado");const tot=ok.reduce((a,d)=>a+(+d.total||0),0);
  const cob=ok.filter(d=>d.paid).reduce((a,d)=>a+(+d.total||0),0);const pay={},org={},prod={},pq={};
- ok.forEach(d=>{pay[d.pay||"Efectivo"]=(pay[d.pay||"Efectivo"]||0)+(+d.total||0);org[d.origin]=(org[d.origin]||0)+(+d.total||0);(d.items||[]).filter(i=>!/^Cupón /.test(i.n)).forEach(i=>{prod[i.n]=(prod[i.n]||0)+(+i.sub||0);pq[i.n]=(pq[i.n]||0)+(+i.q||0)})});
+ ok.forEach(d=>{pay[d.pay||"Efectivo"]=(pay[d.pay||"Efectivo"]||0)+(+d.total||0);org[d.origin]=(org[d.origin]||0)+(+d.total||0);(d.items||[]).filter(i=>!/^Descuento: /.test(i.n)).forEach(i=>{prod[i.n]=(prod[i.n]||0)+(+i.sub||0);pq[i.n]=(pq[i.n]||0)+(+i.q||0)})});
  kpi.innerHTML=`<div class="hero"><span>Total vendido</span><b>${$m(tot)}</b></div><div><span>Pedidos</span><b>${ok.length}</b></div><div><span>Cobrado</span><b>${$m(cob)}</b></div><div><span>Falta cobrar</span><b>${$m(tot-cob)}</b></div>`;
  byHora.innerHTML=TAB.horas(ok);bars(byPay,pay);bars(byOrig,org,"m");
  const pr={};Object.keys(prod).forEach(k=>pr[pq[k]+"x "+k]=prod[k]);bars(byProd,pr);

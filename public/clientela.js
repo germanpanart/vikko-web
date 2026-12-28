@@ -11,10 +11,10 @@ const CLI=(()=>{
  const beneficio=c=>c.tipo=="pct"?c.valor+"% de descuento":$m(c.valor)+" de descuento";
  // Devuelve {desc} o {mal}. base = lo que cuesta el pedido sin contar la promo del día
  function cupon(c,base,hoy){
-  if(!c||!c.activo)return{mal:"Ese cupón no existe. Fijate si está bien escrito."};
-  if(c.vence<hoy)return{mal:`Ese cupón venció el ${fecha(c.vence)}.`};
-  if(c.tope&&c.usos>=c.tope)return{mal:"Ese cupón ya se usó todas las veces que se podía."};
-  if(!base)return{mal:"El cupón no se suma a la promo del día."};
+  if(!c||!c.activo)return{mal:"Este descuento ya no está disponible."};
+  if(c.vence<hoy)return{mal:`Este descuento terminó el ${fecha(c.vence)}.`};
+  if(c.tope&&c.usos>=c.tope)return{mal:"Este descuento ya llegó a su límite de usos."};
+  if(!base)return{mal:"No se suma a la promo del día."};
   if(c.min&&base<c.min)return{mal:`Vale en pedidos desde ${$m(c.min)}. Te faltan ${$m(c.min-base)}.`};
   return{desc:Math.min(base,c.tipo=="pct"?Math.round(base*c.valor/100):c.valor)}}
  // Un pote de 1 kg que se llena de abajo hacia arriba

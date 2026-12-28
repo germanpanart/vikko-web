@@ -1,14 +1,14 @@
 // Vista previa con ?muestra al final del link, en las dos páginas. No toca la base ni manda nada.
 // Los pedidos de ejemplo viven en este navegador: lo que se pide en la página de clientes aparece en la caja de muestra, y al revés.
 const DEMO=(()=>{if(!new URLSearchParams(location.search).has("muestra"))return null;
- const K="vk_demo3",H=36e5,uid=()=>"demo-"+Math.random().toString(36).slice(2),hora=t=>new Date(t-108e5).toISOString().slice(11,16),dia=t=>new Date(t-108e5).toISOString().slice(0,10);
+ const K="vk_demo4",H=36e5,uid=()=>"demo-"+Math.random().toString(36).slice(2),hora=t=>new Date(t-108e5).toISOString().slice(11,16),dia=t=>new Date(t-108e5).toISOString().slice(0,10);
  const oyen=[];let d=null;
  function semilla(){const t=Date.now(),o=(min,x)=>({id:uid(),created_at:new Date(t-min*6e4).toISOString(),day:dia(t),origin:"Web",status:"Pendiente",paid:false,pay:"Transferencia",phone:"11 5555 0000",code:"VK-"+Math.random().toString(36).slice(2,6).toUpperCase(),...x});
   const it=(q,n,sub,d="")=>({q,n,d,sub}),tot=x=>({...x,total:x.items.reduce((a,i)=>a+i.sub,0)}),ret=m=>`Retiro en el local · en 30 min (≈ ${hora(t+m*6e4)} h)`,env="Envío a domicilio";
   // Clientes, cupones y beneficios inventados. kg = kilos comprados antes de hoy; premios = regalos ya entregados.
-  const mas=n=>dia(t+n*864e5),cu=(code,tipo,valor,min,vence,tope,usos)=>({id:uid(),code,tipo,valor,min,vence:mas(vence),tope,usos,activo:true}),
+  const mas=n=>dia(t+n*864e5),cu=(code,nombre,valor,min,vence,tope,usos)=>({id:uid(),code,nombre,tipo:"pct",valor,min,vence:mas(vence),tope,usos,activo:true}),
    cl=(name,tel,kg,premios,hace,pedidos,suele,gusto,acepta=true)=>({id:uid(),name,phone:"11 5555 "+tel,kg,premios,ultimo:mas(-hace),pedidos,suele,gusto,acepta,escrito:null});
-  return{t,cupones:[cu("VIKKO10","pct",10,0,34,200,37),cu("VOLVE10","pct",10,0,34,60,8),cu("FIESTAS","monto",1500,10000,-2,40,31)],
+  return{t,cupones:[cu("PRIMERA","Primer pedido",10,10000,30,100,23),cu("VUELVE","Para quien no volvió",15,0,7,40,6)],
    clientes:[cl("Julieta","0101",4,0,12,5,"1 kg","Pistacchio"),cl("Ramiro","0102",5.25,0,3,9,"1/2 kg","Tramontana"),cl("Belén","0103",8.5,1,6,11,"1 kg","Chocolate"),cl("Nicolás","0104",1.5,0,9,3,"1/2 kg","Limón"),
     cl("Paula","0105",3.5,0,41,6,"1/2 kg","Sambayón"),cl("Hernán","0106",7,1,37,8,"1 kg","Dulce de leche granizado"),cl("Micaela","0107",.75,0,52,3,"1/4 kg","Frambuesa"),cl("Diego","0108",2,0,73,2,"1 kg","Americana"),cl("Rocío","0109",1,0,48,2,"1/2 kg","Oreo",false),cl("Ezequiel","0110",.5,0,64,1,"1/2 kg","Chocotorta",false)],
    ajustes:[],promos:[],orders:[
@@ -43,7 +43,7 @@ const DEMO=(()=>{if(!new URLSearchParams(location.search).has("muestra"))return 
   cupon:c=>lee().cupones.find(x=>x.code==c),
   // Cliente con los kilos de hoy: cuentan recién cuando el pedido está entregado y cobrado
   clientes(){lee();return d.clientes.map(c=>({...c,nuevos:d.orders.filter(o=>o.phone==c.phone&&o.status=="Entregado"&&o.paid).reduce((a,o)=>a+CLI.kilos(o.items),0)}))},
-  pedir(o){lee();const cu=(o.items||[]).map(i=>/^Cupón (.+)/.exec(i.n)?.[1]).find(Boolean),q=cu&&d.cupones.find(x=>x.code==cu);if(q)q.usos++;
+  pedir(o){lee();const cu=(o.items||[]).map(i=>/^Descuento: (.+)/.exec(i.n)?.[1]).find(Boolean),q=cu&&d.cupones.find(x=>x.nombre==cu);if(q)q.usos++;
    const c=d.clientes.find(c=>c.phone==o.phone);if(c&&(o.items||[]).some(i=>i.gratis))c.premios++;const n={created_at:new Date().toISOString(),day:dia(Date.now()),status:"Pendiente",paid:false,...o};d.orders.push(n);guarda()},
   estado(id){const o=lee().orders.find(o=>o.id==id);return o?{status:o.status,paid:o.paid}:null},
   avanza(id){lee();const o=d.orders.find(o=>o.id==id);if(o){o.status=PASOS[Math.min(3,PASOS.indexOf(o.status)+1)];if(o.status!="Pendiente")o.paid=true;guarda()}}}})();

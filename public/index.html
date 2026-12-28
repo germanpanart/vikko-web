@@ -179,7 +179,8 @@ const agotado=l=>{const o=CARTA.off,it=byId[l.id];
 const pz=it=>ent=="Envío a domicilio"&&it.pe||it.p;
 const bruto=()=>cart.reduce((a,l)=>a+pz(byId[l.id])*l.q,0);
 let cupo=null;// cupón aplicado
-const cupVe=()=>cupo?CLI.cupon(cupo,cart.reduce((a,l)=>a+(l.pr?0:pz(byId[l.id])*l.q),0),hoyAR()):{};
+const conocido=()=>DEMO.clientes().some(c=>c.phone.replace(/\D/g,"")==fP.value.replace(/\D/g,""));
+const cupVe=()=>!cupo?{}:cupo.code=="PRIMERA"&&conocido()?{mal:"Es para el primer pedido, y con ese teléfono ya compraron."}:CLI.cupon(cupo,cart.reduce((a,l)=>a+(l.pr?0:pz(byId[l.id])*l.q),0),hoyAR());
 const total=()=>bruto()-(cupVe().desc||0);
 function renderCart(){const n=cart.reduce((a,l)=>a+l.q,0);bar.hidden=!n;barN.textContent=Date.now()<fl?"Agregado: "+flash:`Ver pedido · ${n} ${n==1?"producto":"productos"}`;contar(barT,total());
  lines.innerHTML=cart.map((l,i)=>{const it=byId[l.id];const ag=agotado(l);return `<div class="ln${ag?" mal":""}"><span class="dib">${ICONO(l.pr?(l.pr.inc||[])[0]||"kg14":it.gratis?"kg14":l.id)}</span><div><b>${esc(it.n)}</b>${ag?`<span class="loc ago">Agotado</span>`:""}${it.loc?`<span class="loc">${UI("local")}Solo en el local</span>`:""}<small>${esc(l.s.join(", "))}</small><span class="price">${it.gratis?"De regalo":$p(pz(it)*l.q)}${it.pe&&pz(it)==it.p?` <small>con envío ${$m(it.pe*l.q)}</small>`:""}</span></div><div class="step"><button data-m="${i}" aria-label="Menos">−</button><span>${l.q}</span><button data-p="${i}" aria-label="Más"${it.gratis?" disabled":""}>+</button></div></div>`}).join("")||`<p class="note">Todavía no agregaste nada.</p>`;
@@ -217,7 +218,7 @@ const CELU=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||/Mac/.test(nav
 function msg(){const domi=ent=="Envío a domicilio";
  const L=["🍦 *PEDIDO HELADERÍA VIKKO*","🔖 Código: "+code,"","🛒 *Detalle del pedido*"];
  cart.forEach(l=>{const it=byId[l.id];L.push(`▪️ ${l.q}x *${it.n}* — ${it.enc?"a consultar (por encargue)":it.gratis?"de regalo":$m(pz(it)*l.q)}`);if(l.s.length)L.push("     ↳ "+l.s.join(", "))});
- if(cupVe().desc)L.push(`🎟️ Cupón *${cupo.code}* — -${$m(cupVe().desc)}`);
+ if(cupVe().desc)L.push(`🎟️ *${CLI.beneficio(cupo)}* — -${$m(cupVe().desc)}`);
  L.push("","💰 *Total: "+$m(total())+"*"+(cart.some(l=>byId[l.id].enc)?" + a consultar":""),"");
  L.push("👤 *Nombre:* "+fN.value.trim(),"📱 *Teléfono:* "+fP.value.trim(),(domi?"🛵":"🏪")+" *Entrega:* "+ent);
  if(!domi&&retOk())L.push("⏰ *Retira:* "+retTxt());
@@ -248,7 +249,7 @@ setInterval(()=>{if(!document.hidden)upd()},3e4);
 conf.onclick=async()=>{const antes=total();cambio="";revisando=true;upd();await actualizarCarta();revisando=false;
  if(total()!=antes)cambio="Cambió un precio: el total ahora es "+$m(total())+". Revisalo y confirmá de nuevo.";
  upd();if(conf.disabled||cambio)return;pTot.textContent=cTot.textContent;
- pRes.innerHTML=`<b>${esc(fN.value.trim())}</b><span>${UI(ent==envBtn.dataset.v?"moto":"local")}${esc(ent==envBtn.dataset.v?fD.value.trim():"Retiro en el local "+retTxt())}</span><ul>${cart.map(l=>`<li><span>${l.q} × ${esc(byId[l.id].n)}</span><span>${byId[l.id].gratis?"De regalo":$p(pz(byId[l.id])*l.q)}</span></li>`).join("")}${cupVe().desc?`<li><span>Cupón ${esc(cupo.code)}</span><span>−${$m(cupVe().desc)}</span></li>`:""}</ul>`;
+ pRes.innerHTML=`<b>${esc(fN.value.trim())}</b><span>${UI(ent==envBtn.dataset.v?"moto":"local")}${esc(ent==envBtn.dataset.v?fD.value.trim():"Retiro en el local "+retTxt())}</span><ul>${cart.map(l=>`<li><span>${l.q} × ${esc(byId[l.id].n)}</span><span>${byId[l.id].gratis?"De regalo":$p(pz(byId[l.id])*l.q)}</span></li>`).join("")}${cupVe().desc?`<li><span>${esc(cupo.nombre)}, ${cupo.valor}%</span><span>−${$m(cupVe().desc)}</span></li>`:""}</ul>`;
  dPay.showModal()};
 dPay.onclick=async e=>{if(e.target==dPay){dPay.close();return}const b=e.target.closest("[data-copy]");if(!b)return;const t=document.getElementById(b.dataset.copy).textContent;
  try{await navigator.clipboard.writeText(t);b.textContent="Copiado ✓"}catch(er){const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.copy));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent="Seleccionado"}setTimeout(()=>b.textContent="Copiar",2000)};
@@ -321,7 +322,7 @@ const firma=()=>JSON.stringify(cart);
 function vaciarPedido(){cart=[];cupo=null;save();code="VK-"+Math.random().toString(36).slice(2,6).toUpperCase();fO.value="";ret="";fT.value="";retOW.hidden=true;fR.querySelectorAll(".opt").forEach(x=>x.classList.remove("on"));retH.textContent="";renderCart()}
 function armarPedido(){
  const items=cart.map(l=>{const it=byId[l.id];return{q:l.q,n:it.n,d:l.s.join(", ")+(it.enc?(l.s.length?" · ":"")+"por encargue":""),sub:pz(it)*l.q,...(it.gratis?{gratis:1}:{})}});
- const dc=cupVe().desc;if(dc)items.push({q:1,n:"Cupón "+cupo.code,d:CLI.beneficio(cupo),sub:-dc});
+ const dc=cupVe().desc;if(dc)items.push({q:1,n:"Descuento: "+cupo.nombre,d:CLI.beneficio(cupo),sub:-dc});
  const o={code,origin:"Web",name:fN.value.trim().slice(0,80),phone:fP.value.trim().slice(0,30),delivery:ent=="Retiro en el local"&&retOk()?ent+" · "+retTxt():ent,address:ent=="Envío a domicilio"?fD.value.trim().slice(0,200):null,note:fO.value.trim().slice(0,300)||null,pay,items,total:total()};
  return o}
 function guardar(){const o=armarPedido();
@@ -336,32 +337,38 @@ vence();if(pend){code=pend.o.code;tyWa.href="https://wa.me/"+WA_NUMERO+"?text="+
 addEventListener("online",()=>enviarPend());document.addEventListener("visibilitychange",()=>{if(!document.hidden)enviarPend()});
 // ---- clientes que vuelven (muestra) ----
 // El último pedido vive solo en este celular: nadie puede ver el de otro poniendo su teléfono.
-let ultimo=null,cupAb=false,cupMal="";
+let ultimo=null,guardado=null;
 if(DEMO){const e=(id,s,q=1)=>({k:id+"|"+s.join(","),id,s,q});
  try{ultimo=JSON.parse(localStorage.getItem("vk_ultimo")||"null")}catch(x){}
  ultimo=ultimo||{t:Date.now()-12*DIA,ent:"Envío a domicilio",c:[e("kg1",["Pistacchio","Frambuesa","Tramontana","Dulce de leche granizado"]),e("cuo",["Negro"],2)]};
  if(!fN.value)fN.value="Julieta";if(!fP.value)fP.value="11 5555 0101";if(!fD.value)fD.value="Calle de ejemplo 1250, 2° B";
+ // Cliente nuevo (?muestra&nuevo) o cliente que ya compró
+ guardado=ultimo;DEMO.nueva=si=>{cart=[];cupo=null;save();ultimo=si?null:guardado;fN.value=si?"Carla":"Julieta";fP.value=si?"11 5555 0199":"11 5555 0101";renderCart()};
+ const q=new URLSearchParams(location.search);if(q.has("nuevo"))DEMO.nueva(true);
+ // Link que se manda a quien no volvió: el descuento entra solo
+ if(q.has("vuelvo"))cupo=DEMO.cupon("VUELVE");
  fAW.hidden=cupW.hidden=false;fAW.previousElementSibling.textContent="Para avisarte por tu pedido."}
 // Lo repetible: sin promos viejas, regalos ni productos que ya no existen
 const repite=()=>({...ultimo,c:ultimo.c.filter(l=>byId[l.id]&&!l.pr&&!byId[l.id].gratis)});
-function anotarUltimo(){ultimo={t:Date.now(),ent:SEG.s?.env?"Envío a domicilio":ent,c:cart.map(l=>({...l}))};try{localStorage.setItem("vk_ultimo",JSON.stringify(ultimo))}catch(e){}}
-function pintarCli(){if(!ultimo){cliW.innerHTML="";return}
+function anotarUltimo(){guardado=ultimo={t:Date.now(),ent:SEG.s?.env?"Envío a domicilio":ent,c:cart.map(l=>({...l}))};try{localStorage.setItem("vk_ultimo",JSON.stringify(ultimo))}catch(e){}}
+// Descuento del primer pedido: lo ve quien nunca compró desde este celular, si está prendido en la caja
+const primera=()=>{const c=!ultimo&&DEMO.cupon("PRIMERA");return c&&!CLI.cupon({...c,min:0},1,hoyAR()).mal?c:null};
+const condicion=c=>c.min?`En pedidos desde ${$m(c.min)}.`:"";
+function pintarCli(){pintarCup();if(!ultimo){const c=primera(),si=cupo&&cupVe();cliW.innerHTML=c?`<section class="prim${cupo?" si":""}"><b class="pct">${c.valor}%</b><div><h2>${cupo?"Ya es tuyo":"menos en tu primer pedido"}</h2><p>${cupo?(si.desc?`Ahorrás ${$m(si.desc)} en este pedido.`:cart.length?esc(si.mal):"Armá tu pedido y se descuenta solo. "+condicion(c)):condicion(c)+` Hasta el ${CLI.fecha(c.vence)}.`}</p></div>${cupo?"":`<button class="big" data-cli="primera">Usar mi ${c.valor}%</button>`}</section>`:"";return}
  const u=repite(),no=[...new Set(u.c.flatMap(l=>CARTA.off.has("p|"+l.id)?[byId[l.id].n]:l.s.filter(s=>CARTA.off.has((byId[l.id].t=="sab"?"s|":"v|"+l.id+"|")+s))))],yo=DEMO.clientes().find(c=>c.phone==fP.value.trim());
  let h="";if(!cart.length&&u.c.length)h+=`<section class="rep"><h2>¿Lo mismo de la última vez?</h2><small>Tu pedido del ${CLI.fecha(new Date(u.t-AR).toISOString().slice(0,10))}, a los precios de hoy</small><ul>${u.c.map(l=>`<li>${FOTOS.dib(l.id)}<div><b>${l.q>1?l.q+" × ":""}${esc(byId[l.id].n)}</b><small>${esc(l.s.join(", "))}</small></div></li>`).join("")}</ul>${no.length?`<p class="nh">Hoy no hay ${esc(no.join(" ni "))}. Al repetir vas a poder cambiarlo.</p>`:""}<button class="big" data-cli="repetir"><span>Repetir pedido</span><span>${$m(u.c.reduce((a,l)=>a+byId[l.id].p*l.q,0))}</span></button></section>`;
  if(yo){const e=CLI.estado(yo),va=CLI.kilos(cart.map(l=>({n:byId[l.id].n,q:l.q}))),puesto=cart.some(l=>byId[l.id].gratis),f=REGLA.meta-e.lleva;
   h+=`<section class="tarje${e.listo?"":" va"}"><h2>${e.listo?`Te ganaste ${REGLA.premio}`:`Llevás ${CLI.kg(e.lleva)} de ${REGLA.meta} kilos`}</h2><p>${e.listo?(puesto?"Ya está en tu pedido.":"Va de regalo con tu próximo pedido. Elegí los sabores."):va?`Con este pedido sumás ${CLI.kg(va)} kg${va>=f?" y te ganás "+REGLA.premio+" para la próxima":""}.`:`Te falta${f>1?"n":""} ${CLI.kg(f)} kg para ganarte ${REGLA.premio} de regalo.`}</p>${CLI.sellos(e.lleva,e.listo)}${e.listo&&!puesto?`<button class="big" data-cli="premio">Elegir mi regalo</button>`:""}</section>`}
- cliW.innerHTML=h;pintarCup()}
-function pintarCup(){const v=cupVe();cDsc.hidden=!v.desc;if(v.desc)cDsc.innerHTML=`<span>${$m(bruto())} con cupón ${esc(cupo.code)}</span><span>−${$m(v.desc)}</span>`;
- if(cupo)cupW.innerHTML=`<div class="cupok">${UI("promo")}<div><b>${v.mal?"Cupón "+esc(cupo.code)+" en pausa":"Cupón "+esc(cupo.code)+" aplicado"}</b><small>${esc(v.mal||CLI.beneficio(cupo)+": ahorrás "+$m(v.desc))}</small></div><button type="button" data-cup="saca" aria-label="Quitar cupón">✕</button></div>`;
- else if(!cupAb)cupW.innerHTML=`<button type="button" class="abre" data-cup="abre">${UI("promo")}Tengo un cupón</button>`;
- else if(!document.getElementById("cupF")||cupMal!==cupW.dataset.m){const t=document.getElementById("cupI")?.value||"";cupW.dataset.m=cupMal;cupW.innerHTML=`<form id="cupF"><input id="cupI" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Escribí el código" aria-label="Código del cupón"><button>Aplicar</button></form>${cupMal?`<p class="mal" role="alert">${esc(cupMal)}</p>`:""}`;cupI.value=t}}
-cupW.addEventListener("submit",e=>{e.preventDefault();const c=DEMO.cupon(cupI.value.trim().toUpperCase().replace(/\s/g,""));cupo=c;const v=CLI.cupon(c,cart.reduce((a,l)=>a+(l.pr?0:pz(byId[l.id])*l.q),0),hoyAR());cupMal=v.mal||"";if(v.mal)cupo=null;renderCart();dCart.scrollTop=dCart.scrollHeight});
-cupW.addEventListener("click",e=>{const b=e.target.closest("[data-cup]");if(!b)return;if(b.dataset.cup=="saca")cupo=null;cupAb=b.dataset.cup=="abre";cupMal="";renderCart();if(cupAb)cupI.focus()});
-cliW.onclick=e=>{const b=e.target.closest("[data-cli]");if(!b)return;if(b.dataset.cli=="premio")return openPick("premio");
+ cliW.innerHTML=h}
+function pintarCup(){const v=cupVe(),c=primera();cDsc.hidden=!v.desc;if(v.desc)cDsc.innerHTML=`<span>${$m(bruto())} con ${cupo.valor}% menos</span><span>−${$m(v.desc)}</span>`;
+ cupW.innerHTML=cupo?`<div class="cupok${v.mal?" no":""}">${UI("promo")}<div><b>${esc(CLI.beneficio(cupo))}</b><small>${esc(v.mal||"Ahorrás "+$m(v.desc))}</small></div><button type="button" data-cup="saca" aria-label="Quitar descuento">✕</button></div>`
+  :c&&!conocido()?`<button type="button" class="cupok" data-cup="usa">${UI("promo")}<span><b>Usar ${c.valor}% de tu primer pedido</b><small>${condicion(c)}</small></span>${UI("va")}</button>`:""}
+cupW.onclick=e=>{const b=e.target.closest("[data-cup]");if(!b)return;cupo=b.dataset.cup=="usa"?primera():null;renderCart()};
+cliW.onclick=e=>{const b=e.target.closest("[data-cli]");if(!b)return;if(b.dataset.cli=="premio")return openPick("premio");if(b.dataset.cli=="primera"){cupo=primera();renderCart();return}
  const u=repite();cart=u.c.map(l=>({...l}));save();renderCart();fE.querySelector(`[data-v="${u.ent}"]`)?.click();
  // Todo disponible: directo a la entrega, ya completa. Si algo se agotó, primero lo ve en el pedido.
  pasoC(cart.some(agotado)?1:2);dCart.showModal()};
-fP.addEventListener("input",()=>{if(DEMO)pintarCli()});
+fP.addEventListener("input",()=>{if(DEMO)renderCart()});
 renderCart();enviarPend();pintarSeg();SEG.mirar();
 }
 </script></body></html>
