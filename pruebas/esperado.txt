@@ -195,8 +195,8 @@ Efectivo
    {"avisos":["Pregunta: una pregunta hacen envios a villa luro?"]}
 
 » un kilo de vainilla no perdon de americana, chocolate y limon a rioja 600
-   1 x 1 kg: Vainilla, Americana, Chocolate, Limón
-   {"envio":true,"address":"Rioja 600","avisos":["Parece que el cliente corrigió algo. Revisá el mensaje."]}
+   1 x 1 kg: Americana, Chocolate, Limón
+   {"envio":true,"address":"Rioja 600","avisos":["El cliente corrigió el pedido: cambió vainilla por americana. Ya está aplicado, revisalo."]}
 
 » max de frutos rojos 2, joy de vainilla 1 y 3 cono flow chocolate
    2 x Max: Frutos rojos
@@ -214,7 +214,7 @@ Efectivo
 
 » hla kiero medio d chocolate y dulse de lexe, p/ retirar 22hs, Fede
    1 x 1/2 kg: Chocolate, Dulce de leche
-   {"envio":false,"hora":"22:00","sobra":["Fede"]}
+   {"name":"Fede","envio":false,"hora":"22:00"}
 
 » Hola, cómo están? Les pido dos cuartos: uno americana y frambuesa y el otro solo de limón. Cerrito 230. Gracias
    1 x 1/4 kg: Americana, Frambuesa
@@ -223,7 +223,7 @@ Efectivo
 
 » 1 kilo de helado pa mi casa jaja, mitre y belgrano al fondo. gustos los de siempre no mentira, vainilla y chocolate
    1 x 1 kg: Vainilla, Chocolate
-   {"sobra":["pa","mitre","belgrano","fondo","siempre","mentira"]}
+   {"sobra":["mitre","belgrano","fondo","siempre","mentira"]}
 
 » Me das 1 kg, 2 gustos de chocolate, flan y crema rusa
    1 x 1 kg: Chocolate, Flan c/ dulce de leche, Crema rusa
@@ -316,7 +316,7 @@ Efectivo
 
 » quieroo kilo de helado oreo mantecol pistacho dubai . independencia 4410 5 a . tel 1533445566 . julieta
    1 x 1 kg: Oreo, Mantecol c/ dulce de leche, Pistacchio, Choco Dubai
-   {"phone":"1533445566","envio":true,"address":"Independencia 4410 5 A","sobra":["julieta"]}
+   {"name":"Julieta","phone":"1533445566","envio":true,"address":"Independencia 4410 5 A"}
 
 » necesito 2 baldes de 3 litros para un cumple el sabado
    2 x Balde 3 litros: -
@@ -384,7 +384,7 @@ Efectivo
 
 » Hola! Querría una torta tiramisú para el viernes. Gracias, Silvia
    1 x Torta Tiramisú: -
-   {"note":"Para viernes","avisos":["Es para viernes, no para hoy."],"sobra":["Silvia"]}
+   {"name":"Silvia","note":"Para viernes","avisos":["Es para viernes, no para hoy."]}
 
 » hola tienen delivery? quiero un kilo de chocolate, limon
    1 x 1 kg: Chocolate, Limón
@@ -395,4 +395,83 @@ Efectivo
    {"envio":true,"address":"Lima 300 Entre Venezuela Y Mexico","pay":"Efectivo","note":"pago con 20000"}
 
 » hola cambiame el limon por frambuesa en el pedido de recien
-   {"avisos":["Parece que el cliente corrigió algo. Revisá el mensaje."],"sobra":["cambiame","recien","limon","frambuesa"]}
+   {"avisos":["Parece que el cliente corrigió algo. Revisá el mensaje."],"sobra":["limon","recien","frambuesa"]}
+
+» ola kiero 1k d choclate, dulse d leche granisado y limon pa alsina 850
+   1 x 1 kg: Chocolate, Dulce de leche granizado, Limón
+   {"envio":true,"address":"Alsina 850"}
+
+» buenas mediokilo de tramontana sambayon y menta granizada paso a buscarlo 20:30 soy caro
+   1 x 1/2 kg: Tramontana, Sambayón, Menta granizada
+   {"name":"Caro","envio":false,"hora":"20:30"}
+
+» Holaa
+
+1/4
+
+pistacho
+oreo
+
+retiro
+
+Martin
+   1 x 1/4 kg: Pistacchio, Oreo
+   {"name":"Martin","envio":false}
+
+» Belgrano 1220 timbre 2, soy Laura, transfiero. Ah y es un kilo: vainilla, choco amargo, frambuesa y tiramisu
+   1 x 1 kg: Vainilla, Choco amargo, Frambuesa, Tiramisú
+   {"name":"Laura","envio":true,"address":"Belgrano 1220 Timbre 2","pay":"Transferencia"}
+
+» hola!! 2 kilos porfa, uno de ddl con nueces y americana y el otro de limon y durazno. es para maipu 430
+   1 x 1 kg: Dulce de leche c/ nueces, Americana
+   1 x 1 kg: Limón, Durazno frutado
+   {"envio":true,"address":"Maipu 430"}
+
+» HOLAAAA QUERIAAA MEDIO DE CHOCOTORTAAA Y FLAN CON DULCE DE LECHE PARA LLEVAR A PEÑA 77 GRACIASSS
+   1 x 1/2 kg: Chocotorta, Flan c/ dulce de leche
+   {"envio":true,"address":"PEÑA 77"}
+
+» buenas un kilo de frutilla y banana split
+perdon mejor medio
+y en vez de banana split poneme coco split
+   1 x 1/2 kg: ¿Frutilla a la crema o Frutilla frutada?, Coco split
+   {"avisos":["El cliente corrigió el pedido: cambió 1 kg por 1/2 kg, sacó banana split. Ya está aplicado, revisalo."]}
+
+» qiero 3 palitos d agua d limon, 2 bonbon escoses y un cuarto d granizado y mascarpone p/ enviar a french 1540 2do b
+   3 x Palito de agua: Limón
+   2 x Bombón escocés: -
+   1 x 1/4 kg: Granizado, Mascarpone c/ frutos del bosque
+   {"envio":true,"address":"French 1540 2do B"}
+
+» hola cómo estás mirá te quería pedir un kilo de helado ponele que tenga dulce de leche chocolate suizo y crema del cielo que es para los chicos y mandámelo a vieytes 615 a eso de las nueve de la noche
+   1 x 1 kg: Dulce de leche, Choco suizo, Crema del cielo
+   {"envio":true,"address":"Vieytes 615","hora":"21:00"}
+
+» hola tenes helado? mandame 1 kg de chocolate blanco y kinder
+   1 x 1 kg: ¿Choco blanco dulce o Chocolate blanco c/ tofi?
+   {"envio":true,"avisos":["Pregunta: hola tenes helado?"],"sobra":["kinder"]}
+
+» 1kg de chocolate y limon, no mejor frambuesa en vez de limon
+   1 x 1 kg: Chocolate, Frambuesa
+   {"avisos":["El cliente corrigió el pedido: cambió limon por frambuesa. Ya está aplicado, revisalo."],"sobra":["limon"]}
+
+» quiero medio de oreo y menta. cambiame la menta por vainilla. paso a las ocho y media
+   1 x 1/2 kg: Oreo, Vainilla
+   {"envio":false,"hora":"20:30","avisos":["El cliente corrigió el pedido: sacó menta. Ya está aplicado, revisalo."]}
+
+» un kilo de choco, ddl, frutilla a la crema. perdon, mejor 1/4
+   1 x 1/4 kg: Chocolate, Dulce de leche, Frutilla a la crema
+   {"avisos":["El cliente corrigió el pedido: cambió 1 kg por 1/4 kg. Ya está aplicado, revisalo."]}
+
+» hola perdon la hora, 1 kg de americana y limon para salta 200. sacale el limon
+   1 x 1 kg: Americana
+   {"envio":true,"address":"Salta 200","avisos":["El cliente corrigió el pedido: sacó limon. Ya está aplicado, revisalo."]}
+
+» 1 kg de coco y oreo y las dos tortas oreo, Lucas
+   1 x 1 kg: Coco split, Oreo
+   2 x Torta Oreo: -
+   {"sobra":["Lucas"]}
+
+» 1 kg chocolate, vainilla, Kinder
+   1 x 1 kg: Chocolate, Vainilla
+   {"sobra":["Kinder"]}

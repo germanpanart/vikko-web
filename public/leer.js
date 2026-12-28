@@ -14,8 +14,8 @@ const LEER=(()=>{
  const CHOCO=new Set(["xoko","xok","xokolat","xocolate","xokol"]);
  const set=s=>new Set(s.trim().split(/\s+/).map(son));
  const NEXO=set("de d del con c a la el al los las en bien gusto gustos sabor sabores lo ala xon cn kn");
- const VACIAS=set(`bnas hola holis ola buenas buen buenos dia dias tarde tardes noche noches como estas estan va andas andan todo bien queria quisiera quiero queriamos necesito necesitaria podria podrian podes puede pueden podran ser seria pedir pedirte pedido pedirles encargar encargo hacer hacerte hago me te les nos mi mis tu si no por favor porfa porfavor porfis plis gracias muchas mil para que q sea sean esto estos estas este esta eso es son helado helados heladito uno una un otro otra otros y e o u tambien ademas mas agregar agregame agregale sumale sumar sumame poner pone poneme dame mandame mandar mandan manda mandarme mandarmelo mandas enviar envias envian enviame enviarme enviarmelo envio delivery domicilio direccion casa llevar llevan traer traen traerme traermelo alcanzar retiro retirar retirarlo busco buscar buscarlo paso pasar pasamos pasaria voy vamos local ahi ahora ya cuando listo dale ok oka genial perfecto barbaro joya queda quedaria total cuanto cual cuales kg kilo gramos gr grs g gustos sabores sabor surtido mitad porque pero solo sola entonces bueno buenisimo che gente amigo amiga saludos besos beso abrazo abrazos disculpa disculpen perdon consulta soy siguientes siguiente seguro igual tipo tamano persona personas cada unidad unidades x muy lindo linda quedo atento atenta se ha he hay tienen tenes tengo fijo rico ricos familia nomas noma gustaria encantaria puedo puedes haber ver aver aca espero avisame avisen avisas confirmame confirmas jaja jajaja jeje fa das darias pido anotas anotame nada vikko abona pagaria entregar entregarlo tal sale saber mando guardas guardame separame asi yo pregunta hacen direcc direc ponga pongan pote potecito calle numero nro hs horas hora alguno algun`);
- const NUM={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,doce:12,docena:12,par:2};
+ const VACIAS=set(`bnas hola holis ola buenas buen buenos dia dias tarde tardes noche noches como estas estan va andas andan todo bien queria quisiera quiero queriamos necesito necesitaria podria podrian podes puede pueden podran ser seria pedir pedirte pedido pedirles encargar encargo hacer hacerte hago me te les nos mi mis tu si no por favor porfa porfavor porfis plis gracias muchas mil para que q sea sean esto estos estas este esta eso es son helado helados heladito uno una un otro otra otros y e o u tambien ademas mas agregar agregame agregale sumale sumar sumame poner pone poneme dame mandame mandar mandan manda mandarme mandarmelo mandas enviar envias envian enviame enviarme enviarmelo envio delivery domicilio direccion casa llevar llevan traer traen traerme traermelo alcanzar retiro retirar retirarlo busco buscar buscarlo paso pasar pasamos pasaria voy vamos local ahi ahora ya cuando listo dale ok oka genial perfecto barbaro joya queda quedaria total cuanto cual cuales kg kilo gramos gr grs g gustos sabores sabor surtido mitad porque pero solo sola entonces bueno buenisimo che gente amigo amiga saludos besos beso abrazo abrazos disculpa disculpen perdon consulta soy siguientes siguiente seguro igual tipo tamano persona personas cada unidad unidades x muy lindo linda quedo atento atenta se ha he hay tienen tenes tengo fijo rico ricos familia nomas noma gustaria encantaria puedo puedes haber ver aver aca espero avisame avisen avisas confirmame confirmas jaja jajaja jeje fa das darias mira miren tenga tengan pa pido anotas anotame nada vikko abona pagaria entregar entregarlo tal sale saber mando guardas guardame separame asi yo pregunta hacen direcc direc ponga pongan pote potecito calle numero nro hs horas hora alguno algun`);
+ const NUM={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,docena:12,par:2};
  const num=Object.fromEntries(Object.entries(NUM).map(([k,v])=>[son(k),v]));
  // Otras formas de nombrar un sabor. Solo valen si el sabor de la derecha está en la carta.
  const APODOS={"ddl":"Dulce de leche","dl":"Dulce de leche","dulce":"Dulce de leche","ddl granizado":"Dulce de leche granizado","granizado de dulce de leche":"Dulce de leche granizado","granizado de ddl":"Dulce de leche granizado","ddl con nueces":"Dulce de leche c/ nueces","dulce de leche con nuez":"Dulce de leche c/ nueces","ddl con nuez":"Dulce de leche c/ nueces","super ddl":"Súper dulce de leche","ddl merengue":"Dulce de leche c/ merengue","ddl kirschen":"Dulce de leche Kirschen",
@@ -75,7 +75,7 @@ const LEER=(()=>{
   const cond=/\b((?:y |o )?si no (?:hay|tenes|tienen|esta|te queda|les queda)[^\n.;]*|(?:o )?(?:si no|sino) [^\n.;,]*|en caso de que no [^\n.;]*)/;
   let g=0;while(g++<6&&toma(pre,(m,s)=>{extra.push(s(1))}));
   g=0;const alt=[];while(g++<4&&toma(cond,(m,s)=>{alt.push(recorta(s(1)))}));
-  if(/\b(en vez de|en lugar de|cambi\w+|mejor|al final|me equivoque|perdon|corrijo|sacale|saca|quita\w*)\b/.test(p))o.avisos.push("Parece que el cliente corrigió algo. Revisá el mensaje.");
+  const corrige=/\b(en vez de|en lugar de|cambia\w*|mejor|al final|me equivoque|perdon|corrijo|sacale|sacame|saca|quita\w*)\b/.test(p),cambios=[];
   const p0=p;
   // 3) Datos: teléfono, nombre, pago, hora
   toma(/(?:\b(?:mi )?(?:tel(?:efono)?|cel(?:ular)?|whatsapp|wsp|wpp|numero)\b\.?\s*(?:es)?\s*:?\s*)?(\+?(?:54[\s-]*)?(?:9[\s-]*)?(?:\(?0?\d{2,4}\)?[\s-]*)?(?:15[\s-]*)?\d{4}[\s-]?\d{4})(?!\d)/,(m,s)=>{if(m[1].replace(/\D/g,"").length<8||/^\d{4}\s\d{4}$/.test(m[1])&&!/tel|cel|w/.test(m[0]))return false;o.phone=recorta(s(1))});
@@ -88,12 +88,13 @@ const LEER=(()=>{
   const frac=x=>/media/.test(x||"")?30:/cuarto/.test(x||"")?15:0;
   toma(/\b(?:(?:dentro de|en|tipo|como en)\s+)(?:unos?\s+)?(\d{1,3}|media|una?|dos)\s*(minutos|minutitos|min|mins|hora|horas|hs|h)\b(\s+y\s+media)?/,m=>{const h=/^h/.test(m[2]),n=m[1]=="media"?.5:m[1]=="dos"?2:/^un/.test(m[1])?1:+m[1];o.min=Math.round((h?n*60:n)+(m[3]?30:0))})||
   toma(/\b(?:voy|paso|estoy|llego)(?: a \w+)? en (\d\d)\b(?!\s*(?:k|g))/,m=>{o.min=+m[1]})||
+  toma(/\b(?:a eso de|cerca de|a|para|tipo|como a|sobre|despues de)\s+las\s+(una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)(\s+y\s+(?:media|cuarto))?(?:\s+(?:hs|horas|de la (?:noche|tarde)))?(?=\s*(?:[,.;!?\n]|$|gracias|porfa|por favor|si\b|y\b|te\b|soy\b|pago\b))/,m=>{o.hora=hm(num[son(m[1])],frac(m[2]))})||
   toma(/\b(?:(?:para|como|tipo|sobre|por|desde|a eso de|cerca de|despues de|paso|voy)\s+)*(?:a\s+)?(?:las|tipo)\s+(\d{1,2})(?:[:.]\s?(\d\d))?(\s*y\s*(?:media|cuarto))?(?:\s*(?:hs|h|pm|horas))?(?:\s+de la (?:noche|tarde))?\b/,m=>{const x=hm(m[1],m[2]?+m[2]:frac(m[3]));if(!x)return false;o.hora=x})||
   toma(/\b(\d{1,2}):(\d\d)\s*(?:hs|h)?\b/,m=>{const x=hm(m[1],+m[2]);if(!x)return false;o.hora=x})||
   toma(/\b(\d{1,2})\s*(?:hs|pm)\b/,m=>{const x=hm(m[1],0);if(!x)return false;o.hora=x});
   // 4) Dirección: "calle 1234" o lo que venga después de "dirección"
   const D=diccionario(),esItem=w=>{const k=claves(w)[0];return!!k&&D.some(e=>e.k.length==1&&parec(k,e.k[0])<9||e.k.some(x=>x==k))};
-  const CORTE=new Set("para a en es direccion domicilio envio enviar enviarlo mandar mandarlo mandame y con seria hasta porfa favor hola buenas gracias vivo estoy dire mandan traer llevar alcanzar entrega eh ahi quiero queria retiro paso tipo pago son de".split(" "));
+  const CORTE=new Set("para pa a en es direccion domicilio envio enviar enviarlo mandar mandarlo mandame y con seria hasta porfa favor hola buenas gracias vivo estoy dire mandan traer llevar alcanzar entrega eh ahi quiero queria retiro paso tipo pago son de".split(" "));
   const mas=/^[\s,]*(?:(?:piso|depto|dpto|dto|depa|departamento|timbre|casa|torre|lote|manzana|mz|unidad|uf|local|edificio)\b\.?(?:\s*(?!y\b|de\b|a (?:nombre|las|la|partir)\b|un\b|\d+ ?k)[\w°º]{1,3}\b[°º]?){0,3}|(?:pb|ph|planta baja|al fondo)\b(?:\s+[\w]\b)?|\d{1,2}\s*[°º]?\s*[a-h]\b|\d{1,2}(?:do|er|ro|to|mo|vo|°|º)?\s*piso\b(?:\s+[a-z]\b)?|\d{1,2}(?:do|er|ro|to|mo|vo)\b(?:\s+[a-z]\b)?|\d{1,2}[°º]|(?:entre|e\/)\s+[a-z0-9.' ]{2,30}?\s+y\s+[a-z0-9.']+(?:\s+(?!gracias|porfa|para|por|quiero|queria|y|un|una|a|es|con|si|te|pago)[a-z.']+)?|(?:esq\w*|casi)\.?\s+(?:con\s+)?[a-z0-9.']+(?:\s+(?!gracias|porfa|para|por|y)[a-z.']+)?)/;
   const alarga=e=>{let m,n=0;while(n++<6&&(m=mas.exec(p.slice(e)))&&m[0].trim().length>1)e+=m[0].length;return e};
   const calle=/((?:\b\d{1,2} de [a-z]+|\b[a-z.']+(?:[ \t]+[a-z.']+){0,5}))[ \t]+(?:al[ \t]+|n(?:ro|um|umero|°|º)?\.?[ \t]*)?(\d{2,5})\b(?![ \t]*(?:g|gr|grs|gramos|kg|kgs|k|kilos?|l|lts?|litros|min|minutos|hs?|horas|pesos|mil|lucas|%|cc)\b|[:\/]\d)/g;
@@ -141,11 +142,15 @@ const LEER=(()=>{
    if(x.k=="media"&&y&&y.k==son("docena")){ms.push({t:"Q",n:6,r:"6"});i+=2;continue}
    const b=mejorEn(i);
    if(b){b.art=/^(el|del|al)$/i.test(tk[i-1]?.r||"");ms.push(b);i=b.fin;continue}
+   const w=plano(x.r);
+   if(w=="en"&&y&&/^(vez|lugar)$/.test(plano(y.r))||/^(cambia(me|le|lo|r|rme)?|saca(le|me|r)?|quita(le|me|r)?)$/.test(w)){ms.push({t:"QUITA",r:x.r});i+=w=="en"?2:1;continue}
+   if(/^(mejor|perdon|corrijo|equivoque)$/.test(w)){ms.push({t:"MEJ",r:x.r});i++;continue}
+   if(/^(agreg|suma|sumar)/.test(w)){ms.push({t:"MAS",r:x.r});i++;continue}
    if(/^(primer|segund|tercer)[oa]?$/i.test(x.r)){ms.push({t:"Q",n:1,w:1,otro:1,r:x.r});i++;continue}
    if(x.k=="x"&&y&&/^\d{1,2}$/.test(y.n||"")){ms.push({t:"Q",n:+y.n,r:y.n,por:1});i+=2;continue}
    if(num[x.k]){const z=y&&num[y.k]&&y.k==son("docena");ms.push({t:"Q",n:z?num[x.k]*12:num[x.k],r:x.r,w:1,otro:/^un[oa]$/i.test(x.r)});if(z)i++;i++;continue}
    if(/^otr[oa]s?$/i.test(x.r)){ms.push({t:"Q",n:1,w:1,otro:1,r:x.r});i++;continue}
-   if(!NEXO.has(x.k)&&!VACIAS.has(x.k)&&![...VACIAS].some(v=>v.length>5&&dist(v,x.k)<2)&&x.k.length>1){ms.push({t:"?",r:x.r});}
+   if(!NEXO.has(x.k)&&!VACIAS.has(x.k)&&!/^chic[oa]s$/i.test(x.r)&&![...VACIAS].some(v=>v.length>5&&dist(v,x.k)<2)&&x.k.length>1){ms.push({t:"?",r:x.r});}
    i++}
   // La frase más larga desde i que se parece a algo de la carta
   function mejorEn(i){const ks=[],hasta=[];for(let j=i;j<tk.length&&ks.length<5;j++){const x=tk[j];if(x.y||x.sep)break;if(x.nada)continue;
@@ -164,7 +169,18 @@ const LEER=(()=>{
   const its=[];let act=null,q=null,sue=[],desde=0;
   const nuevo=(ids,n)=>{act={ids,q:n||1,l:[],par:[]};its.push(act);return act};
   // Chocotorta y Oreo son sabor y torta: si no hay un pote abierto que los reciba, es la torta
+  // Correcciones: "en vez de X poneme Y", "cambiame X por Y", "perdón, mejor medio"
+  let quita=null,mej=false;
+  const comun=(a,b)=>a.op.some(n=>b.op.includes(n))||a.r==b.r;
   ms.forEach((x,i)=>{const sig=ms[i+1];
+   if(x.t=="QUITA"){quita=x;return}
+   if(x.t=="MEJ"){mej=true;return}
+   if(x.t=="MAS"){mej=false;return}
+   if(x.t=="S"&&quita){const de=[...its].reverse().find(a=>a.l.some(l=>comun(l,x)));quita=null;mej=false;q=null;
+    if(de){const n=de.l.findIndex(l=>comun(l,x));de.l.splice(n,1);act=de;cambios.push("sacó "+x.r)}else o.sobra.push(x.r);return}
+   if(x.t=="S"&&mej){mej=false;const u=act&&conSab(act)&&!q&&act.l.length&&ms.slice(Math.max(0,i-3),i).some(z=>z==act.l[act.l.length-1])&&act.l.pop();if(u)cambios.push(`cambió ${u.r} por ${x.r}`)}
+   if(x.t=="P"&&mej){mej=false;const cu=[...its].reverse().find(a=>conSab(a));if(cu&&its.filter(conSab).length==1&&x.ids.length==1&&info(x.ids[0]).t=="sab"&&!x.jun){const an=info(cu.ids[0]).n;cu.ids=x.ids;cu.q=x.q||(q?q.n:1);cu.fijo=true;act=cu;q=null;cambios.push(`cambió ${an} por ${info(x.ids[0]).n}`);return}}
+   if(x.t=="|"&&ms[i-1]&&ms[i-1].t!="MEJ")mej=false;
    if(x.t=="|"||x.t=="y"){if(x.t=="|")q=q&&q.n&&sig&&sig.t=="P"?q:null;return}
    if(x.t=="Q0"){return}
    if(x.t=="Q"){if(!x.otro&&!q&&act&&!act.fijo&&!act.par.length&&(!sig||sig.t=="|"||x.por&&sig.t!="P")){act.q=x.n;act.fijo=1;return}q=x;
@@ -212,5 +228,10 @@ const LEER=(()=>{
   // Las preguntas se leen como pedido solo si no hay otra cosa: "tenés 1 kg de limón?"
   if(!o.items.length&&extra.length&&!leer.dentro){leer.dentro=1;try{const r=leer(extra.filter(e=>/\?/.test(e)&&!/cu[aá]nto|precio|cu[aá]l/i.test(e)).join("\n").replace(/\?/g,"").replace(/ten[eé]s|tienen|hay/gi,""));o.items=r.items}finally{leer.dentro=0}}
   extra.forEach(e=>o.avisos.push(/\?/.test(e)?"Pregunta: "+recorta(e):e+"."));
+  if(cambios.length)o.avisos.unshift(`El cliente corrigió el pedido: ${cambios.join(", ")}. Ya está aplicado, revisalo.`);
+  else if(corrige)o.avisos.unshift("Parece que el cliente corrigió algo. Revisá el mensaje.");
+  // Firma al final ("... retiro, Martín"): una o dos palabras sueltas que no son nada de la carta ni siguen a un gusto
+  if(!o.name){const sg=txt.split(/[\n,.;!?]+/).map(recorta).filter(Boolean),f=sg[sg.length-1]||"",an=claves(sg[sg.length-2]||"");
+   if(sg.length>1&&/^\p{L}{3,}( \p{L}{3,})?$/u.test(f)&&f.split(" ").every(w=>o.sobra.includes(w))&&!an.some(k=>D.some(e=>e.k.some(z=>z.length>3&&parec(k,z)<9)))){o.name=titulo(f);o.sobra=o.sobra.filter(w=>!f.split(" ").includes(w))}}
   o.sobra=[...new Set(o.sobra)];o.note=notas.join(". ");return o}
  return{leer,son}})();
