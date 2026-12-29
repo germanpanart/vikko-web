@@ -2,7 +2,7 @@
 // Acá están las reglas y el dibujo de cada cosa, que comparten la página de clientes y la vista previa de la caja.
 // Nada aparece hasta que se publica desde la caja: cada una se guarda en "ajustes" como cli|<nombre> con on:true.
 // La base (supabase/clientela.sql) comprueba los descuentos y los regalos.
-const WEB="pedidos.heladeriavikko.workers.dev";// dirección que va en los mensajes a clientes
+const WEB="heladeriavikko.com";// dirección que va en los mensajes a clientes
 const CLI=(()=>{
  const KG={"1 kg":1,"1/2 kg":.5,"1/4 kg":.25};
  const DIAS_SIN=10,POR_DIA=10;// días sin pedir para aparecer en la lista, y mensajes por día para que WhatsApp no lo tome como spam
